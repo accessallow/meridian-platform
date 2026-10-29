@@ -1,0 +1,6 @@
+{
+  "name": "@crm/studio",
+  "version": "0.1.0",
+  "description": "Meridian CRM Studio: the sample host application built on Meridian Platform.",
+  "private": true
+}

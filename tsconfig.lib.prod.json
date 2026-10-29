@@ -1,0 +1,26 @@
+{
+  "//": "Library packaging: sibling @meridian packages resolve to their dist output, because ng-packagr cannot compile sources outside a library. Every project tsconfig.lib.prod.json extends this file.",
+  "compilerOptions": {
+    "declarationMap": false,
+    "paths": {
+      "@meridian/actions": ["./dist/meridian/actions"],
+      "@meridian/core": ["./dist/meridian/core"],
+      "@meridian/dialogs": ["./dist/meridian/dialogs"],
+      "@meridian/explorer": ["./dist/meridian/explorer"],
+      "@meridian/nodes": ["./dist/meridian/nodes"],
+      "@meridian/notifications": ["./dist/meridian/notifications"],
+      "@meridian/options": ["./dist/meridian/options"],
+      "@meridian/output": ["./dist/meridian/output"],
+      "@meridian/plugins": ["./dist/meridian/plugins"],
+      "@meridian/progress": ["./dist/meridian/progress"],
+      "@meridian/resources": ["./dist/meridian/resources"],
+      "@meridian/shell": ["./dist/meridian/shell"],
+      "@meridian/testing": ["./dist/meridian/testing"],
+      "@meridian/ui": ["./dist/meridian/ui"],
+      "@meridian/windows": ["./dist/meridian/windows"]
+    }
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial"
+  }
+}

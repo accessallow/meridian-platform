@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "module": "preserve",
+    "target": "ES2022",
+    "paths": {
+      "@meridian/alpha": ["./projects/platform/alpha/src/public-api.ts"],
+      "@meridian/beta": ["./projects/platform/beta/src/public-api.ts"],
+      "@meridian/gamma": ["./projects/platform/gamma/src/public-api.ts"],
+      "@meridian/testing": ["./projects/platform/testing/src/public-api.ts"],
+      "@crm/model": ["./projects/crm/model/src/public-api.ts"]
+    }
+  }
+}

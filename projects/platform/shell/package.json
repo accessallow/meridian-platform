@@ -1,0 +1,21 @@
+{
+  "name": "@meridian/shell",
+  "version": "0.1.0",
+  "description": "Main window (menubar, toolbars, status bar, quick search) and bootstrapMeridian.",
+  "private": true,
+  "peerDependencies": {
+    "@angular/common": "~22.2.0",
+    "@angular/core": "~22.2.0",
+    "@meridian/core": "^0.1.0",
+    "@meridian/ui": "^0.1.0",
+    "@meridian/actions": "^0.1.0",
+    "@meridian/windows": "^0.1.0",
+    "@meridian/dialogs": "^0.1.0",
+    "@meridian/progress": "^0.1.0",
+    "@meridian/notifications": "^0.1.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

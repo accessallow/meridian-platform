@@ -1,0 +1,6 @@
+/* Global styles for Meridian CRM Studio. Design tokens come from @meridian/ui in a later phase. */
+html,
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

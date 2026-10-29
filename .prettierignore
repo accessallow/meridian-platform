@@ -1,0 +1,10 @@
+dist/
+out-tsc/
+coverage/
+.angular/
+node_modules/
+playwright-report/
+test-results/
+package-lock.json
+# Source specifications are kept verbatim.
+docs/spec/

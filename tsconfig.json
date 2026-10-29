@@ -1,0 +1,142 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@meridian/core": ["./projects/platform/core/src/public-api.ts"],
+      "@meridian/ui": ["./projects/platform/ui/src/public-api.ts"],
+      "@meridian/testing": ["./projects/platform/testing/src/public-api.ts"],
+      "@meridian/actions": ["./projects/platform/actions/src/public-api.ts"],
+      "@meridian/dialogs": ["./projects/platform/dialogs/src/public-api.ts"],
+      "@meridian/progress": ["./projects/platform/progress/src/public-api.ts"],
+      "@meridian/notifications": ["./projects/platform/notifications/src/public-api.ts"],
+      "@meridian/windows": ["./projects/platform/windows/src/public-api.ts"],
+      "@meridian/nodes": ["./projects/platform/nodes/src/public-api.ts"],
+      "@meridian/explorer": ["./projects/platform/explorer/src/public-api.ts"],
+      "@meridian/output": ["./projects/platform/output/src/public-api.ts"],
+      "@meridian/resources": ["./projects/platform/resources/src/public-api.ts"],
+      "@meridian/options": ["./projects/platform/options/src/public-api.ts"],
+      "@meridian/plugins": ["./projects/platform/plugins/src/public-api.ts"],
+      "@meridian/shell": ["./projects/platform/shell/src/public-api.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "typeCheckHostBindings": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/platform/core/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/core/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/ui/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/ui/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/testing/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/testing/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/actions/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/actions/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/windows/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/windows/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/nodes/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/nodes/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/explorer/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/explorer/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/dialogs/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/dialogs/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/progress/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/progress/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/output/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/output/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/notifications/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/notifications/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/resources/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/resources/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/options/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/options/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/plugins/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/plugins/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/platform/shell/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/platform/shell/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/app/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/crm/app/tsconfig.spec.json"
+    }
+  ]
+}

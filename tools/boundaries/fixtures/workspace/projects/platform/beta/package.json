@@ -1,0 +1,11 @@
+{
+  "name": "@meridian/beta",
+  "version": "0.1.0",
+  "private": true,
+  "peerDependencies": {
+    "@meridian/alpha": "^0.1.0"
+  },
+  "devDependencies": {
+    "@meridian/testing": "^0.1.0"
+  }
+}

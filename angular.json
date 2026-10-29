@@ -1,0 +1,506 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "@meridian/core": {
+      "projectType": "library",
+      "root": "projects/platform/core",
+      "sourceRoot": "projects/platform/core/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/core/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/core/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/core/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/core/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/ui": {
+      "projectType": "library",
+      "root": "projects/platform/ui",
+      "sourceRoot": "projects/platform/ui/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/ui/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/ui/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/ui/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/ui/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/testing": {
+      "projectType": "library",
+      "root": "projects/platform/testing",
+      "sourceRoot": "projects/platform/testing/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/testing/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/testing/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/testing/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/testing/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/actions": {
+      "projectType": "library",
+      "root": "projects/platform/actions",
+      "sourceRoot": "projects/platform/actions/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/actions/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/actions/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/actions/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/actions/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/windows": {
+      "projectType": "library",
+      "root": "projects/platform/windows",
+      "sourceRoot": "projects/platform/windows/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/windows/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/windows/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/windows/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/windows/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/nodes": {
+      "projectType": "library",
+      "root": "projects/platform/nodes",
+      "sourceRoot": "projects/platform/nodes/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/nodes/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/nodes/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/nodes/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/nodes/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/explorer": {
+      "projectType": "library",
+      "root": "projects/platform/explorer",
+      "sourceRoot": "projects/platform/explorer/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/explorer/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/explorer/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/explorer/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/explorer/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/dialogs": {
+      "projectType": "library",
+      "root": "projects/platform/dialogs",
+      "sourceRoot": "projects/platform/dialogs/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/dialogs/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/dialogs/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/dialogs/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/dialogs/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/progress": {
+      "projectType": "library",
+      "root": "projects/platform/progress",
+      "sourceRoot": "projects/platform/progress/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/progress/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/progress/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/progress/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/progress/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/output": {
+      "projectType": "library",
+      "root": "projects/platform/output",
+      "sourceRoot": "projects/platform/output/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/output/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/output/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/output/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/output/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/notifications": {
+      "projectType": "library",
+      "root": "projects/platform/notifications",
+      "sourceRoot": "projects/platform/notifications/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/notifications/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/notifications/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/notifications/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/notifications/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/resources": {
+      "projectType": "library",
+      "root": "projects/platform/resources",
+      "sourceRoot": "projects/platform/resources/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/resources/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/resources/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/resources/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/resources/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/options": {
+      "projectType": "library",
+      "root": "projects/platform/options",
+      "sourceRoot": "projects/platform/options/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/options/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/options/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/options/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/options/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/plugins": {
+      "projectType": "library",
+      "root": "projects/platform/plugins",
+      "sourceRoot": "projects/platform/plugins/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/plugins/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/plugins/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/plugins/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/plugins/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@meridian/shell": {
+      "projectType": "library",
+      "root": "projects/platform/shell",
+      "sourceRoot": "projects/platform/shell/src",
+      "prefix": "mp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/platform/shell/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/platform/shell/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/platform/shell/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/platform/shell/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "crm-studio": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/crm/app",
+      "sourceRoot": "projects/crm/app/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/crm/app/src/main.ts",
+            "tsConfig": "projects/crm/app/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/crm/app/public"
+              }
+            ],
+            "styles": ["projects/crm/app/src/styles.css"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "crm-studio:build:production"
+            },
+            "development": {
+              "buildTarget": "crm-studio:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
+  }
+}

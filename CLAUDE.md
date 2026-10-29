@@ -1,0 +1,133 @@
+# CLAUDE.md: working on Meridian Platform
+
+Meridian Platform is a NetBeans-Platform-style modular application framework for Angular. Meridian CRM
+Studio is the sample app built on it.
+
+- **Specification:** `docs/spec/02-claude-code-prompt.md` is authoritative. Background is in
+  `docs/spec/01-netbeans-platform-analysis.md`.
+- **Status:** `PROGRESS.md`. Read it first and update it at the end of every phase.
+- **Decisions:** `docs/adr/`. Read the ADRs for an area before changing it. Record every new design
+  decision as an ADR (ADR 001).
+
+## Commands
+
+| Command                           | What it does                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`                       | Serve CRM Studio (`ng serve crm-studio`)                                                                                           |
+| `npm test`                        | Unit tests (Vitest) for every project. Use `npx ng test @meridian/core --no-watch` for one project.                                |
+| `npm run test:coverage`           | Unit tests with v8 coverage, written to `coverage/`                                                                                |
+| `npm run lint`                    | ESLint, zero warnings allowed (`npm run lint:fix` to autofix)                                                                      |
+| `npm run format` / `format:check` | Prettier                                                                                                                           |
+| `npm run typecheck`               | `tsc --noEmit` for every project tsconfig and `e2e/`                                                                               |
+| `npm run boundaries`              | Module boundary check (ADR 003)                                                                                                    |
+| `npm run boundaries:selftest`     | Proves every boundary rule still fires                                                                                             |
+| `npm run build`                   | Packages all libraries in dependency order, then builds the app. Pass names to build only some: `npm run build -- @meridian/core`. |
+| `npm run e2e`                     | Playwright against the dev server on port 4310 (first run `npm run e2e:install`)                                                   |
+| `npm run ci`                      | **The quality gate.** Everything above, in order.                                                                                  |
+
+## Layout
+
+```
+projects/platform/<name>/   @meridian/<name>  platform libraries (core, ui, actions, windows, ...)
+projects/crm/app/           @crm/studio       host app (Angular project "crm-studio")
+projects/crm/<name>/        @crm/<name>       CRM modules (Phase 9)
+e2e/                        Playwright tests
+tools/                      workspace scripts (.mjs, node:test self-tests)
+docs/adr/  docs/guide/  docs/spec/
+```
+
+Every project has its own `package.json`. Its workspace dependencies are the **only** packages it may
+import (ADR 003).
+
+## Rules that CI enforces
+
+- **Boundaries.**
+  - Import another project only by package name (`@meridian/core`), which resolves to its
+    `src/public-api.ts`. No deep imports and no relative paths into another project.
+  - The imported package must be declared in your `package.json`. Use `peerDependencies` for libraries
+    and `devDependencies` for spec-only use.
+  - Platform code never imports CRM code.
+  - Only spec files import `@meridian/testing`.
+  - No import cycles.
+- **Angular (ADR 006).**
+  - Standalone only and no NgModules.
+  - Zoneless. Never add zone.js.
+  - OnPush is the default. Do not write `changeDetection`, and never opt out.
+  - Signals for state, with `input()`, `output()` and `model()` rather than decorators.
+  - `inject()` rather than constructor injection.
+  - `@if`, `@for` and `@switch` control flow.
+  - Selector prefixes: `mp` for platform code, `crm` for CRM code.
+- **TypeScript.**
+  - Strict, with `noUncheckedIndexedAccess`.
+  - No `any` unless the disable comment says why:
+    `// eslint-disable-next-line @typescript-eslint/no-explicit-any -- <reason>`.
+  - Every `eslint-disable` needs a `-- reason`.
+- **Persistence.** Never use `localStorage`, `sessionStorage` or `indexedDB` directly. Use
+  `StorageService` from `@meridian/core`. Only `projects/platform/core/src/lib/storage/` may touch
+  browser storage.
+- **Format.** Prettier (single quotes, 100 columns). Run `npm run format` before committing.
+
+## Rules that review enforces
+
+- Public APIs are small, exported only from `public-api.ts`, and documented with TSDoc. Mark unstable
+  APIs `@experimental`.
+- Every contribution is lazy. A view's or action's code is behind an `import()` factory and is not
+  loaded until it is needed.
+- No direct DOM manipulation outside directives.
+- CRM modules talk to each other only through `crm.model` capabilities, Lookup and the contribution
+  registry.
+- Translate NetBeans _concepts_, not Swing APIs. Prefer typed descriptors to XML, signals to listeners,
+  and composition to inheritance.
+- Keep the look restrained and dense, like a desktop IDE: keyboard-first, visible focus rings, light and
+  dark themes. Meet WCAG 2.2 AA.
+
+## Adding a platform library
+
+1. `npx ng generate library @meridian/<name> --project-root=projects/platform/<name> --prefix=mp --skip-install`
+2. Delete the generated sample component and spec. Write `src/public-api.ts`.
+3. `projects/platform/<name>/package.json`: set `"version": "0.1.0"` and `"private": true`, add a
+   `description`, use `~22.2.0` Angular peers, and list each `@meridian/*` dependency in
+   `peerDependencies` (`^0.1.0`).
+4. Replace `tsconfig.lib.prod.json` with
+   `{ "extends": ["./tsconfig.lib.json", "../../../tsconfig.lib.prod.json"] }`.
+5. The CLI points the root `tsconfig.json` path at `dist`. Change it to
+   `"@meridian/<name>": ["./projects/platform/<name>/src/public-api.ts"]`. Add
+   `"@meridian/<name>": ["./dist/meridian/<name>"]` to the root `tsconfig.lib.prod.json`.
+6. In `angular.json`, make the library's `build` target match the others. Keep both the `production`
+   (default) and `development` configurations, because the unit-test builder reads `development`.
+7. Run `npm install` to link the workspace, then `npm run ci`.
+8. If the library changes the layering, update the table in ADR 003 or write a new ADR.
+
+From Phase 1 onwards, each library also exports a `ModuleDescriptor` (`defineModule`). Its
+`dependencies` must match the `@meridian/*` entries in `package.json`, and a unit test checks this.
+
+## Testing rules (ADR 005)
+
+- Unit specs sit next to the code as `*.spec.ts` and use Vitest globals in jsdom.
+- Test behaviour through public APIs. From Phase 1, boot real modules with
+  `createTestPlatform({ modules })` from `@meridian/testing` rather than mocking the platform.
+- Lookup, the module resolver and the contribution registry get the most thorough tests: dynamic
+  add/remove, proxy switching, signal reactivity, ordering and diagnostics. Keep `@meridian/core` at 90%
+  coverage or above.
+- Anything that needs real layout, focus or drag-and-drop geometry goes in a Playwright test in `e2e/`.
+- Every bug fix comes with a test that fails without the fix.
+
+## Phase workflow
+
+1. Work only on the current phase in `PROGRESS.md`.
+2. At the end of the phase, `npm run ci` must be fully green. Never start the next phase while it is
+   red.
+3. Update `PROGRESS.md` (check items off and note any limitations), then commit with a conventional
+   message, for example `feat(core): lookup and module resolver`.
+
+## Gotchas
+
+- The `@angular/build:unit-test` builder reads a library's `build:development` configuration. Every
+  library needs one.
+- TypeScript 6 defaults `rootDir` to the folder of each tsconfig. The root tsconfig sets `rootDir: "."`.
+  Do not remove it, or imports of sibling library sources fail with TS6059.
+- TypeScript is pinned to `~6.0` (Angular 22.2 needs `<6.1`). Do not upgrade to 7.x until Angular
+  supports it.
+- In `tools/boundaries/check-boundaries.mjs`, the tsconfig-paths resolver resolves against the working
+  directory, so the checker changes into the root directory while it runs.
+- On Windows, `node --test` needs a quoted glob (`"tools/**/*.test.mjs"`), not a directory.
