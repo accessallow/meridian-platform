@@ -5,6 +5,8 @@ import { BRANDING, MainWindow, provideMeridianShell, ShellStartup, ShellUi } fro
 import { expectDescriptorMatchesPackage } from '@meridian/testing';
 import { WindowManager } from '@meridian/windows';
 import packageJson from '../../package.json';
+import { checkContrast, DARK_TOKENS, LIGHT_TOKENS } from '@meridian/ui';
+import { CRM_BRANDING, LOGO_URI } from './branding';
 import { APPLICATION_NAME, studioOptions } from './studio';
 import { studioModule } from './studio-module';
 
@@ -18,6 +20,14 @@ async function boot() {
   const report = await TestBed.inject(ShellStartup).start();
   return { storage, report };
 }
+
+describe('CRM branding', () => {
+  it('keeps WCAG AA contrast with its colours', () => {
+    expect(checkContrast({ ...LIGHT_TOKENS, ...CRM_BRANDING.tokens?.light })).toEqual([]);
+    expect(checkContrast({ ...DARK_TOKENS, ...CRM_BRANDING.tokens?.dark })).toEqual([]);
+    expect(LOGO_URI).toMatch(/^data:image\/svg\+xml,/);
+  });
+});
 
 describe('studioModule', () => {
   it('matches package.json', () => {

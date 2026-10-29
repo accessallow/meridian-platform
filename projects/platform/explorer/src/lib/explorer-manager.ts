@@ -7,6 +7,7 @@ import {
   LookupBase,
   LookupKey,
   msg,
+  PreferencesService,
   StatusDisplayer,
 } from '@meridian/core';
 import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
@@ -47,6 +48,10 @@ export class ExplorerManager {
   private readonly status = inject(StatusDisplayer, { optional: true });
   private readonly dialogs = inject(DialogDisplayer);
   private readonly i18n = inject(I18nService);
+  /** The user's choice (Options › General › Ask before deleting). */
+  private readonly askBeforeDeleting = inject(PreferencesService)
+    .forModule('meridian.explorer')
+    .get('confirmDelete', true);
   private readonly root = signal<Node | null>(null);
   private readonly explored = signal<Node | null>(null);
   private readonly selection = signal<readonly Node[]>([]);
@@ -72,11 +77,12 @@ export class ExplorerManager {
   }
 
   /**
-   * Asks whether to delete `nodes`, unless {@link confirmDelete} is off. Resolves with the
-   * answer.
+   * Asks whether to delete `nodes`, unless {@link confirmDelete} or the user's `confirmDelete`
+   * preference of `meridian.explorer` is off. Resolves with the answer.
    */
   async confirmDeletion(nodes: readonly Node[]): Promise<boolean> {
-    if (!untracked(this.confirmDelete) || nodes.length === 0) return true;
+    if (!untracked(this.confirmDelete) || !untracked(this.askBeforeDeleting)) return true;
+    if (nodes.length === 0) return true;
     const [first] = nodes;
     const message =
       nodes.length === 1 && first

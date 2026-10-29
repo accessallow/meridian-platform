@@ -18,6 +18,7 @@ documents the substitutes Meridian uses for shortcuts that browsers keep for the
 | Close                                 | `Ctrl+Alt+W`                        | Substitute for `Ctrl+W` (reserved)              |
 | Refresh                               | `F5`                                |                                                 |
 | Quick Search                          | `Ctrl+I`                            | `Ctrl+3` in the Eclipse-like profile            |
+| Options                               | `Ctrl+Alt+S`                        | Tools › Options                                 |
 | Command Palette                       | `Ctrl+Shift+P`                      | `Ctrl+Shift+L` in the Eclipse-like profile      |
 | Keyboard Shortcuts                    | `Ctrl+K Ctrl+S`                     | A chord: press `Ctrl+K`, then `Ctrl+S`          |
 | Exit                                  | `Ctrl+Q`                            |                                                 |
@@ -62,7 +63,9 @@ Meridian prevents the browser default when it handles them.
 - **Profiles.** Entries of the `Keymaps` folder define profiles. The platform ships "Meridian Default"
   and "Eclipse-like". An entry in `Keymaps/<profile>` with the same id as a `Shortcuts` entry overrides
   its attributes, and `keys: ''` removes the binding. The chosen profile is a preference that
-  persists. The Options › Keymap editor arrives in Phase 7.
+  persists. Tools › Options › Keymap changes the profile and records new shortcuts: focus a
+  shortcut field and press the keys (Backspace removes it). Edits are user-overlay entries in
+  `Keymaps/<profile>`, and Restore Defaults removes them.
 - **Scope.** A focused view handles keys first: calling `event.preventDefault()` stops global
   handling. Bindings with a `scope` attribute are active only while the focus is inside an element
   marked `mpKeyScope="<scope>"`, and the innermost scope wins over outer scopes and global bindings.

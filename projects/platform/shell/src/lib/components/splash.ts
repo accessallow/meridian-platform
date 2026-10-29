@@ -7,7 +7,15 @@ import { ShellStartup } from '../startup';
   selector: 'mp-splash',
   template: `
     <div class="splash">
+      @if (branding.splashImage; as image) {
+        <img class="image" [src]="image" alt="" />
+      }
       <div class="name">{{ applicationName }}</div>
+      @if (branding.tagline || branding.version) {
+        <div class="tagline">
+          {{ subtitle }}
+        </div>
+      }
       <div
         class="bar"
         role="progressbar"
@@ -48,6 +56,14 @@ import { ShellStartup } from '../startup';
       background: var(--mp-color-accent);
       transition: inline-size 120ms linear;
     }
+    .image {
+      justify-self: center;
+      max-inline-size: 100%;
+      max-block-size: 120px;
+    }
+    .tagline {
+      color: var(--mp-color-text-muted);
+    }
     .detail {
       min-block-size: 1.4em;
       color: var(--mp-color-text-muted);
@@ -57,7 +73,11 @@ import { ShellStartup } from '../startup';
 })
 export class Splash {
   private readonly startup = inject(ShellStartup);
-  protected readonly applicationName = inject(BRANDING).applicationName;
+  protected readonly branding = inject(BRANDING);
+  protected readonly applicationName = this.branding.applicationName;
+  protected readonly subtitle = [this.branding.tagline, this.branding.version]
+    .filter((part): part is string => !!part)
+    .join(' · ');
 
   protected readonly percent = computed(() =>
     Math.round((this.startup.progress()?.fraction ?? 0) * 100),

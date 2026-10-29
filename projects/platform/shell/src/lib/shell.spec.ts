@@ -13,9 +13,10 @@ import {
   StatusDisplayer,
   StorageService,
 } from '@meridian/core';
-import { uiModule } from '@meridian/ui';
+import { IconService, ThemeService, uiModule } from '@meridian/ui';
 import { MeridianBootstrapOptions, provideMeridianShell, shellModules } from './bootstrap';
 import { MainWindow } from './components/main-window';
+import { Splash } from './components/splash';
 import { MeridianErrorHandler } from './error-handler';
 import { ShellUi } from './shell-ui';
 import { ShellStartup } from './startup';
@@ -497,6 +498,93 @@ describe('shell actions', () => {
     TestBed.inject(GlobalActionMap).set(CallbackKeys.saveAll, { perform: save });
     expect(await actions.perform('meridian.saveAll')).toBe(true);
     expect(save).toHaveBeenCalled();
+  });
+});
+
+describe('branding and the Phase 7 shell actions', () => {
+  async function until<T>(fixture: ComponentFixture<unknown>, find: () => T | null | undefined) {
+    for (let i = 0; i < 30; i++) {
+      const found = find();
+      if (found) return found;
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    throw new Error('Never appeared.');
+  }
+
+  it('applies the branding: icons, favicon, tokens, splash and About', async () => {
+    await boot({
+      branding: {
+        applicationName: 'Acme Studio',
+        version: '2.1',
+        tagline: 'Everything Acme',
+        favicon: 'data:image/png;base64,AAAA',
+        splashImage: 'data:image/png;base64,BBBB',
+        icons: { bell: { paths: ['M1 1h2'] }, acme: { paths: ['M0 0h1'] } },
+        tokens: { light: { 'color-accent': '#7b3fb3' } },
+      },
+    });
+    expect(TestBed.inject(Title).getTitle()).toBe('Acme Studio');
+    expect(document.head.querySelector<HTMLLinkElement>('link[rel~="icon"]')?.href).toContain(
+      'AAAA',
+    );
+    expect(TestBed.inject(ThemeService).brandTokens().light).toEqual({ 'color-accent': '#7b3fb3' });
+    const icons = TestBed.inject(IconService);
+    expect(icons.resolve('bell').paths).toEqual(['M1 1h2']);
+    expect(icons.resolve('acme').paths).toEqual(['M0 0h1']);
+
+    const splash = TestBed.createComponent(Splash);
+    await splash.whenStable();
+    const host = splash.nativeElement as HTMLElement;
+    expect(host.querySelector('img')?.getAttribute('src')).toContain('BBBB');
+    expect(host.textContent).toContain('Everything Acme · 2.1');
+
+    const { fixture } = await renderMainWindow();
+    void TestBed.inject(ActionService).perform('meridian.shell.about');
+    const about = await until(fixture, () => {
+      const frame = document.querySelector('mp-dialog-frame');
+      return frame?.textContent.includes('About') ? frame : null;
+    });
+    expect(about.textContent).toContain('About Acme Studio');
+    expect(about.textContent).toContain('Acme Studio 2.1');
+    expect(about.textContent).toContain('Built on Meridian Platform.');
+  });
+
+  it('Customize Toolbars hides, shows and reorders toolbar buttons', async () => {
+    await boot();
+    const toolbars = TestBed.inject(ToolbarsService);
+    const ids = () =>
+      toolbars.items('Toolbars/Edit').map((i) => `${i.id}${i.visible ? '' : ' (hidden)'}`);
+    const before = ids();
+    expect(before.length).toBeGreaterThan(2);
+    const { fixture } = await renderMainWindow();
+    void TestBed.inject(ActionService).perform('meridian.shell.customizeToolbars');
+    const customizer = await until(fixture, () => document.querySelector('mp-toolbar-customizer'));
+    const [first, second] = toolbars.items('Toolbars/Edit');
+    if (!first || !second) throw new Error('missing items');
+    element(customizer, `button[aria-label="Move ${second.label} up"]`).click();
+    await fixture.whenStable();
+    expect(toolbars.items('Toolbars/Edit')[0]?.id).toBe(second.id);
+    toolbars.moveItem('Toolbars/Edit', 'missing', 1);
+    toolbars.moveItem('Toolbars/Edit', second.id, -1);
+    const checkbox = [...customizer.querySelectorAll<HTMLInputElement>('li input')].find((i) =>
+      i.parentElement?.textContent.includes(first.label),
+    );
+    checkbox?.click();
+    await fixture.whenStable();
+    expect(ids()).toContain(`${first.id} (hidden)`);
+    expect(toolbars.items('Toolbars/Edit').find((i) => i.id === first.id)?.label).toBe(first.label);
+    toolbars.setItemVisible('Toolbars/Edit', first.id, true);
+    expect(ids()).not.toContain(`${first.id} (hidden)`);
+    const editToggle = [...customizer.querySelectorAll<HTMLInputElement>('legend input')][1];
+    editToggle?.click();
+    await fixture.whenStable();
+    expect(toolbars.toolbars().find((t) => t.id === 'Edit')?.visible).toBe(false);
+    [...customizer.querySelectorAll('button')]
+      .find((b) => b.textContent.trim() === 'Reset Toolbars')
+      ?.click();
+    await fixture.whenStable();
+    expect(ids()).toEqual(before);
   });
 });
 

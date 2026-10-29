@@ -2,9 +2,11 @@ import { inject, isDevMode } from '@angular/core';
 import { indexedDbStorage, StorageService } from '@meridian/core';
 import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
+import { optionsModule } from '@meridian/options';
 import { outputModule } from '@meridian/output';
 import { RESOURCE_PROVIDER, resourcesModule, StorageResourceProvider } from '@meridian/resources';
 import { MeridianBootstrapOptions } from '@meridian/shell';
+import { CRM_BRANDING } from './branding';
 import { studioModule } from './studio-module';
 
 /** The files a new CRM Studio workspace starts with (Window › Files). */
@@ -16,7 +18,7 @@ export const SAMPLE_FILES: Readonly<Record<string, string>> = {
 };
 
 /** The name CRM Studio brands the platform with. */
-export const APPLICATION_NAME = 'Meridian CRM Studio';
+export const APPLICATION_NAME = CRM_BRANDING.applicationName;
 
 /**
  * How Meridian CRM Studio boots: branded, persisted in its own IndexedDB database, with the
@@ -28,10 +30,17 @@ export function studioOptions(
   storage: StorageService = indexedDbStorage('crm-studio'),
 ): MeridianBootstrapOptions {
   return {
-    branding: { applicationName: APPLICATION_NAME },
+    branding: CRM_BRANDING,
     storage,
     debug: isDevMode(),
-    modules: [nodesModule, explorerModule, outputModule, resourcesModule, studioModule],
+    modules: [
+      nodesModule,
+      explorerModule,
+      outputModule,
+      resourcesModule,
+      optionsModule,
+      studioModule,
+    ],
     providers: [
       {
         provide: RESOURCE_PROVIDER,

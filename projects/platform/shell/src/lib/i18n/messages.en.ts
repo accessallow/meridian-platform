@@ -13,4 +13,10 @@ export const messages: MessageBundle = {
   'meridian.shell.keyboardShortcuts': '&Keyboard Shortcuts',
   'meridian.shell.toolbars': '&Toolbars',
   'meridian.shell.resetToolbars': '&Reset Toolbars',
+  'meridian.shell.customizeToolbars': 'C&ustomize Toolbars…',
+  'meridian.shell.customizeToolbarsTitle': 'Customize Toolbars',
+  'meridian.shell.close': 'Close',
+  'meridian.shell.about': '&About',
+  'meridian.shell.aboutTitle': 'About {name}',
+  'meridian.shell.builtOn': 'Built on Meridian Platform.',
 };

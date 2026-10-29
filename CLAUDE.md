@@ -317,6 +317,37 @@ await data?.open();
 - Do not write TypeScript string literals with `\n` escapes through a shell heredoc. The escapes
   arrive as real newlines; use the Write or Edit tool.
 
+## Options, theming and branding (ADR 013)
+
+```ts
+layer: mergeLayers(
+  registerOptionsCategories({
+    id: 'crm',
+    displayName: 'CRM',
+    icon: 'users',
+    keywords: ['customer'],
+  }),
+  registerOptionsPanels({
+    id: 'reports',
+    category: 'crm',
+    displayName: 'Reports',
+    keywords: ['chart'],
+    component: () => import('./reports-options').then((m) => m.ReportsOptions),
+  }),
+);
+// The panel component implements OptionsPanel: load(), isChanged(), isValid(), apply(), cancel().
+// Keep edits in signals and compare them with the saved values in isChanged().
+```
+
+- Preferences: `inject(PreferencesService).forModule('my.module').get('key', defaultValue)` is a
+  signal with `set()` and `reset()`. `isChanged()`/`isValid()` must read signals only, or the
+  dialog's buttons go stale.
+- Appearance lives in `ThemeService` (`@meridian/ui`). Token values live in `tokens.ts`. Change
+  colours there, never in component CSS, and keep `checkContrast()` passing.
+- Applications brand through the `Branding` object (`bootstrapMeridian({ branding })`):
+  messages, icons, tokens, favicon, splash image, version and tagline. Never edit platform
+  strings for an application.
+
 ## Testing rules (ADR 005)
 
 - Unit specs sit next to the code as `*.spec.ts` and use Vitest globals in jsdom.

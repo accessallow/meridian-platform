@@ -4,6 +4,30 @@
 
 export { uiModule } from './lib/ui-module';
 export { ThemeStyles } from './lib/theme/theme-styles';
+export {
+  FONT_SIZE_RANGE,
+  ThemeService,
+  type BrandTokens,
+  type Density,
+  type ThemeMode,
+} from './lib/theme/theme-service';
+export {
+  BASE_TOKENS,
+  checkContrast,
+  COMFORTABLE_TOKENS,
+  CONTRAST_REQUIREMENTS,
+  contrastRatio,
+  DARK_TOKENS,
+  declarations,
+  HIGH_CONTRAST_DARK_TOKENS,
+  HIGH_CONTRAST_LIGHT_TOKENS,
+  LIGHT_TOKENS,
+  platformThemeCss,
+  relativeLuminance,
+  themeRules,
+  type ContrastRequirement,
+  type TokenSet,
+} from './lib/theme/tokens';
 export { Icon } from './lib/icons/icon';
 export {
   IconService,

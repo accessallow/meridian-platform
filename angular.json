@@ -457,7 +457,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/options/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/options/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/options/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }

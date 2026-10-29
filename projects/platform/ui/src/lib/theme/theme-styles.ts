@@ -1,12 +1,17 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, effect, inject, ViewEncapsulation } from '@angular/core';
+import { ThemeService } from './theme-service';
+import { platformThemeCss, themeRules } from './tokens';
 
 /**
  * The Meridian design tokens and base styles, as global CSS custom properties.
  *
  * Render `<mp-theme-styles />` once (the shell's main window does). Tokens live on `:root` so that
- * overlays (menus, dialogs), which the CDK attaches to `<body>`, are themed too. The dark theme
- * follows the operating system unless `data-mp-theme` on the root element forces a theme, and
- * `data-mp-density="comfortable"` enlarges controls. Branding overrides any token.
+ * overlays (menus, dialogs), which the CDK attaches to `<body>`, are themed too. The token rules
+ * come from `tokens.ts` and the branding's overrides, in a `<style>` element in the document
+ * head. The component also applies the {@link ThemeService} choices to the root element:
+ * `data-mp-theme` (unless the theme follows the system), `data-mp-density`,
+ * `data-mp-contrast="high"` and the base font size.
  */
 @Component({
   selector: 'mp-theme-styles',
@@ -14,89 +19,6 @@ import { Component, ViewEncapsulation } from '@angular/core';
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: none' },
   styles: `
-    :root {
-      color-scheme: light;
-      --mp-font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-      --mp-font-family-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      --mp-font-size: 13px;
-      --mp-font-size-small: 12px;
-      --mp-line-height: 1.4;
-      --mp-space-1: 2px;
-      --mp-space-2: 4px;
-      --mp-space-3: 8px;
-      --mp-space-4: 12px;
-      --mp-space-5: 16px;
-      --mp-radius: 3px;
-      --mp-control-height: 24px;
-      --mp-icon-size: 16px;
-
-      --mp-color-background: #f3f3f3;
-      --mp-color-surface: #ffffff;
-      --mp-color-chrome: #e9e9eb;
-      --mp-color-text: #1e1e1e;
-      --mp-color-text-muted: #5a5a5a;
-      --mp-color-text-disabled: #8c8c8c;
-      --mp-color-border: #c4c4c8;
-      --mp-color-accent: #0b5cad;
-      --mp-color-accent-text: #ffffff;
-      --mp-color-hover: rgba(0, 0, 0, 0.07);
-      --mp-color-pressed: rgba(0, 0, 0, 0.14);
-      --mp-color-selected: #cce0f7;
-      --mp-color-focus: #0b5cad;
-      --mp-color-danger: #b3261e;
-      --mp-color-warning: #8a5300;
-      --mp-shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.2);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-mp-theme='light']) {
-        color-scheme: dark;
-        --mp-color-background: #1f1f22;
-        --mp-color-surface: #26262a;
-        --mp-color-chrome: #2f2f34;
-        --mp-color-text: #e6e6e6;
-        --mp-color-text-muted: #a8a8ad;
-        --mp-color-text-disabled: #77777c;
-        --mp-color-border: #47474d;
-        --mp-color-accent: #4c9be8;
-        --mp-color-accent-text: #0d1b2a;
-        --mp-color-hover: rgba(255, 255, 255, 0.08);
-        --mp-color-pressed: rgba(255, 255, 255, 0.16);
-        --mp-color-selected: #24476b;
-        --mp-color-focus: #6aaef0;
-        --mp-color-danger: #f2857b;
-        --mp-color-warning: #e3b15a;
-        --mp-shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.6);
-      }
-    }
-
-    :root[data-mp-theme='dark'] {
-      color-scheme: dark;
-      --mp-color-background: #1f1f22;
-      --mp-color-surface: #26262a;
-      --mp-color-chrome: #2f2f34;
-      --mp-color-text: #e6e6e6;
-      --mp-color-text-muted: #a8a8ad;
-      --mp-color-text-disabled: #77777c;
-      --mp-color-border: #47474d;
-      --mp-color-accent: #4c9be8;
-      --mp-color-accent-text: #0d1b2a;
-      --mp-color-hover: rgba(255, 255, 255, 0.08);
-      --mp-color-pressed: rgba(255, 255, 255, 0.16);
-      --mp-color-selected: #24476b;
-      --mp-color-focus: #6aaef0;
-      --mp-color-danger: #f2857b;
-      --mp-color-warning: #e3b15a;
-      --mp-shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.6);
-    }
-
-    :root[data-mp-density='comfortable'] {
-      --mp-font-size: 14px;
-      --mp-control-height: 30px;
-      --mp-space-2: 6px;
-      --mp-space-3: 10px;
-    }
-
     .mp-root {
       font-family: var(--mp-font-family);
       font-size: var(--mp-font-size);
@@ -177,4 +99,39 @@ import { Component, ViewEncapsulation } from '@angular/core';
     }
   `,
 })
-export class ThemeStyles {}
+export class ThemeStyles {
+  private readonly document = inject(DOCUMENT);
+  private readonly theme = inject(ThemeService);
+
+  constructor() {
+    const style = this.styleElement();
+    effect(() => {
+      const brand = this.theme.brandTokens();
+      style.textContent = [
+        platformThemeCss(),
+        themeRules(brand.light ?? {}, brand.dark ?? {}),
+      ].join(' ');
+    });
+    effect(() => {
+      const root = this.document.documentElement;
+      const theme = this.theme.theme();
+      if (theme === 'system') root.removeAttribute('data-mp-theme');
+      else root.setAttribute('data-mp-theme', theme);
+      root.setAttribute('data-mp-density', this.theme.density());
+      if (this.theme.highContrast()) root.setAttribute('data-mp-contrast', 'high');
+      else root.removeAttribute('data-mp-contrast');
+      const size = this.theme.fontSize();
+      root.style.setProperty('--mp-font-size', `${String(size)}px`);
+      root.style.setProperty('--mp-font-size-small', `${String(size - 1)}px`);
+    });
+  }
+
+  private styleElement(): HTMLStyleElement {
+    const existing = this.document.getElementById('mp-theme-tokens');
+    if (existing instanceof HTMLStyleElement) return existing;
+    const style = this.document.createElement('style');
+    style.id = 'mp-theme-tokens';
+    this.document.head.prepend(style);
+    return style;
+  }
+}

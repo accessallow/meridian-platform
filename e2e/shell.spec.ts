@@ -139,7 +139,7 @@ test.describe('toolbars', () => {
     await page.getByRole('menubar').getByRole('menuitem', { name: 'View' }).click();
     await page
       .getByRole('menu', { name: 'View' })
-      .getByRole('menuitem', { name: 'Toolbars' })
+      .getByRole('menuitem', { name: 'Toolbars', exact: true })
       .click();
     await page
       .getByRole('menu', { name: 'Toolbars' })

@@ -6,14 +6,17 @@ import {
   Signal,
   signal,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import {
+  ContributionRegistry,
   I18nService,
   LogService,
   MeridianPlatform,
   StartupProgress,
   StartupReport,
 } from '@meridian/core';
+import { ThemeService } from '@meridian/ui';
 import { WindowManager } from '@meridian/windows';
 import { BRANDING } from './branding';
 
@@ -33,6 +36,9 @@ export class ShellStartup {
   private readonly branding = inject(BRANDING);
   private readonly injector = inject(EnvironmentInjector);
   private readonly windows = inject(WindowManager);
+  private readonly registry = inject(ContributionRegistry);
+  private readonly theme = inject(ThemeService);
+  private readonly document = inject(DOCUMENT);
   private readonly logger = inject(LogService).forSource('meridian.shell');
   private readonly currentState = signal<StartupState>('starting');
   private readonly currentProgress = signal<StartupProgress | null>(null);
@@ -43,14 +49,38 @@ export class ShellStartup {
   /** Why startup failed. */
   readonly error: Signal<string | null> = this.failure.asReadonly();
 
+  /**
+   * Applies the branding that does not need the modules: message overrides, the title, the
+   * favicon and the design tokens.
+   */
+  private applyBranding(): void {
+    const branding = this.branding;
+    if (branding.messages) this.i18n.setOverrides(branding.messages);
+    this.title.setTitle(branding.applicationName);
+    if (branding.tokens) this.theme.setBrandTokens(branding.tokens);
+    if (branding.favicon) {
+      const existing = this.document.head.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+      const link = existing ?? this.document.createElement('link');
+      link.rel = 'icon';
+      link.href = branding.favicon;
+      if (!existing) this.document.head.appendChild(link);
+    }
+  }
+
   /** Starts the application. Resolves with the report, or `null` if startup failed. */
   async start(): Promise<StartupReport | null> {
     try {
-      if (this.branding.messages) this.i18n.setOverrides(this.branding.messages);
-      this.title.setTitle(this.branding.applicationName);
+      this.applyBranding();
       const report = await this.platform.start((progress) => {
         this.currentProgress.set(progress);
       });
+      const icons = Object.entries(this.branding.icons ?? {});
+      if (icons.length) {
+        // Added after the modules, so the branding's icons win.
+        this.registry.addLayer('branding', {
+          Icons: icons.map(([id, icon]) => ({ id, attrs: { ...icon } })),
+        });
+      }
       await this.windows.restore();
       this.currentState.set('ready');
       afterNextRender(

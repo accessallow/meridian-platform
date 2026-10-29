@@ -13,9 +13,11 @@ export { BRANDING, PLUGIN_CATALOGS, type Branding } from './lib/branding';
 export { MeridianErrorHandler } from './lib/error-handler';
 export { ShellStartup, type StartupState } from './lib/startup';
 export { ShellUi } from './lib/shell-ui';
-export { ToolbarsService, type ToolbarInfo } from './lib/toolbars';
+export { ToolbarsService, type ToolbarInfo, type ToolbarItemInfo } from './lib/toolbars';
 export {
+  aboutAction,
   commandPaletteAction,
+  customizeToolbarsAction,
   exitAction,
   keyboardShortcutsAction,
   quickSearchAction,

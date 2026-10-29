@@ -116,15 +116,13 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 **Known limitations**
 
-- The Options › Keymap editor comes with Phase 7. Profiles can be switched in code
-  (`KeybindingService.setProfile`) but not yet in the UI.
-- The "Customize Toolbars" dialog needs `@meridian/dialogs` (Phase 5). Phase 2 offers show/hide and
-  reset through the toolbar context menu and View › Toolbars.
+- The Options › Keymap editor comes with Phase 7 (done).
+- The "Customize Toolbars" dialog needs `@meridian/dialogs` (done in Phase 7).
 - "Unexpected exception" errors appear in the log and the status bar. The notification balloon
   comes with Phase 5.
 - Context menus built from `Node.actions()` and `Loaders/<mime>/Actions` arrive with nodes
   (Phase 4) and resources (Phase 6). The generic `mpContextMenu` is in place.
-- The Quick Search provider for options arrives in Phase 7 (open views: done in Phase 3).
+- The Quick Search provider for options arrives in Phase 7 (done; open views: done in Phase 3).
 - The workspace was a placeholder until the window system (done in Phase 3).
 
 ## Phase 3: Window system ✅
@@ -285,7 +283,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Balloons and popups render inside the status bar widgets, so an application without the
   shell's status bar gets no balloons (notifications are still recorded).
 - The notification history is not persisted across reloads.
-- The "Customize Toolbars" dialog is still to come (Phase 7, with the Options dialog).
+- The "Customize Toolbars" dialog is still to come (done in Phase 7).
 - Dialog buttons have no mnemonics.
 
 ## Phase 6: Resources ✅
@@ -322,11 +320,38 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Files are text only. The storage-backed provider loads the whole tree at first use.
 - The Source element is a plain text area (no syntax highlighting).
 
-## Phase 7: Options, preferences, branding and theming
+## Phase 7: Options, preferences, branding and theming ✅
 
-- [ ] Options dialog (categories, search, Apply/OK/Cancel transaction), `Preferences.forModule`
-- [ ] Appearance, Keymap and General panels
-- [ ] Branding overlay, design tokens, light and dark themes, density, high-contrast check
+- [x] `@meridian/options`:
+  - [x] `registerOptionsCategories`/`registerOptionsPanels` (`Options/*`) with keywords, and
+        panels as `OptionsPanel` controllers.
+  - [x] The Options dialog (categories, panel tabs, search, an Apply/OK/Cancel transaction
+        with validity and errors) from Tools › Options (`Ctrl+Alt+S`) and Quick Search.
+  - [x] Appearance (theme, density, font size, high contrast), Keymap (profile, recorded
+        shortcuts, conflicts, Restore Defaults) and General (language, Ask before deleting).
+- [x] `PreferencesService.forModule` (from Phase 1) backs every option.
+- [x] Theming: tokens as data, `ThemeService`, `ThemeStyles` applying theme, density, contrast
+      and font size; high-contrast light and dark themes; `checkContrast()` (WCAG 2.2 AA) tested
+      on every theme and on CRM's branded tokens.
+- [x] Branding: name, version, tagline, messages, icons, splash image, favicon and tokens; Help ›
+      About. CRM Studio's `branding.ts` (logo, teal accent, two string overrides).
+- [x] View › Customize Toolbars (show, hide and reorder toolbars and buttons, persisted in the
+      overlay).
+- [x] Tests:
+  - [x] Unit tests: options 8 (98% statements, 88% branches; thresholds 90/80/90/90), ui 13
+        (100% statements), shell 31, app 9.
+  - [x] 6 Playwright tests: theme, density, contrast and font size across reloads; search,
+        Cancel and Quick Search; recording a shortcut; turning off the delete confirmation;
+        Customize Toolbars across reloads; the CRM branding.
+- [x] ADR 013, CLAUDE.md section, keyboard guide
+
+**Known limitations**
+
+- The default themes' control borders are below 3:1 (WCAG 1.4.11); high contrast meets it.
+- The Keymap editor records single keystrokes, not chords.
+- Only English message bundles exist.
+- Branding icons are a registry layer added after startup; a plugin enabled later could override
+  them.
 
 ## Phase 8: Plugins
 
