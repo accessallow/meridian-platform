@@ -43,7 +43,7 @@ export interface TestPlatform {
   /** The startup report, or `null` if the platform was not started. */
   readonly report: StartupReport | null;
   /** Injects from the platform's injector. */
-  inject<T>(token: ProviderToken<T>): T;
+  readonly inject: <T>(token: ProviderToken<T>) => T;
 }
 
 /**

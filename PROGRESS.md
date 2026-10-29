@@ -71,12 +71,61 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Browser exits run only the synchronous `ExitGuard.hasUnsavedChanges()` check (`beforeunload` cannot
   await). Modules' `deactivate` is not called on tab close.
 
-## Phase 2: Actions and shell skeleton
+## Phase 2: Actions and shell skeleton ✅
 
-- [ ] Action registry, context-aware actions, callback actions and ActionMap
-- [ ] Keybindings (profiles, chords, scopes) and presenters
-- [ ] Menubar (CDK Menu), toolbars, status bar
-- [ ] Quick Search and the command palette
+- [x] `@meridian/actions`:
+  - [x] `defineAction` / `defineCallbackAction` and `registerActions` (registry entries, menu and
+        toolbar links, default keys).
+  - [x] `ActionService`, with live enablement from `GlobalContext` and cardinality `one`/`many`/`any`,
+        `enabledWhen`, toggles, and lazy `perform` in the module's injection context.
+  - [x] `ActionMap` and `GlobalActionMap`.
+  - [x] The 13 built-in callback actions (Cut, Copy, Paste, Delete, Rename, Find, Undo, Redo, Save,
+        Save All, Close, Select All, Refresh) with their menu, toolbar and key entries.
+- [x] Key bindings:
+  - [x] `Shortcuts` plus `Keymaps/<profile>` ("Meridian Default", "Eclipse-like"), with a persisted
+        profile choice.
+  - [x] Chords with a status bar prompt.
+  - [x] Scope precedence (focused view, then `mpKeyScope`, then global) and conflict resolution.
+  - [x] Text-field handling and the browser-reserved list (`docs/guide/keyboard.md`).
+- [x] Presenters:
+  - [x] `ActionMenu` on the CDK menu, with mnemonics, shortcuts, checkboxes, submenus and dynamic
+        `menuItems()` submenus.
+  - [x] `ActionToolbar` (roving tabindex, toggles, dropdowns, custom presenters).
+  - [x] Context menus (`ContextMenuService`, `mpContextMenu`).
+- [x] Quick Search:
+  - [x] Providers in the `QuickSearch` folder, with a built-in actions provider.
+  - [x] Fuzzy matching.
+- [x] `@meridian/shell`:
+  - [x] `bootstrapMeridian` and `provideMeridianShell`.
+  - [x] The splash screen and startup sequence.
+  - [x] The menu bar (Alt mnemonics, F10).
+  - [x] The toolbar area, with show/hide and reset persisted in the overlay.
+  - [x] The status bar (StatusDisplayer and contributed widgets).
+  - [x] The Quick Search box (Ctrl+I).
+  - [x] The command palette (Ctrl+Shift+P) and Keyboard Shortcuts (Ctrl+K Ctrl+S).
+  - [x] Exit.
+  - [x] The global error handler.
+- [x] `@meridian/ui` first subset: design tokens (light and dark), `Icon` with a registry-backed icon
+      set, `Button` and `IconButton`.
+- [x] Core additions: `StatusDisplayer`, `ContributionOutlet`, `mergeLayers`, `ModuleManager.injectorFor`.
+- [x] CRM Studio boots through `bootstrapMeridian`. Playwright covers menus, keyboard operation, Quick
+      Search, the palette, chords and toolbar persistence across reloads.
+- [x] Coverage thresholds: actions and ui at 90% (actions is at 96% statements, ui at 100%); shell at
+      90/85/85/90 (it is at 94% statements).
+- [x] ADR 008, `docs/guide/keyboard.md`
+
+**Known limitations**
+
+- The Options › Keymap editor comes with Phase 7. Profiles can be switched in code
+  (`KeybindingService.setProfile`) but not yet in the UI.
+- The "Customize Toolbars" dialog needs `@meridian/dialogs` (Phase 5). Phase 2 offers show/hide and
+  reset through the toolbar context menu and View › Toolbars.
+- "Unexpected exception" errors appear in the log and the status bar. The notification balloon
+  comes with Phase 5.
+- Context menus built from `Node.actions()` and `Loaders/<mime>/Actions` arrive with nodes
+  (Phase 4) and resources (Phase 6). The generic `mpContextMenu` is in place.
+- Quick Search providers for open views and options arrive in Phases 3 and 7.
+- The workspace is a placeholder until the window system (Phase 3).
 
 ## Phase 3: Window system
 

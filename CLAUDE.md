@@ -141,6 +141,35 @@ export const myModule = defineModule({
 - **Persistence** goes through `StorageService` (`get` returns `unknown`, so validate it) or
   `ctx.preferences.get(key, default)`.
 
+## Writing actions (ADR 008)
+
+```ts
+export const deleteCustomer = defineAction<Customer>({
+  id: 'crm.customer.delete',
+  category: 'Edit',
+  displayName: msg('crm.customer.delete'), // '&Delete': & marks the mnemonic
+  icon: 'delete',
+  context: { key: Customer, cardinality: 'many' }, // enabled while ≥1 Customer is selected
+  keybinding: 'Delete',
+  references: [{ path: 'Menu/Edit', position: 330 }, { path: 'Loaders/text/x-customer/Actions' }],
+  perform: async (customers, env) => (await import('./delete')).deleteCustomers(customers, env),
+});
+// In the module descriptor: layer: mergeLayers(registerActions(deleteCustomer), { … })
+```
+
+- **Callback actions** (Copy, Delete, Save…): a view handles them by putting an `ActionMap` in its
+  lookup and calling `map.set(CallbackKeys.delete, { perform, enabled })`. Application-wide handlers
+  go in `GlobalActionMap`.
+- **Predicates** (`enabledWhen`, `checked`, `menuItems`) must read signals to stay live. They run in
+  the module's injection context.
+- **Dynamic menu content** uses `menuItems()`, not presenter components. CDK menus only
+  keyboard-navigate items declared in their own template.
+- **Key bindings and reserved browser shortcuts:** see `docs/guide/keyboard.md`. Never bind
+  `Ctrl+N/T/W`.
+- **Menu folders:** `Menu/<Name>` (top level: a `submenu()` entry in `Menu`), `Toolbars/<Name>`
+  (plus a `submenu()` entry in `Toolbars`), `Shortcuts`, `Keymaps/<profile>`, `QuickSearch`,
+  `StatusBar/Left|Right` (component instances), `Icons`.
+
 ## Testing rules (ADR 005)
 
 - Unit specs sit next to the code as `*.spec.ts` and use Vitest globals in jsdom.
@@ -149,6 +178,13 @@ export const myModule = defineModule({
   - It uses in-memory storage, no unload guard, and silent logs recorded in `test.log.records()`.
   - Each call configures `TestBed`. To boot a second platform in one test (simulating a reload with
     shared storage), call `TestBed.resetTestingModule()` first.
+- `createTestPlatform` installs only the modules you pass. Include their dependencies, starting
+  with `coreModule`: a module whose dependency is missing is refused, and you will get confusing
+  empty results.
+  - Actions and presenters:
+    `createTestPlatform({ modules: [coreModule, uiModule, actionsModule, …], providers: [provideMeridianActions({ isMac: false })] })`.
+  - Shell components: configure `TestBed` with `provideMeridianShell({ storage: memoryStorage(), unloadGuard: false, logSinks: [] })`
+    and run `ShellStartup.start()`.
 - To capture a value assigned inside a callback, use a holder object (`const seen: { x?: T } = {}`).
   TypeScript narrows `let x: T | null = null` to `null` and does not see the callback's assignment.
 - Lookup, the module resolver and the contribution registry get the most thorough tests: dynamic
@@ -176,10 +212,20 @@ export const myModule = defineModule({
 - In `tools/boundaries/check-boundaries.mjs`, the tsconfig-paths resolver resolves against the working
   directory, so the checker changes into the root directory while it runs.
 - On Windows, `node --test` needs a quoted glob (`"tools/**/*.test.mjs"`), not a directory.
-- `@meridian/core` enforces 90% coverage (`coverageThresholds` in `angular.json`, scoped to core's own
-  `src`). It applies only with `--coverage`, which `npm run ci` uses.
+- Coverage thresholds are set in `angular.json` (`coverageThresholds`). Each project's coverage is
+  scoped to its own `src`.
+  - core, actions and ui: 90% on every metric.
+  - shell: 90% statements and lines, 85% branches and functions.
+  - Give each library a threshold once it has real code.
+  - Thresholds apply only with `--coverage`, which `npm run ci` uses.
 - Never write to a signal inside a `computed`. Logging is the exception: `LogService` writes through
   `untracked`, so logging from a `computed` is safe.
 - typescript-eslint `strictTypeChecked` has two rules that pull against each other:
   `no-non-null-assertion` and `non-nullable-type-assertion-style` (prefer `!` over `as T`). Satisfy
   both by narrowing explicitly (`if (!x) return`, `flatMap`) rather than asserting.
+- The CDK opens submenus on hover and toggles them on click. `ActionMenu` compensates. Do not wire
+  submenu triggers by hand elsewhere; reuse `ActionMenu`.
+- Use plain labels for accessible names. Labels carry `&` mnemonic markers, so use `parseMnemonic(label).text`
+  for `aria-label`, `title` and tooltips.
+- Bundle sizes: do not export lazily loaded contributions (Quick Search providers, view components)
+  from a `public-api.ts`. The re-export pulls them into the main bundle.

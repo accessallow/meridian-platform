@@ -1,0 +1,48 @@
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
+import { createGlobalPositionStrategy } from '@angular/cdk/overlay';
+import { inject, Injectable, Injector, Signal, signal } from '@angular/core';
+import { CommandPalette, CommandPaletteMode } from './components/command-palette';
+
+/** Shell-wide UI requests that actions make: focus Quick Search, open the command palette. */
+@Injectable()
+export class ShellUi {
+  private readonly dialog = inject(Dialog);
+  private readonly injector = inject(Injector);
+  private readonly requests = signal(0);
+  private palette: DialogRef<unknown, CommandPalette> | null = null;
+
+  /** Increments whenever an action asks for the Quick Search box to take focus. */
+  readonly quickSearchRequests: Signal<number> = this.requests.asReadonly();
+
+  /** Moves the focus to the Quick Search box. */
+  focusQuickSearch(): void {
+    this.requests.update((n) => n + 1);
+  }
+
+  /** Opens the command palette, listing actions or, in `shortcuts` mode, key bindings. */
+  openCommandPalette(mode: CommandPaletteMode = 'actions'): void {
+    this.palette?.close();
+    this.palette = this.dialog.open(CommandPalette, {
+      data: { mode },
+      ariaLabel: mode === 'shortcuts' ? 'Keyboard shortcuts' : 'Command palette',
+      panelClass: 'mp-command-palette-panel',
+      hasBackdrop: true,
+      backdropClass: 'mp-command-palette-backdrop',
+      positionStrategy: createGlobalPositionStrategy(this.injector)
+        .centerHorizontally()
+        .top('12vh'),
+      width: 'min(560px, 90vw)',
+      autoFocus: 'first-tabbable',
+      restoreFocus: true,
+    });
+    const opened = this.palette;
+    opened.closed.subscribe(() => {
+      if (this.palette === opened) this.palette = null;
+    });
+  }
+
+  /** Whether the command palette is open. */
+  get isCommandPaletteOpen(): boolean {
+    return this.palette !== null;
+  }
+}

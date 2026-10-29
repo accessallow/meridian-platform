@@ -1,0 +1,54 @@
+import { LayerEntry } from '@meridian/core';
+import { IconDefinition } from './icon-service';
+
+/**
+ * The built-in icon set: 24×24 stroke icons drawn for Meridian. Each is an entry of the `Icons`
+ * registry folder, so modules and branding can add icons or replace these by id.
+ */
+export const BUILTIN_ICONS: Readonly<Record<string, IconDefinition>> = {
+  bell: { paths: ['M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z', 'M10 21a2 2 0 0 0 4 0'] },
+  check: { paths: ['M5 12l5 5L20 7'] },
+  'chevron-down': { paths: ['M6 9l6 6 6-6'] },
+  'chevron-right': { paths: ['M9 6l6 6-6 6'] },
+  close: { paths: ['M6 6l12 12', 'M18 6L6 18'] },
+  copy: { paths: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'] },
+  cut: {
+    paths: [
+      'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+      'M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+      'M8.1 16.1L19 3',
+      'M15.9 16.1L5 3',
+    ],
+  },
+  delete: { paths: ['M3 6h18', 'M8 6V4h8v2', 'M6 6l1 14h10l1-14', 'M10 11v6', 'M14 11v6'] },
+  error: { paths: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M15 9l-6 6', 'M9 9l6 6'] },
+  exit: { paths: ['M9 21H5V3h4', 'M16 17l5-5-5-5', 'M21 12H9'] },
+  file: { paths: ['M6 3h8l5 5v13H6z', 'M14 3v5h5'] },
+  folder: { paths: ['M3 6h6l2 2h10v11H3z'] },
+  info: { paths: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 11v5', 'M12 8h.01'] },
+  keyboard: { paths: ['M3 6h18v12H3z', 'M7 10h1', 'M11 10h2', 'M16 10h1', 'M7 14h10'] },
+  paste: { paths: ['M9 3h6v3H9z', 'M9 5H6v16h12V5h-3'] },
+  plus: { paths: ['M12 5v14', 'M5 12h14'] },
+  redo: { paths: ['M15 14l5-5-5-5', 'M20 9H10a6 6 0 0 0 0 12h3'] },
+  refresh: { paths: ['M20 11a8 8 0 1 0-2.3 5.7', 'M20 4v7h-7'] },
+  rename: { paths: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'] },
+  save: { paths: ['M5 3h11l3 3v15H5z', 'M8 3v5h7V3', 'M8 21v-7h8v7'] },
+  'save-all': { paths: ['M8 7h9l3 3v11H8z', 'M11 7v4h5V7', 'M5 17V4h9'] },
+  search: { paths: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M21 21l-5-5'] },
+  'select-all': { paths: ['M4 4h16v16H4z', 'M8 12l3 3 5-6'] },
+  undo: { paths: ['M9 14L4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'] },
+  users: {
+    paths: [
+      'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      'M2 21v-1a6 6 0 0 1 12 0v1',
+      'M16 3.5a4 4 0 0 1 0 7',
+      'M22 21v-1a6 6 0 0 0-4-5.6',
+    ],
+  },
+  warning: { paths: ['M12 3L2 21h20z', 'M12 10v4', 'M12 17h.01'] },
+};
+
+/** The built-in icons as `Icons` registry entries. */
+export const BUILTIN_ICON_ENTRIES: readonly LayerEntry[] = Object.entries(BUILTIN_ICONS).map(
+  ([id, icon]) => ({ id, attrs: { ...icon } }),
+);

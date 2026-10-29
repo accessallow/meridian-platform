@@ -64,3 +64,17 @@ export function registryPath(...segments: string[]): string {
     .filter(Boolean)
     .join('/');
 }
+
+/**
+ * Combines layers into one. Entries for the same folder are concatenated in order, so registry
+ * merge rules (later entries with the same id win) apply as usual.
+ */
+export function mergeLayers(...layers: readonly LayerDefinition[]): LayerDefinition {
+  const merged: Record<string, LayerEntry[]> = {};
+  for (const layer of layers) {
+    for (const [folder, entries] of Object.entries(layer)) {
+      (merged[registryPath(folder)] ??= []).push(...entries);
+    }
+  }
+  return merged;
+}

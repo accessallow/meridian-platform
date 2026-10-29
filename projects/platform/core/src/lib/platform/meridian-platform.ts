@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { I18N_OPTIONS, I18nService } from '../i18n/i18n-service';
 import { EXIT_HANDLER, LifecycleManager } from '../lifecycle/lifecycle-manager';
+import { StatusDisplayer } from '../lifecycle/status-displayer';
 import { LOG_OPTIONS, LogLevel, LogService, LogSink } from '../logging/log-service';
 import { GlobalContext } from '../lookup/global-context';
 import { DefaultLookup } from '../module/default-lookup';
@@ -173,6 +174,7 @@ export function provideMeridianPlatform(options: PlatformOptions): EnvironmentPr
     GlobalContext,
     ModuleManager,
     LifecycleManager,
+    StatusDisplayer,
     MeridianPlatform,
   ]);
 }

@@ -14,17 +14,22 @@ export interface IndexedDbStorageOptions {
  * store under the compound key `[namespace, key]`.
  */
 export class IndexedDbStorage extends StorageService {
-  private readonly factory: IDBFactory;
-  private readonly keyRange: typeof IDBKeyRange;
   private db: Promise<IDBDatabase> | null = null;
 
+  /** Creating the storage does not touch IndexedDB; the database opens on first use. */
   constructor(
     private readonly databaseName: string,
-    options: IndexedDbStorageOptions = {},
+    private readonly options: IndexedDbStorageOptions = {},
   ) {
     super();
-    this.factory = options.factory ?? indexedDB;
-    this.keyRange = options.keyRange ?? IDBKeyRange;
+  }
+
+  private get factory(): IDBFactory {
+    return this.options.factory ?? indexedDB;
+  }
+
+  private get keyRange(): typeof IDBKeyRange {
+    return this.options.keyRange ?? IDBKeyRange;
   }
 
   async get(namespace: string, key: string): Promise<unknown> {

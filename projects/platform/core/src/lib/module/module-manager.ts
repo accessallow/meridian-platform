@@ -276,6 +276,18 @@ export class ModuleManager implements OnDestroy {
     return this.active.get(id)?.context ?? null;
   }
 
+  /**
+   * The injector to create a registry contribution in: that of the last enabled module among its
+   * `contributors`, or the platform injector (for example for user-overlay entries).
+   */
+  injectorFor(entry: { readonly contributors: readonly string[] }): EnvironmentInjector {
+    for (const id of [...entry.contributors].reverse()) {
+      const module = this.active.get(id);
+      if (module) return module.injector;
+    }
+    return this.injector;
+  }
+
   /** Adds a guard that is asked before modules are disabled. Returns a function that removes it. */
   addDisableGuard(guard: ModuleDisableGuard): () => void {
     this.guards.add(guard);

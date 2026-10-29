@@ -106,6 +106,13 @@ describe('IndexedDbStorage', () => {
   });
 });
 
+describe('IndexedDbStorage without IndexedDB', () => {
+  it('can be created, and fails only when used', async () => {
+    const storage = indexedDbStorage('later');
+    await expect(storage.get('n', 'k')).rejects.toThrow(/indexedDB is not defined/);
+  });
+});
+
 describe('defaultStorage', () => {
   it('falls back to memory without IndexedDB, as in jsdom', () => {
     expect(defaultStorage('app')).toBeInstanceOf(MemoryStorage);

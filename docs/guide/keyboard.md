@@ -1,0 +1,72 @@
+# Keyboard
+
+Meridian is keyboard-first. This page lists the default shortcuts, explains how bindings work, and
+documents the substitutes Meridian uses for shortcuts that browsers keep for themselves.
+
+## Default shortcuts ("Meridian Default" profile)
+
+| Action             | Shortcut                            | Notes                                           |
+| ------------------ | ----------------------------------- | ----------------------------------------------- |
+| Undo / Redo        | `Ctrl+Z` / `Ctrl+Y`, `Ctrl+Shift+Z` | Act on the active view                          |
+| Cut / Copy / Paste | `Ctrl+X` / `Ctrl+C` / `Ctrl+V`      | Act on the active view                          |
+| Delete             | `Delete`                            |                                                 |
+| Rename             | `F2`                                | `Alt+Shift+R` in the Eclipse-like profile       |
+| Select All         | `Ctrl+A`                            |                                                 |
+| Find               | `Ctrl+F`                            |                                                 |
+| Save / Save All    | `Ctrl+S` / `Ctrl+Shift+S`           |                                                 |
+| Close              | `Ctrl+Alt+W`                        | Substitute for `Ctrl+W` (reserved)              |
+| Refresh            | `F5`                                |                                                 |
+| Quick Search       | `Ctrl+I`                            | `Ctrl+3` in the Eclipse-like profile            |
+| Command Palette    | `Ctrl+Shift+P`                      | `Ctrl+Shift+L` in the Eclipse-like profile      |
+| Keyboard Shortcuts | `Ctrl+K Ctrl+S`                     | A chord: press `Ctrl+K`, then `Ctrl+S`          |
+| Exit               | `Ctrl+Q`                            |                                                 |
+| Open a menu        | `Alt` + its underlined letter       | For example `Alt+E` for Edit                    |
+| Focus the menu bar | `F10`                               | Arrow keys move, `Enter` opens, `Escape` closes |
+| Context menu       | `Shift+F10` or the Menu key         | On any element with a context menu              |
+
+Open **Help › Keyboard Shortcuts** (`Ctrl+K Ctrl+S`) for the complete, current list, including
+shortcuts added by modules.
+
+## Shortcuts browsers reserve, and their substitutes
+
+A web page cannot override some shortcuts: the browser handles them before the page sees them.
+Meridian ignores bindings to them, logs a warning, and uses these substitutes.
+
+| Reserved                                                                | Browser meaning                | Meridian substitute                                       |
+| ----------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------- |
+| `Ctrl+N`, `Ctrl+Shift+N`                                                | New window, new private window | `Ctrl+Alt+N` (by convention, for "New…")                  |
+| `Ctrl+T`, `Ctrl+Shift+T`                                                | New tab, reopen closed tab     | None by default                                           |
+| `Ctrl+W`, `Ctrl+F4`                                                     | Close tab                      | `Ctrl+Alt+W` (Close)                                      |
+| `Ctrl+Shift+W`                                                          | Close window                   | `Ctrl+Alt+Shift+W` (by convention, for "Close All")       |
+| `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+PageUp`, `Ctrl+PageDown`            | Switch tabs                    | `Ctrl+F6` / `Ctrl+Shift+F6` for switching views (Phase 3) |
+| `Alt+F4`                                                                | Close window                   | None                                                      |
+| macOS: `Cmd+N`, `Cmd+T`, `Cmd+W`, `Cmd+Q`, `Cmd+Shift+N`, `Cmd+Shift+T` | Same as above                  | Same substitutes, with `Ctrl`                             |
+
+`RESERVED_KEY_STROKES` in `@meridian/actions` holds the list. Shortcuts the browser uses but lets
+pages override, such as `Ctrl+S` (save page), `Ctrl+F` (find) and `Ctrl+P` (print), work normally:
+Meridian prevents the browser default when it handles them.
+
+## How bindings work
+
+- **Where they come from.** An action's `keybinding` becomes an entry of the `Shortcuts` registry
+  folder: `{ id, attrs: { keys: 'Ctrl+S', action: 'meridian.save' } }`. A module can also add entries
+  to `Shortcuts` directly.
+- **Syntax.** Modifiers are `Ctrl`, `Alt`, `Shift` and `Meta` (`Cmd` and `Win` also work). `Mod`
+  means `Meta` on macOS and `Ctrl` elsewhere. Keys use `KeyboardEvent.key` names: `Delete`, `F2`,
+  `ArrowUp`, `Space`. Separate the strokes of a chord with spaces: `Ctrl+K Ctrl+S`. Letters and
+  digits match the physical key, so `Alt+S` works even where Alt changes the character.
+- **Profiles.** Entries of the `Keymaps` folder define profiles. The platform ships "Meridian Default"
+  and "Eclipse-like". An entry in `Keymaps/<profile>` with the same id as a `Shortcuts` entry overrides
+  its attributes, and `keys: ''` removes the binding. The chosen profile is a preference that
+  persists. The Options › Keymap editor arrives in Phase 7.
+- **Scope.** A focused view handles keys first: calling `event.preventDefault()` stops global
+  handling. Bindings with a `scope` attribute are active only while the focus is inside an element
+  marked `mpKeyScope="<scope>"`, and the innermost scope wins over outer scopes and global bindings.
+- **Conflicts.** When several bindings of the same scope have the same keys, the one registered last
+  wins, unless only another one's action is enabled. So a global `Delete` reaches the active view's
+  handler when the view has one, and another Delete action otherwise.
+- **Text fields.** Inside inputs and editable content, keys without `Ctrl`, `Alt` or `Meta`, and
+  text-editing shortcuts (`Ctrl+C`, `Ctrl+Z`, `Ctrl+A`, `Ctrl+ArrowLeft`…), are left to the field.
+  Function keys and `Escape` still reach the bindings.
+- **Chords.** After the first stroke of a chord, the status bar shows "Ctrl+K was pressed. Waiting
+  for the next key…". `Escape`, a non-matching stroke or three seconds without a key cancels it.

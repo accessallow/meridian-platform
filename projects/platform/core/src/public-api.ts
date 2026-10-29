@@ -65,6 +65,7 @@ export {
 
 // Contribution registry
 export {
+  mergeLayers,
   registryPath,
   USER_CONTRIBUTOR,
   type LayerDefinition,
@@ -79,6 +80,7 @@ export {
 export { UserOverlay, type FolderOverlay, type OverlayData } from './lib/registry/user-overlay';
 export { FolderLookup } from './lib/registry/folder-lookup';
 export { ContributionInspector } from './lib/registry/contribution-inspector';
+export { ContributionOutlet } from './lib/registry/contribution-outlet';
 
 // Lifecycle
 export {
@@ -87,6 +89,7 @@ export {
   LifecycleManager,
   type UnloadTarget,
 } from './lib/lifecycle/lifecycle-manager';
+export { StatusDisplayer, type StatusTextOptions } from './lib/lifecycle/status-displayer';
 
 // Storage
 export { StorageService } from './lib/storage/storage-service';

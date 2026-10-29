@@ -2,5 +2,12 @@
   "name": "@crm/studio",
   "version": "0.1.0",
   "description": "Meridian CRM Studio: the sample host application built on Meridian Platform.",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@meridian/core": "^0.1.0",
+    "@meridian/shell": "^0.1.0"
+  },
+  "devDependencies": {
+    "@meridian/testing": "^0.1.0"
+  }
 }

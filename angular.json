@@ -66,7 +66,14 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/ui/tsconfig.spec.json"
+            "tsConfig": "projects/platform/ui/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/ui/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 90,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -95,7 +102,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/testing/tsconfig.spec.json"
+            "tsConfig": "projects/platform/testing/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/testing/src/**/*.ts"]
           }
         }
       }
@@ -124,7 +132,14 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/actions/tsconfig.spec.json"
+            "tsConfig": "projects/platform/actions/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/actions/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 90,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -153,7 +168,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/windows/tsconfig.spec.json"
+            "tsConfig": "projects/platform/windows/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/windows/src/**/*.ts"]
           }
         }
       }
@@ -182,7 +198,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/nodes/tsconfig.spec.json"
+            "tsConfig": "projects/platform/nodes/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/nodes/src/**/*.ts"]
           }
         }
       }
@@ -211,7 +228,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/explorer/tsconfig.spec.json"
+            "tsConfig": "projects/platform/explorer/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/explorer/src/**/*.ts"]
           }
         }
       }
@@ -240,7 +258,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/dialogs/tsconfig.spec.json"
+            "tsConfig": "projects/platform/dialogs/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/dialogs/src/**/*.ts"]
           }
         }
       }
@@ -269,7 +288,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/progress/tsconfig.spec.json"
+            "tsConfig": "projects/platform/progress/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/progress/src/**/*.ts"]
           }
         }
       }
@@ -298,7 +318,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/output/tsconfig.spec.json"
+            "tsConfig": "projects/platform/output/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/output/src/**/*.ts"]
           }
         }
       }
@@ -327,7 +348,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/notifications/tsconfig.spec.json"
+            "tsConfig": "projects/platform/notifications/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/notifications/src/**/*.ts"]
           }
         }
       }
@@ -356,7 +378,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/resources/tsconfig.spec.json"
+            "tsConfig": "projects/platform/resources/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/resources/src/**/*.ts"]
           }
         }
       }
@@ -385,7 +408,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/options/tsconfig.spec.json"
+            "tsConfig": "projects/platform/options/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/options/src/**/*.ts"]
           }
         }
       }
@@ -414,7 +438,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/plugins/tsconfig.spec.json"
+            "tsConfig": "projects/platform/plugins/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/plugins/src/**/*.ts"]
           }
         }
       }
@@ -443,7 +468,14 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/platform/shell/tsconfig.spec.json"
+            "tsConfig": "projects/platform/shell/tsconfig.spec.json",
+            "coverageInclude": ["projects/platform/shell/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 85,
+              "functions": 85,
+              "lines": 90
+            }
           }
         }
       }
@@ -505,7 +537,10 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": ["projects/crm/app/src/**/*.ts"]
+          }
         }
       }
     }

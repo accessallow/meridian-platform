@@ -91,7 +91,10 @@ export default defineConfig(
     rules: {
       '@angular-eslint/component-selector': [
         'error',
-        { type: 'element', prefix: 'mp', style: 'kebab-case' },
+        [
+          { type: 'element', prefix: 'mp', style: 'kebab-case' },
+          { type: 'attribute', prefix: 'mp', style: 'camelCase' },
+        ],
       ],
       '@angular-eslint/directive-selector': [
         'error',
@@ -104,7 +107,10 @@ export default defineConfig(
     rules: {
       '@angular-eslint/component-selector': [
         'error',
-        { type: 'element', prefix: 'crm', style: 'kebab-case' },
+        [
+          { type: 'element', prefix: 'crm', style: 'kebab-case' },
+          { type: 'attribute', prefix: 'crm', style: 'camelCase' },
+        ],
       ],
       '@angular-eslint/directive-selector': [
         'error',
@@ -122,6 +128,8 @@ export default defineConfig(
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
+      // mpIconButton's `label` input becomes its aria-label.
+      '@angular-eslint/template/elements-content': ['error', { allowList: ['label'] }],
     },
   },
   {
