@@ -31,7 +31,8 @@
       "@meridian/options": ["./projects/platform/options/src/public-api.ts"],
       "@meridian/plugins": ["./projects/platform/plugins/src/public-api.ts"],
       "@meridian/shell": ["./projects/platform/shell/src/public-api.ts"]
-    }
+    },
+    "resolveJsonModule": true
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

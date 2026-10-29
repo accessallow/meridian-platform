@@ -2,4 +2,4 @@
  * Public API surface of @meridian/explorer.
  */
 
-export * from './lib/package-info';
+export { explorerModule } from './lib/explorer-module';

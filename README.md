@@ -5,7 +5,7 @@ architecture of the Apache NetBeans Platform: strict modules, Lookup, a declarat
 selection as context, capability-based objects, and a complete application shell. **Meridian CRM
 Studio** is the sample application built on it.
 
-> **Status:** Phase 0 (workspace setup) is complete. See [PROGRESS.md](PROGRESS.md).
+> **Status:** Phase 1 (core: Lookup, module system, contribution registry, lifecycle, storage, i18n) is complete. See [PROGRESS.md](PROGRESS.md).
 
 ## Requirements
 

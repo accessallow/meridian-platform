@@ -2,4 +2,4 @@
  * Public API surface of @meridian/shell.
  */
 
-export * from './lib/package-info';
+export { shellModule } from './lib/shell-module';

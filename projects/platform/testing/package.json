@@ -1,7 +1,7 @@
 {
   "name": "@meridian/testing",
   "version": "0.1.0",
-  "description": "Test harness: boot a headless platform with chosen modules (createTestPlatform).",
+  "description": "Test harness: boot a headless platform with chosen modules (createTestPlatform), and check descriptors against package.json.",
   "private": true,
   "peerDependencies": {
     "@angular/common": "~22.2.0",

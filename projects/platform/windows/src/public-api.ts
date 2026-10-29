@@ -2,4 +2,4 @@
  * Public API surface of @meridian/windows.
  */
 
-export * from './lib/package-info';
+export { windowsModule } from './lib/windows-module';

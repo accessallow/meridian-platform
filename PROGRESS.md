@@ -31,20 +31,45 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - There is no CI provider pipeline file yet. Any provider runs
   `npm ci && npm run e2e:install && npm run ci`.
 
-## Phase 1: Core
+## Phase 1: Core ✅
 
-- [ ] Lookup: `LookupKey`/`capability()`, `InstanceContent`, `AbstractLookup`, `ProxyLookup`, `Lookups.*`, signal-backed `LookupResult`
-- [ ] Module system: `defineModule`, `ModuleManager`, states, per-module `EnvironmentInjector`, runtime enable/disable
-- [ ] Resolver: topological sort, semver ranges, provides/requires/recommends, autoload and eager, cycles, human-readable diagnostics
-- [ ] Service registrations (position, supersedes, lazy), `defaultLookup()`, `injectLookup`/`lookupSignal`, `provideFromLookup`, `GlobalContext`
-- [ ] Contribution registry: merged signal-backed folders, position/hidden/ref, user overlay persisted via StorageService, reset to defaults, `Lookups.forPath`
-- [ ] `ContributionInspector` (debug)
-- [ ] Lifecycle: `activate`/`onShowing`/`canExit`/`deactivate`, `LifecycleManager.exit()`, `beforeunload`
-- [ ] `StorageService` (IndexedDB plus in-memory), logging, i18n (ICU, lazy bundles, `msg()` signal, locale switch)
-- [ ] `ModuleContext` (logger, preferences, messages, injector)
-- [ ] `@meridian/testing`: `createTestPlatform({ modules })`
-- [ ] Each platform library exports its module descriptor, and a test checks descriptor dependencies against `package.json`
-- [ ] Core coverage at least 90%, enforced by a threshold
+- [x] Lookup: `LookupKey` and interned `capability()` tokens, `InstanceContent`, `AbstractLookup`,
+      `ProxyLookup`, `LookupBase`, `Lookups.fixed/singleton/empty/exclude/forPath`, and cached,
+      fine-grained, signal-backed `LookupResult`s
+- [x] Module system: `defineModule`, `ModuleManager` (states, a child `EnvironmentInjector` per
+      module, runtime enable/disable/install/uninstall, plan previews, disable guards, serialised changes,
+      persisted user choices, rollback on activation failure)
+- [x] Resolver: topological order, semver ranges, provides/requires/recommends, autoload and eager,
+      friends, cycles, duplicate ids, and human-readable diagnostics with chained reasons
+- [x] Services (`position`, `supersedes`, lazy creation in the module injector), `DefaultLookup`,
+      `defaultLookup()`, `injectLookup`, `lookupSignal`, `provideFromLookup`, `GlobalContext`
+- [x] Contribution registry: merged, signal-backed folders with position, hidden and ref; lazy, cached
+      instances; a user overlay (hide/show/order/add/remove/attrs) persisted through StorageService, with
+      reset to defaults; `Lookups.forPath` with `instanceOf`
+- [x] `ContributionInspector` component (registered as a debug view in Phase 3)
+- [x] Lifecycle: `activate`/`onShowing`/`canExit`/`deactivate`, `LifecycleManager.exit()`,
+      `ExitGuard`, `beforeunload` guard
+- [x] `StorageService` (IndexedDB and memory), `LogService`, i18n (built-in ICU, lazy bundles,
+      `msg()` plus `I18nService.text()` signals, runtime locale switch, overrides, `mpMessage` pipe),
+      `Preferences`
+- [x] `ModuleContext` (logger, preferences, messages, injector, lookup)
+- [x] `MeridianPlatform` with `provideMeridianPlatform()` and `start()` (progress reports and a startup
+      report)
+- [x] `@meridian/testing`: `createTestPlatform({ modules })` and `expectDescriptorMatchesPackage`
+- [x] Every platform library exports its module descriptor. A spec per library checks it against
+      `package.json`, and the shell spec boots the shell on its dependencies.
+- [x] Core coverage 98.4% statements, 93.4% branches, 97.8% functions, 99.6% lines. A 90% threshold is
+      enforced in `angular.json`.
+- [x] ADR 007 (core API refinements)
+
+**Known limitations**
+
+- Platform library descriptors carry only identity, version and dependencies. Each later phase adds
+  its library's activation type, services and layer.
+- `ContributionInspector` exists as a component, but nothing opens it until the window system can host
+  views (Phase 3).
+- Browser exits run only the synchronous `ExitGuard.hasUnsavedChanges()` check (`beforeunload` cannot
+  await). Modules' `deactivate` is not called on tab close.
 
 ## Phase 2: Actions and shell skeleton
 

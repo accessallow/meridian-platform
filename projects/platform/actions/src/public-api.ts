@@ -2,4 +2,4 @@
  * Public API surface of @meridian/actions.
  */
 
-export * from './lib/package-info';
+export { actionsModule } from './lib/actions-module';

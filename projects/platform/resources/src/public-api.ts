@@ -2,4 +2,4 @@
  * Public API surface of @meridian/resources.
  */
 
-export * from './lib/package-info';
+export { resourcesModule } from './lib/resources-module';

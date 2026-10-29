@@ -51,6 +51,7 @@
     "dependency-cruiser": "^18.7.0",
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
+    "fake-indexeddb": "^6.2.6",
     "globals": "^17.13.0",
     "jsdom": "^30.0.0",
     "ng-packagr": "~22.2.0",

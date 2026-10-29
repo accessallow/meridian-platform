@@ -2,4 +2,4 @@
  * Public API surface of @meridian/plugins.
  */
 
-export * from './lib/package-info';
+export { pluginsModule } from './lib/plugins-module';

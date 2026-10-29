@@ -95,17 +95,62 @@ import (ADR 003).
    `"@meridian/<name>": ["./dist/meridian/<name>"]` to the root `tsconfig.lib.prod.json`.
 6. In `angular.json`, make the library's `build` target match the others. Keep both the `production`
    (default) and `development` configurations, because the unit-test builder reads `development`.
-7. Run `npm install` to link the workspace, then `npm run ci`.
-8. If the library changes the layering, update the table in ADR 003 or write a new ADR.
+7. Write `src/lib/<name>-module.ts` exporting `<name>Module = defineModule({ id: 'meridian.<name>', … })`.
+   Its `version` and `dependencies` must equal `package.json` (`'meridian.core': '^0.1.0'` for each
+   `@meridian/core` peer). Export it from `public-api.ts`.
+8. Write `src/lib/<name>-module.spec.ts`, which calls
+   `expectDescriptorMatchesPackage(<name>Module, packageJson)` (with
+   `import packageJson from '../../package.json'`). Add `"@meridian/testing": "^0.1.0"` to
+   `devDependencies`.
+9. Run `npm install` to link the workspace, then `npm run ci`.
+10. If the library changes the layering, update the table in ADR 003 or write a new ADR.
 
-From Phase 1 onwards, each library also exports a `ModuleDescriptor` (`defineModule`). Its
-`dependencies` must match the `@meridian/*` entries in `package.json`, and a unit test checks this.
+## Writing a module (core concepts, ADR 007)
+
+```ts
+export const Openable = capability<Openable>('meridian.Openable'); // interface key, interned by name
+
+export const myModule = defineModule({
+  id: 'com.acme.thing',
+  displayName: msg('com.acme.thing.name'), // or a literal string
+  version: '1.0.0',
+  dependencies: { 'meridian.core': '^0.1.0' }, // must match package.json
+  services: [{ id: 'com.acme.thing.repo', token: Repo, useClass: MemoryRepo, position: 100 }],
+  layer: {
+    'Menu/File': [
+      {
+        id: 'export',
+        position: 300,
+        attrs: { label: 'Export' },
+        instance: () => import('./export').then((m) => m.ExportAction),
+      },
+    ],
+  },
+  messages: { en: () => import('./i18n/en.json') },
+  activate: (ctx) => ctx.logger.info('ready'), // runs in the module's injection context
+});
+```
+
+- **Lookup across modules, DI inside a module.**
+  - Consumers query `DefaultLookup` (`lookupSignal(Repo)` for live values, `injectLookup(Repo)` for a
+    snapshot).
+  - A module's own classes use its `providers` and `inject()`.
+- **Everything is a signal.** Reading a lookup, a registry folder (`registry.folder('Menu/File').entries()`),
+  a preference or `i18n.text(ref)` inside a `computed` or template tracks it.
+- **Contributions are lazy.** Keep `attrs` plain data and put every `import()` inside `instance`.
+- **Persistence** goes through `StorageService` (`get` returns `unknown`, so validate it) or
+  `ctx.preferences.get(key, default)`.
 
 ## Testing rules (ADR 005)
 
 - Unit specs sit next to the code as `*.spec.ts` and use Vitest globals in jsdom.
-- Test behaviour through public APIs. From Phase 1, boot real modules with
-  `createTestPlatform({ modules })` from `@meridian/testing` rather than mocking the platform.
+- Test behaviour through public APIs. Boot real modules with `createTestPlatform({ modules })` from
+  `@meridian/testing` rather than mocking the platform.
+  - It uses in-memory storage, no unload guard, and silent logs recorded in `test.log.records()`.
+  - Each call configures `TestBed`. To boot a second platform in one test (simulating a reload with
+    shared storage), call `TestBed.resetTestingModule()` first.
+- To capture a value assigned inside a callback, use a holder object (`const seen: { x?: T } = {}`).
+  TypeScript narrows `let x: T | null = null` to `null` and does not see the callback's assignment.
 - Lookup, the module resolver and the contribution registry get the most thorough tests: dynamic
   add/remove, proxy switching, signal reactivity, ordering and diagnostics. Keep `@meridian/core` at 90%
   coverage or above.
@@ -131,3 +176,10 @@ From Phase 1 onwards, each library also exports a `ModuleDescriptor` (`defineMod
 - In `tools/boundaries/check-boundaries.mjs`, the tsconfig-paths resolver resolves against the working
   directory, so the checker changes into the root directory while it runs.
 - On Windows, `node --test` needs a quoted glob (`"tools/**/*.test.mjs"`), not a directory.
+- `@meridian/core` enforces 90% coverage (`coverageThresholds` in `angular.json`, scoped to core's own
+  `src`). It applies only with `--coverage`, which `npm run ci` uses.
+- Never write to a signal inside a `computed`. Logging is the exception: `LogService` writes through
+  `untracked`, so logging from a `computed` is safe.
+- typescript-eslint `strictTypeChecked` has two rules that pull against each other:
+  `no-non-null-assertion` and `non-nullable-type-assertion-style` (prefer `!` over `as T`). Satisfy
+  both by narrowing explicitly (`if (!x) return`, `flatMap`) rather than asserting.

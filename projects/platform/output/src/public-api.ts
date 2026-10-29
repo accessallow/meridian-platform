@@ -2,4 +2,4 @@
  * Public API surface of @meridian/output.
  */
 
-export * from './lib/package-info';
+export { outputModule } from './lib/output-module';

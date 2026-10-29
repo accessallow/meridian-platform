@@ -2,4 +2,4 @@
  * Public API surface of @meridian/options.
  */
 
-export * from './lib/package-info';
+export { optionsModule } from './lib/options-module';
