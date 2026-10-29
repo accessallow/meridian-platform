@@ -18,7 +18,7 @@ import { dialogsModule } from '@meridian/dialogs';
 import { notificationsModule } from '@meridian/notifications';
 import { progressModule } from '@meridian/progress';
 import { uiModule } from '@meridian/ui';
-import { windowsModule } from '@meridian/windows';
+import { provideMeridianWindows, windowsDebugModule, windowsModule } from '@meridian/windows';
 import { Branding, BRANDING, PLUGIN_CATALOGS } from './branding';
 import { MainWindow } from './components/main-window';
 import { MeridianErrorHandler } from './error-handler';
@@ -53,8 +53,9 @@ export interface MeridianBootstrapOptions extends Partial<Omit<PlatformOptions, 
 
 /**
  * Provides everything a Meridian application needs: the platform (with the shell's modules plus
- * the application's), the action services, the shell services and the global error handler.
- * An application module with the same id as a shell module replaces it.
+ * the application's), the action services, the window system, the shell services and the global
+ * error handler. With `debug: true` the developer tools module is added. An application module
+ * with the same id as a shell module replaces it.
  */
 export function provideMeridianShell(options: MeridianBootstrapOptions = {}): EnvironmentProviders {
   const {
@@ -66,11 +67,13 @@ export function provideMeridianShell(options: MeridianBootstrapOptions = {}): En
     ...platformOptions
   } = options;
   const byId = new Map<string, ModuleDescriptor>();
-  for (const module of [...shellModules, ...modules]) byId.set(module.id, module);
+  const tools = platformOptions.debug ? [windowsDebugModule] : [];
+  for (const module of [...shellModules, ...tools, ...modules]) byId.set(module.id, module);
   return makeEnvironmentProviders([
     provideBrowserGlobalErrorListeners(),
     provideMeridianPlatform({ ...platformOptions, modules: [...byId.values()] }),
     provideMeridianActions(keybindings),
+    provideMeridianWindows(),
     { provide: ErrorHandler, useClass: MeridianErrorHandler },
     { provide: BRANDING, useValue: branding ?? { applicationName: 'Meridian' } },
     { provide: PLUGIN_CATALOGS, useValue: catalogs },

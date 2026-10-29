@@ -5,7 +5,7 @@ architecture of the Apache NetBeans Platform: strict modules, Lookup, a declarat
 selection as context, capability-based objects, and a complete application shell. **Meridian CRM
 Studio** is the sample application built on it.
 
-> **Status:** Phases 0–2 are complete: the core runtime, actions and key bindings, and the shell (menu bar, toolbars, status bar, Quick Search, command palette). See [PROGRESS.md](PROGRESS.md).
+> **Status:** Phases 0–3 are complete: the core runtime, actions and key bindings, the shell (menu bar, toolbars, status bar, Quick Search, command palette) and the docking window system. See [PROGRESS.md](PROGRESS.md).
 
 ## Requirements
 

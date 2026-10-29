@@ -85,6 +85,14 @@ describe('provideMeridianShell and startup', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('Acme Studio');
   });
 
+  it('adds the developer tools in debug mode only', async () => {
+    const { report } = await boot({ debug: true });
+    expect(report?.enabled).toContain('meridian.windows.debug');
+    TestBed.resetTestingModule();
+    const plain = await boot();
+    expect(plain.report?.enabled).not.toContain('meridian.windows.debug');
+  });
+
   it('lets an application module replace a shell module with the same id', async () => {
     const replacement: ModuleDescriptor = { ...uiModule, displayName: 'Custom UI' };
     await boot({ modules: [replacement] });
@@ -122,7 +130,9 @@ describe('provideMeridianShell and startup', () => {
     await fixture.whenStable();
     expect(host.querySelector('mp-splash')).toBeNull();
     expect(host.querySelector('mp-menubar')).not.toBeNull();
-    expect(host.querySelector('main')?.textContent).toContain('Meridian');
+    expect(host.querySelector('main mp-workspace')?.textContent).toContain(
+      'No documents are open.',
+    );
     expect(onShowing).toHaveBeenCalledTimes(1);
     expect(TestBed.inject(MeridianPlatform).showing()).toBe(true);
   });
@@ -157,7 +167,7 @@ describe('MainWindow', () => {
     const menus = [...host.querySelectorAll('mp-menubar [data-menu]')].map((b) =>
       b.textContent.trim(),
     );
-    expect(menus).toEqual(['File', 'Edit', 'View', 'Help']);
+    expect(menus).toEqual(['File', 'Edit', 'View', 'Window', 'Help']);
     expect(host.querySelector('mp-menubar .mp-mnemonic')?.textContent).toBe('F');
   });
 

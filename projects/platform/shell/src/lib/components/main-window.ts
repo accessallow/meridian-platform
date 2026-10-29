@@ -1,6 +1,7 @@
 import { Component, inject, viewChild } from '@angular/core';
 import { KeybindingService } from '@meridian/actions';
 import { ThemeStyles } from '@meridian/ui';
+import { Workspace } from '@meridian/windows';
 import { BRANDING } from '../branding';
 import { ShellStartup } from '../startup';
 import { Menubar } from './menubar';
@@ -16,7 +17,7 @@ import { ToolbarArea } from './toolbar-area';
  */
 @Component({
   selector: 'mp-main-window',
-  imports: [ThemeStyles, Splash, Menubar, ToolbarArea, QuickSearchBox, StatusBar],
+  imports: [ThemeStyles, Splash, Menubar, ToolbarArea, QuickSearchBox, StatusBar, Workspace],
   template: `
     <mp-theme-styles />
     @switch (startup.state()) {
@@ -29,7 +30,7 @@ import { ToolbarArea } from './toolbar-area';
           </div>
         </header>
         <main class="workspace" aria-label="Workspace">
-          <p class="empty">{{ applicationName }}</p>
+          <mp-workspace />
         </main>
         <mp-status-bar />
       }
@@ -61,12 +62,7 @@ import { ToolbarArea } from './toolbar-area';
     }
     .workspace {
       flex: 1;
-      display: grid;
-      place-items: center;
       min-block-size: 0;
-    }
-    .empty {
-      color: var(--mp-color-text-muted);
     }
     .failure {
       margin: auto;

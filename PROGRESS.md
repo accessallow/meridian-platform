@@ -124,15 +124,59 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
   comes with Phase 5.
 - Context menus built from `Node.actions()` and `Loaders/<mime>/Actions` arrive with nodes
   (Phase 4) and resources (Phase 6). The generic `mpContextMenu` is in place.
-- Quick Search providers for open views and options arrive in Phases 3 and 7.
-- The workspace is a placeholder until the window system (Phase 3).
+- The Quick Search provider for options arrives in Phase 7 (open views: done in Phase 3).
+- The workspace was a placeholder until the window system (done in Phase 3).
 
-## Phase 3: Window system
+## Phase 3: Window system ✅
 
-- [ ] Views and `ViewContext`, modes, split layout, sliding sides, floating panels, maximise
-- [ ] Drag and drop docking with drop indicators, tab context menus, editor tabs
-- [ ] Groups, roles, persistence, Reset Windows
-- [ ] Activation and focus tracking, keyboard operation, ARIA; Playwright docking tests
+- [x] Pure, immutable layout model:
+  - [x] A split tree with weights and the standard modes (editor, explorer, navigator, properties,
+        output); defaults built from mode areas, and modules' modes added later.
+  - [x] Sliding sides and floating windows.
+  - [x] Split, move, minimise, float, dock, maximise and resize, with persisted-data validation.
+- [x] Views:
+  - [x] `registerView(s)` (`Windows/Views` plus a Window-menu open action).
+  - [x] `ViewContext` (title, icon, tooltip, dirty, lookup content, `ActionMap`, `undoRedo`,
+        activated nodes, `requestActive`, `close`) and the optional `ViewLifecycle` hooks.
+  - [x] Singleton, keyed and cloned instances; persistence `always`, `onlyOpened` and `never`.
+- [x] `WindowManager`:
+  - [x] Lazy component creation in the module injector; components survive moves.
+  - [x] Activation feeding `GlobalContext`, a one-shot focus request, and an MRU order.
+  - [x] `canClose`; closing a module's views when it is disabled (with a veto).
+  - [x] Window groups, roles with their own layouts, Reset Windows.
+  - [x] Debounced persistence per role, restored at startup.
+- [x] Docking area:
+  - [x] Tabs follow the WAI-ARIA tabs pattern (arrows, Home and End, Enter, Alt+Shift+arrows to
+        reorder), with double-click to maximise and middle-click to close.
+  - [x] The tab context menu (Close, Close Others, Close All, Close Document Windows, Maximize,
+        Minimize, Float or Dock, Move To, Split, Clone).
+  - [x] Editor modes show modified markers and a documents dropdown.
+  - [x] CDK drag and drop: reorder, move between modes, and split on any edge, with a drop
+        indicator.
+  - [x] Keyboard-accessible splitters.
+  - [x] Sliding side bars with slide-in panels.
+  - [x] Floating windows that can be dragged and resized, with persisted bounds.
+- [x] Window menu: Close All/Other Documents, Maximize (`Shift+Escape`), Minimize, Float, Dock,
+      Next/Previous Window (`Ctrl+F6`), Layouts (roles), Reset Windows. Quick Search covers windows.
+- [x] Shell integration: the workspace and layout restore at startup. Debug mode adds the
+      Contribution Inspector view (Tools menu).
+- [x] CRM Studio: the `crm.studio` module with the Welcome document.
+- [x] Tests:
+  - [x] 75 windows unit tests (layout 98% statements; library 94% statements, 85% branches;
+        thresholds 90/80/90/90).
+  - [x] 8 Playwright docking tests (drag to split and move, splitter keys, maximise, minimise and
+        slide-in, float and drag, persistence across reload, Reset Windows, Ctrl+F6 and
+        Ctrl+Alt+W).
+- [x] ADR 009, keyboard guide updated
+
+**Known limitations**
+
+- Floating windows resize with the mouse only (native CSS resize); keyboard users can Dock them
+  from the tab menu.
+- Minimised views slide in on click, not on hover.
+- There is no real pop-out window (Window Management API) yet.
+- Splitter accessible names use node ids ("Resize editor"). Friendlier mode names come with
+  Phase 7's i18n pass.
 
 ## Phase 4: Nodes and Explorer
 

@@ -14,6 +14,7 @@ import {
   StartupProgress,
   StartupReport,
 } from '@meridian/core';
+import { WindowManager } from '@meridian/windows';
 import { BRANDING } from './branding';
 
 /** Where startup is. */
@@ -21,7 +22,8 @@ export type StartupState = 'starting' | 'ready' | 'failed';
 
 /**
  * Runs the startup sequence: apply branding, start the platform (resolve modules, load messages,
- * `activate`) while the splash shows progress, then show the main window and call `onShowing`.
+ * `activate`) while the splash shows progress, restore the window layout, then show the main
+ * window and call `onShowing`.
  */
 @Injectable()
 export class ShellStartup {
@@ -30,6 +32,7 @@ export class ShellStartup {
   private readonly title = inject(Title);
   private readonly branding = inject(BRANDING);
   private readonly injector = inject(EnvironmentInjector);
+  private readonly windows = inject(WindowManager);
   private readonly logger = inject(LogService).forSource('meridian.shell');
   private readonly currentState = signal<StartupState>('starting');
   private readonly currentProgress = signal<StartupProgress | null>(null);
@@ -48,6 +51,7 @@ export class ShellStartup {
       const report = await this.platform.start((progress) => {
         this.currentProgress.set(progress);
       });
+      await this.windows.restore();
       this.currentState.set('ready');
       afterNextRender(
         () => {

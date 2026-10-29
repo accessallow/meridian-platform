@@ -5,24 +5,27 @@ documents the substitutes Meridian uses for shortcuts that browsers keep for the
 
 ## Default shortcuts ("Meridian Default" profile)
 
-| Action             | Shortcut                            | Notes                                           |
-| ------------------ | ----------------------------------- | ----------------------------------------------- |
-| Undo / Redo        | `Ctrl+Z` / `Ctrl+Y`, `Ctrl+Shift+Z` | Act on the active view                          |
-| Cut / Copy / Paste | `Ctrl+X` / `Ctrl+C` / `Ctrl+V`      | Act on the active view                          |
-| Delete             | `Delete`                            |                                                 |
-| Rename             | `F2`                                | `Alt+Shift+R` in the Eclipse-like profile       |
-| Select All         | `Ctrl+A`                            |                                                 |
-| Find               | `Ctrl+F`                            |                                                 |
-| Save / Save All    | `Ctrl+S` / `Ctrl+Shift+S`           |                                                 |
-| Close              | `Ctrl+Alt+W`                        | Substitute for `Ctrl+W` (reserved)              |
-| Refresh            | `F5`                                |                                                 |
-| Quick Search       | `Ctrl+I`                            | `Ctrl+3` in the Eclipse-like profile            |
-| Command Palette    | `Ctrl+Shift+P`                      | `Ctrl+Shift+L` in the Eclipse-like profile      |
-| Keyboard Shortcuts | `Ctrl+K Ctrl+S`                     | A chord: press `Ctrl+K`, then `Ctrl+S`          |
-| Exit               | `Ctrl+Q`                            |                                                 |
-| Open a menu        | `Alt` + its underlined letter       | For example `Alt+E` for Edit                    |
-| Focus the menu bar | `F10`                               | Arrow keys move, `Enter` opens, `Escape` closes |
-| Context menu       | `Shift+F10` or the Menu key         | On any element with a context menu              |
+| Action                                | Shortcut                            | Notes                                           |
+| ------------------------------------- | ----------------------------------- | ----------------------------------------------- |
+| Undo / Redo                           | `Ctrl+Z` / `Ctrl+Y`, `Ctrl+Shift+Z` | Act on the active view                          |
+| Cut / Copy / Paste                    | `Ctrl+X` / `Ctrl+C` / `Ctrl+V`      | Act on the active view                          |
+| Delete                                | `Delete`                            |                                                 |
+| Rename                                | `F2`                                | `Alt+Shift+R` in the Eclipse-like profile       |
+| Select All                            | `Ctrl+A`                            |                                                 |
+| Find                                  | `Ctrl+F`                            |                                                 |
+| Save / Save All                       | `Ctrl+S` / `Ctrl+Shift+S`           |                                                 |
+| Close                                 | `Ctrl+Alt+W`                        | Substitute for `Ctrl+W` (reserved)              |
+| Refresh                               | `F5`                                |                                                 |
+| Quick Search                          | `Ctrl+I`                            | `Ctrl+3` in the Eclipse-like profile            |
+| Command Palette                       | `Ctrl+Shift+P`                      | `Ctrl+Shift+L` in the Eclipse-like profile      |
+| Keyboard Shortcuts                    | `Ctrl+K Ctrl+S`                     | A chord: press `Ctrl+K`, then `Ctrl+S`          |
+| Exit                                  | `Ctrl+Q`                            |                                                 |
+| Next / previous window                | `Ctrl+F6` / `Ctrl+Shift+F6`         | Substitute for `Ctrl+Tab` (reserved)            |
+| Maximize or restore the active window | `Shift+Escape`                      | Or double-click its tab                         |
+| Close all documents                   | `Ctrl+Alt+Shift+W`                  |                                                 |
+| Open a menu                           | `Alt` + its underlined letter       | For example `Alt+E` for Edit                    |
+| Focus the menu bar                    | `F10`                               | Arrow keys move, `Enter` opens, `Escape` closes |
+| Context menu                          | `Shift+F10` or the Menu key         | On any element with a context menu              |
 
 Open **Help › Keyboard Shortcuts** (`Ctrl+K Ctrl+S`) for the complete, current list, including
 shortcuts added by modules.
@@ -32,15 +35,15 @@ shortcuts added by modules.
 A web page cannot override some shortcuts: the browser handles them before the page sees them.
 Meridian ignores bindings to them, logs a warning, and uses these substitutes.
 
-| Reserved                                                                | Browser meaning                | Meridian substitute                                       |
-| ----------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------- |
-| `Ctrl+N`, `Ctrl+Shift+N`                                                | New window, new private window | `Ctrl+Alt+N` (by convention, for "New…")                  |
-| `Ctrl+T`, `Ctrl+Shift+T`                                                | New tab, reopen closed tab     | None by default                                           |
-| `Ctrl+W`, `Ctrl+F4`                                                     | Close tab                      | `Ctrl+Alt+W` (Close)                                      |
-| `Ctrl+Shift+W`                                                          | Close window                   | `Ctrl+Alt+Shift+W` (by convention, for "Close All")       |
-| `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+PageUp`, `Ctrl+PageDown`            | Switch tabs                    | `Ctrl+F6` / `Ctrl+Shift+F6` for switching views (Phase 3) |
-| `Alt+F4`                                                                | Close window                   | None                                                      |
-| macOS: `Cmd+N`, `Cmd+T`, `Cmd+W`, `Cmd+Q`, `Cmd+Shift+N`, `Cmd+Shift+T` | Same as above                  | Same substitutes, with `Ctrl`                             |
+| Reserved                                                                | Browser meaning                | Meridian substitute                                 |
+| ----------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------- |
+| `Ctrl+N`, `Ctrl+Shift+N`                                                | New window, new private window | `Ctrl+Alt+N` (by convention, for "New…")            |
+| `Ctrl+T`, `Ctrl+Shift+T`                                                | New tab, reopen closed tab     | None by default                                     |
+| `Ctrl+W`, `Ctrl+F4`                                                     | Close tab                      | `Ctrl+Alt+W` (Close)                                |
+| `Ctrl+Shift+W`                                                          | Close window                   | `Ctrl+Alt+Shift+W` (by convention, for "Close All") |
+| `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+PageUp`, `Ctrl+PageDown`            | Switch tabs                    | `Ctrl+F6` / `Ctrl+Shift+F6` to switch windows       |
+| `Alt+F4`                                                                | Close window                   | None                                                |
+| macOS: `Cmd+N`, `Cmd+T`, `Cmd+W`, `Cmd+Q`, `Cmd+Shift+N`, `Cmd+Shift+T` | Same as above                  | Same substitutes, with `Ctrl`                       |
 
 `RESERVED_KEY_STROKES` in `@meridian/actions` holds the list. Shortcuts the browser uses but lets
 pages override, such as `Ctrl+S` (save page), `Ctrl+F` (find) and `Ctrl+P` (print), work normally:
@@ -70,3 +73,14 @@ Meridian prevents the browser default when it handles them.
   Function keys and `Escape` still reach the bindings.
 - **Chords.** After the first stroke of a chord, the status bar shows "Ctrl+K was pressed. Waiting
   for the next key…". `Escape`, a non-matching stroke or three seconds without a key cancels it.
+
+## In the window system
+
+| Where            | Keys                                           | Does                                                           |
+| ---------------- | ---------------------------------------------- | -------------------------------------------------------------- |
+| A tab            | `ArrowLeft` / `ArrowRight`, `Home` / `End`     | Select the previous, next, first or last tab                   |
+| A tab            | `Enter` or `Space`                             | Move the focus into the view                                   |
+| A tab            | `Alt+Shift+ArrowLeft` / `Alt+Shift+ArrowRight` | Move the tab                                                   |
+| A tab            | `Shift+F10` or the Menu key                    | Tab menu: close, maximize, minimize, float, move, split, clone |
+| A splitter       | Arrow keys, `Home` / `End`                     | Resize the panes on either side                                |
+| A slid-in window | `Escape`                                       | Slide it out                                                   |

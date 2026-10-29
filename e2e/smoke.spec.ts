@@ -11,6 +11,8 @@ test('CRM Studio boots into the workbench without errors', async ({ page }) => {
 
   await expect(page).toHaveTitle('Meridian CRM Studio');
   await expect(page.getByRole('menubar', { name: 'Main menu' })).toBeVisible();
-  await expect(page.getByRole('main', { name: 'Workspace' })).toContainText('Meridian CRM Studio');
+  await expect(page.getByRole('main', { name: 'Workspace' })).toContainText(
+    'Welcome to Meridian CRM Studio',
+  );
   expect(errors).toEqual([]);
 });

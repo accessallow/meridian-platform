@@ -9,7 +9,14 @@ test.describe('menu bar', () => {
   test('shows the top-level menus and opens them with the mouse', async ({ page }) => {
     await open(page);
     const menubar = page.getByRole('menubar', { name: 'Main menu' });
-    await expect(menubar.getByRole('menuitem')).toHaveText(['File', 'Edit', 'View', 'Help']);
+    await expect(menubar.getByRole('menuitem')).toHaveText([
+      'File',
+      'Edit',
+      'View',
+      'Window',
+      'Tools',
+      'Help',
+    ]);
 
     await menubar.getByRole('menuitem', { name: 'Edit' }).click();
     const edit = page.getByRole('menu', { name: 'Edit' });
@@ -35,9 +42,9 @@ test.describe('menu bar', () => {
     await expect(view.getByRole('menuitem').first()).toBeFocused();
 
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('menu', { name: 'Help' })).toBeVisible();
+    await expect(page.getByRole('menu', { name: 'Window' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('menu', { name: 'Help' })).toBeHidden();
+    await expect(page.getByRole('menu', { name: 'Window' })).toBeHidden();
 
     await page.keyboard.press('F10');
     await expect(page.getByRole('menubar').getByRole('menuitem', { name: 'File' })).toBeFocused();

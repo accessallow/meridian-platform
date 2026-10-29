@@ -169,7 +169,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/windows/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/windows/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/windows/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }

@@ -141,6 +141,30 @@ export const myModule = defineModule({
 - **Persistence** goes through `StorageService` (`get` returns `unknown`, so validate it) or
   `ctx.preferences.get(key, default)`.
 
+## Writing views (ADR 009)
+
+```ts
+layer: registerViews({
+  id: 'crm.customersExplorer',
+  component: () => import('./customers-explorer').then((m) => m.CustomersExplorer),
+  mode: 'explorer', // editor | explorer | navigator | properties | output, or a module's own mode
+  displayName: msg('crm.customers'),
+  icon: 'users',
+  openAtStartup: true,
+  persistence: 'always', // always | onlyOpened (default) | never
+  // singleton: false for documents; open with windows.open(id, { key, input })
+});
+```
+
+- In the component, `inject(ViewContext)` gives `displayName`, `dirty`, `lookupContent`/`setLookup`,
+  `actionMap`, `undoRedo`, `activatedNodes`, `requestActive()` and `close()`.
+- Implement the optional `ViewLifecycle` methods (`canClose`, `serializeState`/`restoreState`,
+  `onViewShowing`…) on the component class.
+- A view component is created on first show and lives until the view closes. Its element moves
+  between modes, so do not keep DOM references across moves.
+- Tests need `provideMeridianWindows()` and `windowsModule` (plus `actionsModule`), then
+  `await windows.restore()`. Render `Workspace` to get components created.
+
 ## Writing actions (ADR 008)
 
 ```ts
@@ -229,3 +253,10 @@ export const deleteCustomer = defineAction<Customer>({
   for `aria-label`, `title` and tooltips.
 - Bundle sizes: do not export lazily loaded contributions (Quick Search providers, view components)
   from a `public-api.ts`. The re-export pulls them into the main bundle.
+- Angular destroys every view in a `ViewContainerRef` before its host directive's `ngOnDestroy`
+  runs. To keep a component alive across containers, attach it to `ApplicationRef` and move its
+  element, as `ViewSlot` does. In tests, check that a moved component is still rendered, not only
+  that it is the same instance.
+- `effect()`s run on the next change-detection pass, not synchronously. State that other code reads
+  right away (such as the global context after `activate`) must be updated directly, not in an
+  effect.
