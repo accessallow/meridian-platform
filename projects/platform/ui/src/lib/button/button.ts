@@ -18,20 +18,25 @@ const BUTTON_STYLES = `
     cursor: default;
     user-select: none;
   }
+  /* Hover and pressed tint the button's own background instead of replacing it, so primary
+     buttons keep their accent colour and every button stays opaque. */
   :host(:hover:not(:disabled)) {
-    background: var(--mp-color-hover);
+    background-image: linear-gradient(var(--mp-color-hover), var(--mp-color-hover));
   }
   :host(:active:not(:disabled)),
   :host([aria-pressed='true']) {
-    background: var(--mp-color-pressed);
+    background-image: linear-gradient(var(--mp-color-pressed), var(--mp-color-pressed));
   }
   :host(:disabled) {
     color: var(--mp-color-text-disabled);
   }
   :host(.mp-primary) {
     color: var(--mp-color-accent-text);
-    background: var(--mp-color-accent);
+    background-color: var(--mp-color-accent);
     border-color: var(--mp-color-accent);
+  }
+  :host(.mp-primary:disabled) {
+    opacity: 0.5;
   }
   :host(.mp-quiet) {
     background: transparent;
