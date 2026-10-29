@@ -6,6 +6,7 @@ import {
   InstanceContent,
   Lookup,
   isCapabilityToken,
+  isLookupProvider,
   LookupBase,
   LookupKey,
   Lookups,
@@ -83,7 +84,10 @@ export abstract class ViewContext {
   /** Handlers for callback actions (Copy, Delete…) while the view is active. */
   abstract readonly actionMap: ActionMap;
   abstract readonly undoRedo: WritableSignal<UndoRedo | null>;
-  /** The selected nodes (`activatedNodes`); they join the lookup. Phase 4 adds node lookups. */
+  /**
+   * The selected nodes (`activatedNodes`). They join the view's lookup, together with the lookup
+   * of each one that is a `LookupProvider` (every node is).
+   */
   abstract readonly activatedNodes: WritableSignal<readonly object[]>;
   /** Whether this view is the active one. */
   abstract readonly active: Signal<boolean>;
@@ -163,14 +167,23 @@ export class ViewContextImpl extends ViewContext {
   }
 }
 
-/** A lookup over a signal of objects, matched by class. */
+/**
+ * A lookup over a signal of objects (matched by class) and the lookups of those that are lookup
+ * providers. Each object comes before the contents of its own lookup.
+ */
 class SignalLookup extends LookupBase {
   constructor(private readonly objects: Signal<readonly object[]>) {
     super();
   }
 
   lookupAll<T>(key: LookupKey<T>): readonly T[] {
-    if (isCapabilityToken(key)) return [];
-    return this.objects().filter((o): o is T & object => o instanceof key);
+    const found = new Set<T>();
+    for (const object of this.objects()) {
+      if (!isCapabilityToken(key) && object instanceof key) found.add(object);
+      if (isLookupProvider(object)) {
+        for (const item of object.lookup.lookupAll(key)) found.add(item);
+      }
+    }
+    return [...found];
   }
 }

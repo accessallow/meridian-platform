@@ -10,6 +10,7 @@ import {
   coreModule,
   defineModule,
   LayerDefinition,
+  Lookups,
   memoryStorage,
   mergeLayers,
   ModuleDescriptor,
@@ -304,6 +305,20 @@ describe('WindowManager', () => {
       expect(globalContext.lookup.lookupAll(Selection)).toEqual([]);
       windows.activate('test.props');
       expect(globalContext.lookup.lookup(Selection)?.name).toBe('Acme');
+    });
+
+    it('exposes the lookups of activated lookup providers', async () => {
+      const { windows, globalContext } = await setup();
+      await windows.open('test.props');
+      const context = windows.contextOf('test.props');
+      const customer = new Selection('customer');
+      const node = { lookup: Lookups.fixed(customer) };
+      context?.activatedNodes.set([node, new Selection('plain')]);
+      expect(globalContext.lookup.lookupAll(Selection).map((s) => s.name)).toEqual([
+        'customer',
+        'plain',
+      ]);
+      expect(globalContext.lookup.lookup(Object)).toBe(node);
     });
 
     it('cycles through views in docking-area order', async () => {

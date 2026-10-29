@@ -1,5 +1,7 @@
 import { isDevMode } from '@angular/core';
 import { indexedDbStorage, StorageService } from '@meridian/core';
+import { explorerModule } from '@meridian/explorer';
+import { nodesModule } from '@meridian/nodes';
 import { MeridianBootstrapOptions } from '@meridian/shell';
 import { studioModule } from './studio-module';
 
@@ -8,7 +10,8 @@ export const APPLICATION_NAME = 'Meridian CRM Studio';
 
 /**
  * How Meridian CRM Studio boots: branded, persisted in its own IndexedDB database, with the
- * developer tools in development builds. The CRM modules arrive in Phase 9.
+ * developer tools in development builds. Besides the shell's modules it installs the nodes and
+ * explorer modules (the Properties and Navigator views). The CRM modules arrive in Phase 9.
  */
 export function studioOptions(
   storage: StorageService = indexedDbStorage('crm-studio'),
@@ -17,7 +20,7 @@ export function studioOptions(
     branding: { applicationName: APPLICATION_NAME },
     storage,
     debug: isDevMode(),
-    modules: [studioModule],
+    modules: [nodesModule, explorerModule, studioModule],
     catalogs: ['/plugins/catalog.json'],
   };
 }

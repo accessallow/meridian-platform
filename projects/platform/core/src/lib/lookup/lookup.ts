@@ -67,6 +67,25 @@ export interface Lookup {
   result<T>(key: LookupKey<T>): LookupResult<T>;
 }
 
+/**
+ * An object that has a {@link Lookup}: the `Lookup.Provider` equivalent. Nodes are lookup
+ * providers, so a view whose activated nodes are providers exposes their lookups as its own.
+ */
+export interface LookupProvider {
+  readonly lookup: Lookup;
+}
+
+/** Returns whether `value` is a {@link LookupProvider}. */
+export function isLookupProvider(value: unknown): value is LookupProvider {
+  if (typeof value !== 'object' || value === null || !('lookup' in value)) return false;
+  const lookup = value.lookup;
+  return (
+    typeof lookup === 'object' &&
+    lookup !== null &&
+    typeof (lookup as Partial<Lookup>).lookupAll === 'function'
+  );
+}
+
 /** Live view of the objects in a {@link Lookup} that match one key. */
 export interface LookupResult<T> {
   /** All matching objects. Notifies only when the set or order of matching objects changes. */

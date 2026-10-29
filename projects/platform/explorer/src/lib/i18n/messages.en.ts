@@ -1,0 +1,30 @@
+import { MessageBundle } from '@meridian/core';
+
+/** English messages of `meridian.explorer`. */
+export const messages: MessageBundle = {
+  'meridian.explorer.pleaseWait': 'Please wait…',
+  'meridian.explorer.loadFailed': 'Could not load the contents.',
+  'meridian.explorer.renameFailed': 'Could not rename.',
+  'meridian.explorer.dropFailed': 'Could not drop.',
+  'meridian.explorer.actionFailed': 'The action failed.',
+  'meridian.explorer.empty': 'Nothing to show.',
+  'meridian.explorer.nameColumn': 'Name',
+  'meridian.explorer.sortAscending': 'sorted ascending',
+  'meridian.explorer.sortDescending': 'sorted descending',
+  'meridian.explorer.up': 'Up one level',
+  'meridian.explorer.properties': 'Properties',
+  'meridian.explorer.propertiesOf': '{name} – Properties',
+  'meridian.explorer.noSelection': 'No selection.',
+  'meridian.explorer.noProperties': 'No properties.',
+  'meridian.explorer.mixed': '(different values)',
+  'meridian.explorer.byCategory': 'By category',
+  'meridian.explorer.byName': 'Alphabetical',
+  'meridian.explorer.propertySheet': 'Properties',
+  'meridian.explorer.editValue': 'Edit {name}…',
+  'meridian.explorer.close': 'Close',
+  'meridian.explorer.invalidNumber': 'Enter a number.',
+  'meridian.explorer.setFailed': 'Could not set {name}.',
+  'meridian.explorer.navigator': 'Navigator',
+  'meridian.explorer.noNavigator': 'No navigator for the selection.',
+  'meridian.explorer.navigatorPanel': 'Panel',
+};

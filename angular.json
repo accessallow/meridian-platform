@@ -205,7 +205,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/nodes/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/nodes/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/nodes/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 90,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -235,7 +241,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/explorer/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/explorer/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/explorer/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }

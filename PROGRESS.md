@@ -178,11 +178,53 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Splitter accessible names use node ids ("Resize editor"). Friendlier mode names come with
   Phase 7's i18n pass.
 
-## Phase 4: Nodes and Explorer
+## Phase 4: Nodes and Explorer ✅
 
-- [ ] Node API, `ChildFactory`, `FilterNode`, `BeanNode`
-- [ ] `ExplorerManager`, `explorerLookup`, tree/outline/list/icon/choice views
-- [ ] Property sheet and property editor registry, Properties view, Navigator
+- [x] `@meridian/nodes`:
+  - [x] `Node` with signal presentation (name, display name, HTML display name, icon,
+        description), lookup, children, actions, preferred action, property sets, rename,
+        destroy, copy/cut, clipboard data and drop handlers. Every method has a default; options
+        or overrides configure it.
+  - [x] `Children.LEAF`, `Children.array`, and `Children.create(ChildFactory, { async })`.
+        Factories return arrays, promises or streams; refreshes abort stale requests and reuse
+        nodes by key; errors are exposed.
+  - [x] `FilterNode` (shared signals, delegation, filtered and wrapped children, drop index
+        mapping) and `BeanNode` (typed schema, categories, validation, immutable edits, the bean
+        in the lookup).
+  - [x] `property()`/`propertySet()`, `ActionRef` and `NodeClipboard`.
+- [x] Core `LookupProvider`; view lookups now merge the lookups of activated nodes.
+- [x] `@meridian/explorer`:
+  - [x] `ExplorerManager` (root, explored context, selection with vetoes) and `explorerLookup`.
+        Inside a view it feeds the activated nodes and handles Delete, Rename, Copy, Cut, Paste,
+        Refresh and Select All.
+  - [x] `mp-tree-view`: virtual scrolling, async children with "Please wait…", the WAI-ARIA
+        tree keyboard model, Shift/Ctrl multi-select, type-ahead, in-place rename, context menus
+        from node actions, preferred action, and drag and drop into and between nodes.
+  - [x] `mp-outline-view` (tree-grid with property columns, sortable), `mp-list-view` (explore
+        into and back), `mp-icon-view` (2-D keyboard grid), `mp-choice-view`.
+  - [x] `mp-property-sheet`: categories or alphabetical, a description area, read-only and hidden
+        properties, multi-node editing with mixed values, errors, and the `PropertyEditors`
+        registry with string, number, boolean, enum, date and colour editors plus custom editor
+        dialogs.
+  - [x] Standard Properties and Navigator views (`Navigator/Panels` by context type). Both keep
+        their content while they are active.
+- [x] CRM Studio installs the nodes and explorer modules, with sample views (Window › Sample
+      Explorer, Sample Table) until Phase 9.
+- [x] Tests:
+  - [x] 29 nodes unit tests (99% statements, 92% branches; thresholds 90 on every metric).
+  - [x] 46 explorer unit tests (95% statements, 88% branches; thresholds 90/80/90/90).
+  - [x] 6 Playwright explorer tests: keyboard navigation, Properties follow and edit, F2 rename
+        and context-menu delete, drag and drop plus copy and paste, async loading and 10,000-row
+        virtualisation, outline sorting.
+- [x] ADR 010, CLAUDE.md section
+
+**Known limitations**
+
+- Delete does not ask for confirmation yet (`DialogDisplayer` arrives in Phase 5).
+- Tree expansion is not persisted across reloads.
+- Outline view cells are read-only; values are edited in the property sheet.
+- Rows have a fixed height.
+- The icon view is not virtualised.
 
 ## Phase 5: Dialogs, wizards, progress, output and notifications
 

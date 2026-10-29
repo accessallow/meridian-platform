@@ -6,12 +6,14 @@
 export {
   capability,
   isCapabilityToken,
+  isLookupProvider,
   lookupKeyName,
   LookupBase,
   type CapabilityToken,
   type ClassKey,
   type Lookup,
   type LookupKey,
+  type LookupProvider,
   type LookupResult,
 } from './lib/lookup/lookup';
 export { AbstractLookup, InstanceContent, type ContentEntry } from './lib/lookup/instance-content';

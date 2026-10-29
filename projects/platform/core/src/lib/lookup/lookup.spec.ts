@@ -4,6 +4,7 @@ import { AbstractLookup, InstanceContent } from './instance-content';
 import {
   capability,
   isCapabilityToken,
+  isLookupProvider,
   LookupBase,
   LookupKey,
   lookupKeyName,
@@ -281,5 +282,16 @@ describe('sameItems', () => {
     expect(sameItems([a], [a])).toBe(true);
     expect(sameItems([a], [{}])).toBe(false);
     expect(sameItems([a], [a, a])).toBe(false);
+  });
+});
+
+describe('isLookupProvider', () => {
+  it('recognises objects with a lookup', () => {
+    expect(isLookupProvider({ lookup: new AbstractLookup() })).toBe(true);
+    expect(isLookupProvider({ lookup: {} })).toBe(false);
+    expect(isLookupProvider({ lookup: null })).toBe(false);
+    expect(isLookupProvider({})).toBe(false);
+    expect(isLookupProvider(null)).toBe(false);
+    expect(isLookupProvider('lookup')).toBe(false);
   });
 });

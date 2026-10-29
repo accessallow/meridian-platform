@@ -194,6 +194,51 @@ export const deleteCustomer = defineAction<Customer>({
   (plus a `submenu()` entry in `Toolbars`), `Shortcuts`, `Keymaps/<profile>`, `QuickSearch`,
   `StatusBar/Left|Right` (component instances), `Icons`.
 
+## Writing nodes and explorer views (ADR 010)
+
+```ts
+class CustomerNode extends BeanNode<Customer> {
+  // or new Node({ displayName, icon, children, actions })
+  constructor(c: Customer) {
+    super(
+      c,
+      { nameKey: 'name', token: CustomerToken, properties: [{ key: 'name', displayName: 'Name' }] },
+      {
+        actions: ['crm.customer.open', null, `meridian.${CallbackKeys.delete}`],
+        preferredAction: 'crm.customer.open',
+      },
+    );
+  }
+  override canDestroy = () => true;
+}
+const children = Children.create(new CustomerKeys(), { async: true }); // ChildFactory: createKeys(signal) + createNode(key)
+
+@Component({
+  providers: [ExplorerManager], // descendant explorer views share it
+  imports: [TreeView, PropertySheet],
+  template: `<mp-tree-view label="Customers" /> <mp-property-sheet />`,
+})
+export class CustomersExplorer {
+  constructor() {
+    inject(ExplorerManager).setRootContext(root);
+  }
+}
+```
+
+- Inside a view, the manager's selection becomes the view's activated nodes (and so the global
+  context), and Delete, Rename, Copy, Cut, Paste, Refresh and Select All work with no code.
+- Children load only when `load()` is called (views do it on expand). Never call `load()` from a
+  `computed`.
+- Node presentation is signals. Change `node.displayName.set(…)` rather than rebuilding nodes.
+  A `ChildFactory` refresh reuses nodes by `keyId`.
+- Property editors are components with `context = input.required<PropertyEditorContext<T>>()`,
+  registered with `propertyEditors({ type: () => import(…) })`. Navigator panels use
+  `navigatorPanels({ contextType: 'crm.Customer', … })` and get `context` (the objects).
+- Apps install `nodesModule` and `explorerModule` themselves; the shell does not.
+- Tests: `createTestPlatform({ modules: [coreModule, uiModule, actionsModule, nodesModule, windowsModule, explorerModule], providers: [provideMeridianActions({ isMac: false }), provideMeridianWindows()] })`.
+  jsdom has no `DragEvent` or `DataTransfer`: dispatch an `Event` and define `dataTransfer` and
+  `ctrlKey` on it.
+
 ## Testing rules (ADR 005)
 
 - Unit specs sit next to the code as `*.spec.ts` and use Vitest globals in jsdom.
@@ -260,3 +305,8 @@ export const deleteCustomer = defineAction<Customer>({
 - `effect()`s run on the next change-detection pass, not synchronously. State that other code reads
   right away (such as the global context after `activate`) must be updated directly, not in an
   effect.
+- `querySelector(sel) as HTMLElement` infers the element type from the `as`. The lint autofix
+  rewrites it to `querySelector(sel)!`, which returns plain `Element`. In specs use a small
+  `el(root, selector)` helper that throws when nothing matches.
+- Unused parameters in default method bodies fail lint (`void x` does too). Prefer reading them,
+  for example by delegating to an option function, as `Node.canDrop` does.
