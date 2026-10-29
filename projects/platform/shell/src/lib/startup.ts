@@ -17,6 +17,8 @@ import {
   StartupProgress,
   StartupReport,
   StartupTask,
+  StatusDisplayer,
+  StorageService,
 } from '@meridian/core';
 import { ThemeService } from '@meridian/ui';
 import { WindowManager } from '@meridian/windows';
@@ -40,6 +42,8 @@ export class ShellStartup {
   private readonly windows = inject(WindowManager);
   private readonly registry = inject(ContributionRegistry);
   private readonly lookup = inject(DefaultLookup);
+  private readonly storage = inject(StorageService);
+  private readonly status = inject(StatusDisplayer);
   private readonly theme = inject(ThemeService);
   private readonly document = inject(DOCUMENT);
   private readonly logger = inject(LogService).forSource('meridian.shell');
@@ -84,6 +88,14 @@ export class ShellStartup {
           Icons: icons.map(([id, icon]) => ({ id, attrs: { ...icon } })),
         });
       }
+      const unavailable = this.storage.unavailable;
+      if (unavailable) {
+        this.logger.warn(`Settings are not saved in this session: ${unavailable}`);
+        this.status.setText(
+          'Settings could not be loaded. Changes in this session will not be saved.',
+          { clearAfterMs: 20_000 },
+        );
+      }
       for (const task of this.lookup.lookupAll(StartupTask)) {
         try {
           await task.run();
@@ -93,6 +105,8 @@ export class ShellStartup {
       }
       await this.windows.restore();
       this.currentState.set('ready');
+      // For performance measurements: the time from navigation to a usable workbench.
+      globalThis.performance.mark('meridian:ready');
       afterNextRender(
         () => {
           this.platform.markShowing();

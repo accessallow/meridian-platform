@@ -43,7 +43,8 @@ const ICONS: Readonly<Record<NotificationCategory, string>> = {
     >
       <mp-icon name="bell" [size]="14" />
       @if (service.unread(); as unread) {
-        <span class="badge" aria-hidden="true">{{ unread }}</span>
+        <!-- The count is drawn by CSS, so the visible text matches the accessible name. -->
+        <span class="badge" aria-hidden="true" [attr.data-count]="unread"></span>
       }
     </button>
     <ng-template
@@ -173,6 +174,9 @@ const ICONS: Readonly<Record<NotificationCategory, string>> = {
     }
     .bell:hover {
       background: var(--mp-color-hover);
+    }
+    .badge::before {
+      content: attr(data-count);
     }
     .badge {
       margin-inline-start: var(--mp-space-1);

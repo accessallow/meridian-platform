@@ -7,6 +7,7 @@ import {
   defineModule,
   LifecycleManager,
   LogService,
+  MemoryStorage,
   memoryStorage,
   MeridianPlatform,
   ModuleDescriptor,
@@ -73,6 +74,22 @@ afterEach(() => {
 });
 
 describe('provideMeridianShell and startup', () => {
+  it('starts without saved settings, and says so, when storage is unavailable', async () => {
+    class UnavailableStorage extends MemoryStorage {
+      override get unavailable(): string {
+        return 'IndexedDB did not answer.';
+      }
+    }
+    const { report } = await boot({ storage: new UnavailableStorage() });
+    expect(report).not.toBeNull();
+    expect(TestBed.inject(StatusDisplayer).text()).toContain('Settings could not be loaded');
+    expect(
+      TestBed.inject(LogService)
+        .records()
+        .some((r) => r.message.includes('IndexedDB did not answer.')),
+    ).toBe(true);
+  });
+
   it('installs the shell modules plus the application modules, brands the window and starts', async () => {
     const app = defineModule({ id: 'acme.app', displayName: 'App', version: '1.0.0' });
     const { report, startup } = await boot({

@@ -85,7 +85,7 @@ describe('IndexedDbStorage', () => {
     expect(await first.get('n', 'k')).toBe('kept');
   });
 
-  it('rejects when the database cannot be opened', async () => {
+  it('falls back to memory when the database cannot be opened', async () => {
     const request: { error: null; onerror: (() => void) | null } = { error: null, onerror: null };
     const factory = {
       open: () => {
@@ -94,7 +94,35 @@ describe('IndexedDbStorage', () => {
       },
     } as unknown as IDBFactory;
     const storage = new IndexedDbStorage('broken', { factory, keyRange: IDBKeyRange });
-    await expect(storage.get('n', 'k')).rejects.toThrow('Cannot open IndexedDB database "broken"');
+    expect(storage.unavailable).toBeNull();
+    expect(await storage.get('n', 'k')).toBeUndefined();
+    expect(storage.unavailable).toBe('Cannot open IndexedDB database "broken".');
+    await storage.set('n', 'k', 'session only');
+    expect(await storage.get('n', 'k')).toBe('session only');
+    expect(await storage.keys('n')).toEqual(['k']);
+    await storage.delete('n', 'k');
+    await storage.set('n', 'x', 1);
+    await storage.clear('n');
+    expect(await storage.keys('n')).toEqual([]);
+    await storage.close();
+  });
+
+  it('falls back to memory when the database does not answer in time', async () => {
+    const late: { result: { close: () => void }; onsuccess: (() => void) | null } = {
+      result: { close: vi.fn() },
+      onsuccess: null,
+    };
+    const factory = { open: () => late } as unknown as IDBFactory;
+    const storage = new IndexedDbStorage('stuck', {
+      factory,
+      keyRange: IDBKeyRange,
+      openTimeoutMs: 10,
+    });
+    await storage.set('n', 'k', 'v');
+    expect(storage.unavailable).toContain('did not open the database "stuck" in time');
+    expect(await storage.get('n', 'k')).toBe('v');
+    late.onsuccess?.();
+    expect(late.result.close).toHaveBeenCalled();
   });
 
   it('rejects when a value cannot be stored', async () => {
@@ -107,9 +135,10 @@ describe('IndexedDbStorage', () => {
 });
 
 describe('IndexedDbStorage without IndexedDB', () => {
-  it('can be created, and fails only when used', async () => {
+  it('can be created, and falls back to memory when used', async () => {
     const storage = indexedDbStorage('later');
-    await expect(storage.get('n', 'k')).rejects.toThrow(/indexedDB is not defined/);
+    expect(await storage.get('n', 'k')).toBeUndefined();
+    expect(storage.unavailable).toMatch(/indexedDB is not defined/);
   });
 });
 

@@ -13,4 +13,13 @@ export abstract class StorageService {
   abstract keys(namespace: string): Promise<string[]>;
   /** Deletes every key in `namespace`. */
   abstract clear(namespace: string): Promise<void>;
+
+  /**
+   * Why persistence is not available, if it is not: for example "IndexedDB did not answer". The
+   * storage then keeps values in memory for the session. `null` when everything is persisted.
+   */
+  // eslint-disable-next-line @typescript-eslint/class-literal-property-style -- subclasses override it with a getter
+  get unavailable(): string | null {
+    return null;
+  }
 }

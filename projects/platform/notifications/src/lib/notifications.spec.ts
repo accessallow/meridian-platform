@@ -138,7 +138,7 @@ describe('notifications', () => {
     service.notify({ title: 'Broken', category: 'error', priority: 'high' });
     await fixture.whenStable();
     expect(bell.getAttribute('aria-label')).toBe('Notifications (2 unread)');
-    expect(el(host, '.badge').textContent).toBe('2');
+    expect(el(host, '.badge').getAttribute('data-count')).toBe('2');
     const balloons = [...host.querySelectorAll<HTMLElement>('.balloon')];
     expect(balloons.map((b) => b.getAttribute('role'))).toEqual(['status', 'alert']);
     const [first] = balloons;

@@ -8,8 +8,9 @@ tree, selection as context, capability-based objects, and a complete application
 a workbench with explorers, documents, a Navigator, wizards, an Output window, and a plugin
 installed at runtime.
 
-> **Status:** see [PROGRESS.md](PROGRESS.md). For a walk through every feature, follow the
-> [guided tour](docs/guide/tour.md).
+> **Status:** all phases (0–10) are complete; see [PROGRESS.md](PROGRESS.md). For a walk
+> through every feature, follow the [guided tour](docs/guide/tour.md); to build on the platform,
+> start with the [developer guide](docs/guide/README.md).
 
 ## Requirements
 
@@ -58,6 +59,7 @@ tools/               Build, CI, boundary check, plugin server
 
 ## Documentation
 
+- [Developer guide](docs/guide/README.md)
 - [Guided tour of CRM Studio](docs/guide/tour.md)
 - [Keyboard](docs/guide/keyboard.md)
 - [Plugin security](docs/guide/security.md)

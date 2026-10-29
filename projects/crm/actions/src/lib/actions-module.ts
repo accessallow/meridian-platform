@@ -103,10 +103,10 @@ export const refreshCustomersAction = defineAction({
 export class CustomerSearch implements QuickSearchProvider {
   private readonly lookup = inject(DefaultLookup);
 
-  search(query: string): readonly QuickSearchItem[] {
+  async search(query: string): Promise<readonly QuickSearchItem[]> {
     const repository = this.lookup.lookup(CustomerRepository);
     if (!repository || !query.trim()) return [];
-    void repository.load();
+    await repository.load();
     return repository.customers().flatMap((customer) => {
       const match =
         fuzzyMatch(query, customer.name) ?? fuzzyMatch(query, `${customer.email} ${customer.city}`);
@@ -130,10 +130,11 @@ export class CustomerSearch implements QuickSearchProvider {
 export class OrderSearch implements QuickSearchProvider {
   private readonly lookup = inject(DefaultLookup);
 
-  search(query: string): readonly QuickSearchItem[] {
+  async search(query: string): Promise<readonly QuickSearchItem[]> {
     const repository = this.lookup.lookup(CustomerRepository);
     const q = query.trim().toUpperCase();
     if (!repository || q.length < 2) return [];
+    await repository.load();
     return repository.orders().flatMap((order) => {
       if (!order.id.includes(q)) return [];
       const customer = repository.customers().find((c) => c.id === order.customerId);

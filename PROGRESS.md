@@ -408,9 +408,29 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
   unsaved changes.
 - The REST data source is an in-page mock server.
 
-## Phase 10: Documentation and polish
+## Phase 10: Documentation and polish ✅
 
-- [ ] `docs/guide/`: Getting Started, Your First Module, Lookup in Depth, Window System, Nodes and Explorer, Actions, Writing a Plugin, Branding, and the NetBeans → Meridian mapping
-- [ ] axe accessibility pass in Playwright
-- [ ] Performance: startup under 2 seconds, 10k-node tree virtualisation, lazy-chunk test
-- [ ] Final cleanup and summary
+- [x] `docs/guide/`: Getting Started, Your First Module, Lookup in Depth, the Window System,
+      Nodes and Explorer, Actions, Writing a Plugin, Branding, and the NetBeans → Meridian
+      mapping (plus the existing keyboard, security and tour guides)
+- [x] axe accessibility pass in Playwright (WCAG 2.2 A and AA) over the workbench in light and
+      dark, the dialogs, the Plugin Manager, the Output window and the notification centre
+- [x] Performance: startup under 2 seconds with every CRM module, 10,000-node virtualisation
+      (`e2e/explorer.spec.ts`), and a lazy-chunk test of the startup scripts
+- [x] Storage falls back to memory when IndexedDB does not answer, instead of hanging at
+      "Loading settings…"
+- [x] Button hover and pressed states keep their own background
+- [x] ADR 016, final cleanup and summary
+
+**Known limitations**
+
+- The performance limits are checked against the development server.
+- axe checks representative screens, not every state of every view.
+
+## Suggested next steps
+
+- A real pop-out window using the Window Management API.
+- Collaborative editing of documents (CRDTs over the `ResourceProvider` interface).
+- A visual graph library like the NetBeans Visual Library.
+- Signed plugin catalogues, and a code editor component for the Source element.
+- More locales for the message bundles.
