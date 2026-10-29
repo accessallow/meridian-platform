@@ -29,8 +29,3 @@ export interface Branding {
 export const BRANDING = new InjectionToken<Branding>('BRANDING', {
   factory: () => ({ applicationName: 'Meridian' }),
 });
-
-/** Allowed plugin catalogue URLs, used by the Plugin Manager (Phase 8). */
-export const PLUGIN_CATALOGS = new InjectionToken<readonly string[]>('PLUGIN_CATALOGS', {
-  factory: () => [],
-});

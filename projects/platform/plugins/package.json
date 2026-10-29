@@ -4,6 +4,7 @@
   "description": "Plugin catalogue, federation loader, Plugin Manager UI.",
   "private": true,
   "peerDependencies": {
+    "@angular-architects/native-federation": "~22.2.4",
     "@angular/common": "~22.2.0",
     "@angular/core": "~22.2.0",
     "@meridian/core": "^0.1.0",

@@ -41,7 +41,7 @@ describe('studioOptions', () => {
     expect(options.branding?.applicationName).toBe('Meridian CRM Studio');
     expect(options.storage).not.toBeInstanceOf(MemoryStorage);
     expect(options.debug).toBe(true);
-    expect(options.catalogs).toEqual(['/plugins/catalog.json']);
+    expect(options.catalogs).toEqual(['http://localhost:4311/catalog.json']);
   });
 
   it('boots the workbench with the Welcome document and the developer tools', async () => {

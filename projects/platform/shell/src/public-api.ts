@@ -9,7 +9,7 @@ export {
   shellModules,
   type MeridianBootstrapOptions,
 } from './lib/bootstrap';
-export { BRANDING, PLUGIN_CATALOGS, type Branding } from './lib/branding';
+export { BRANDING, type Branding } from './lib/branding';
 export { MeridianErrorHandler } from './lib/error-handler';
 export { ShellStartup, type StartupState } from './lib/startup';
 export { ShellUi } from './lib/shell-ui';

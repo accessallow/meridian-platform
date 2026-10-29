@@ -21,6 +21,23 @@ export interface ExitGuard {
 /** Lookup key for {@link ExitGuard} services. */
 export const ExitGuard = capability<ExitGuard>('meridian.ExitGuard');
 
+/**
+ * Work the shell awaits after the modules are activated and before it restores the window
+ * layout, for example reinstalling plugins whose views the layout contains. Register one as a
+ * service under the {@link StartupTask} token.
+ */
+export interface StartupTask {
+  run(): Promise<void>;
+}
+
+/** Lookup key for {@link StartupTask} services. */
+export const StartupTask = capability<StartupTask>('meridian.StartupTask');
+
+/** The plugin catalogue URLs the application allows (`bootstrapMeridian({ catalogs })`). */
+export const PLUGIN_CATALOGS = new InjectionToken<readonly string[]>('PLUGIN_CATALOGS', {
+  factory: () => [],
+});
+
 /** Called after a successful exit, for example to show a "You can close this tab" screen. */
 export const EXIT_HANDLER = new InjectionToken<() => void | Promise<void>>('EXIT_HANDLER', {
   factory: () => () => undefined,

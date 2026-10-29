@@ -12,6 +12,7 @@ import {
   coreModule,
   ModuleDescriptor,
   PlatformOptions,
+  PLUGIN_CATALOGS,
   provideMeridianPlatform,
 } from '@meridian/core';
 import { dialogsModule } from '@meridian/dialogs';
@@ -19,7 +20,7 @@ import { notificationsModule } from '@meridian/notifications';
 import { progressModule } from '@meridian/progress';
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, windowsDebugModule, windowsModule } from '@meridian/windows';
-import { Branding, BRANDING, PLUGIN_CATALOGS } from './branding';
+import { Branding, BRANDING } from './branding';
 import { MainWindow } from './components/main-window';
 import { MeridianErrorHandler } from './error-handler';
 import { ShellUi } from './shell-ui';

@@ -15,10 +15,19 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `npx ng serve crm-studio --port ${String(PORT)}`,
-    url: `http://localhost:${String(PORT)}`,
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // The remote plugins and their catalogue (builds them if needed).
+      command: 'node tools/plugin-server.mjs --port 4311',
+      url: 'http://localhost:4311/catalog.json',
+      reuseExistingServer: !isCI,
+      timeout: 300_000,
+    },
+    {
+      command: `npx ng serve crm-studio --port ${String(PORT)}`,
+      url: `http://localhost:${String(PORT)}`,
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+  ],
 });

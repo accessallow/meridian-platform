@@ -88,6 +88,8 @@ export { ContributionOutlet } from './lib/registry/contribution-outlet';
 export {
   EXIT_HANDLER,
   ExitGuard,
+  PLUGIN_CATALOGS,
+  StartupTask,
   LifecycleManager,
   type UnloadTarget,
 } from './lib/lifecycle/lifecycle-manager';

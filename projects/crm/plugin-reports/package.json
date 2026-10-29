@@ -1,0 +1,11 @@
+{
+  "name": "@crm/plugin-reports",
+  "version": "0.1.0",
+  "description": "The crm.reports remote plugin, built and served separately and installed at runtime.",
+  "private": true,
+  "dependencies": {
+    "@meridian/actions": "^0.1.0",
+    "@meridian/core": "^0.1.0",
+    "@meridian/windows": "^0.1.0"
+  }
+}

@@ -13,7 +13,8 @@ Studio is the sample app built on it.
 
 | Command                           | What it does                                                                                                                       |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `npm start`                       | Serve CRM Studio (`ng serve crm-studio`)                                                                                           |
+| `npm start`                       | The plugin server (port 4311) and the CRM Studio dev server (port 4200) together                                                   |
+| `npm run plugins`                 | Only the plugin server: built remote plugins and `/catalog.json` with integrity hashes (`--build` rebuilds)                        |
 | `npm test`                        | Unit tests (Vitest) for every project. Use `npx ng test @meridian/core --no-watch` for one project.                                |
 | `npm run test:coverage`           | Unit tests with v8 coverage, written to `coverage/`                                                                                |
 | `npm run lint`                    | ESLint, zero warnings allowed (`npm run lint:fix` to autofix)                                                                      |
@@ -31,6 +32,7 @@ Studio is the sample app built on it.
 projects/platform/<name>/   @meridian/<name>  platform libraries (core, ui, actions, windows, ...)
 projects/crm/app/           @crm/studio       host app (Angular project "crm-studio")
 projects/crm/<name>/        @crm/<name>       CRM modules (Phase 9)
+projects/crm/plugin-reports/ @crm/plugin-reports the crm.reports remote plugin (Angular project plugin-reports)
 e2e/                        Playwright tests
 tools/                      workspace scripts (.mjs, node:test self-tests)
 docs/adr/  docs/guide/  docs/spec/
@@ -347,6 +349,23 @@ layer: mergeLayers(
 - Applications brand through the `Branding` object (`bootstrapMeridian({ branding })`):
   messages, icons, tokens, favicon, splash image, version and tagline. Never edit platform
   strings for an application.
+
+## Plugins and Native Federation (ADR 014)
+
+- CRM Studio is a Native Federation host and `plugin-reports` a remote. Their configuration is in
+  `federation.config.mjs`: every npm package and every `@meridian/*` mapping is a shared
+  singleton. `build`/`serve` use the federation builder; the plain Angular targets are `esbuild`
+  and `serve-original`.
+- A plugin exposes `./plugin`, whose `plugin` export is a `defineModule()` descriptor. The
+  catalogue entry's id, version and dependencies must match it.
+- Never call the module-level `loadRemoteModule` from platform code: shared bundles have their
+  own copy of it. The app passes the `initFederation()` result to
+  `new FederationPluginLoader(federationImporter(federation))` (see `projects/crm/app/src/main.ts`).
+- Work that must finish after activation and before the layout restore is a `StartupTask`
+  service. Never enable modules from `activate`.
+- Unit tests provide a fake `PLUGIN_LOADER` and `CATALOGUE_FETCH`. The e2e test installs the
+  real remote from the plugin server, which Playwright starts.
+- Security model: `docs/guide/security.md`.
 
 ## Testing rules (ADR 005)
 

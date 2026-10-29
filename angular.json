@@ -493,7 +493,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/plugins/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/plugins/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/plugins/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -542,6 +548,41 @@
       "prefix": "crm",
       "architect": {
         "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/crm/app/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "crm-studio:esbuild:production"
+            },
+            "development": {
+              "target": "crm-studio:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "crm-studio:serve-original:development",
+            "tsConfig": "projects/crm/app/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": ["projects/crm/app/src/**/*.ts"]
+          }
+        },
+        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/crm/app/src/main.ts",
@@ -552,7 +593,8 @@
                 "input": "projects/crm/app/public"
               }
             ],
-            "styles": ["projects/crm/app/src/styles.css"]
+            "styles": ["projects/crm/app/src/styles.css"],
+            "polyfills": ["es-module-shims"]
           },
           "configurations": {
             "production": {
@@ -578,22 +620,135 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
+        "serve-original": {
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "crm-studio:build:production"
+              "buildTarget": "crm-studio:esbuild:production"
             },
             "development": {
-              "buildTarget": "crm-studio:build:development"
+              "buildTarget": "crm-studio:esbuild:development"
             }
           },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test",
+          "defaultConfiguration": "development",
           "options": {
-            "coverageInclude": ["projects/crm/app/src/**/*.ts"]
+            "port": 4310
+          }
+        }
+      }
+    },
+    "plugin-reports": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:class": {
+          "skipTests": true
+        },
+        "@schematics/angular:component": {
+          "skipTests": true
+        },
+        "@schematics/angular:directive": {
+          "skipTests": true
+        },
+        "@schematics/angular:guard": {
+          "skipTests": true
+        },
+        "@schematics/angular:interceptor": {
+          "skipTests": true
+        },
+        "@schematics/angular:pipe": {
+          "skipTests": true
+        },
+        "@schematics/angular:resolver": {
+          "skipTests": true
+        },
+        "@schematics/angular:service": {
+          "skipTests": true
+        }
+      },
+      "root": "projects/crm/plugin-reports",
+      "sourceRoot": "projects/crm/plugin-reports/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/crm/plugin-reports/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "plugin-reports:esbuild:production"
+            },
+            "development": {
+              "target": "plugin-reports:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "plugin-reports:serve-original:development",
+            "tsConfig": "projects/crm/plugin-reports/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/crm/plugin-reports/src/main.ts",
+            "tsConfig": "projects/crm/plugin-reports/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/crm/plugin-reports/public"
+              }
+            ],
+            "styles": ["projects/crm/plugin-reports/src/styles.css"],
+            "polyfills": ["es-module-shims"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "plugin-reports:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "plugin-reports:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4311
           }
         }
       }

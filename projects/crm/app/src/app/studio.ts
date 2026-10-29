@@ -4,6 +4,13 @@ import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
 import { optionsModule } from '@meridian/options';
 import { outputModule } from '@meridian/output';
+import {
+  federationImporter,
+  FederationPluginLoader,
+  FederationRuntime,
+  PLUGIN_LOADER,
+  pluginsModule,
+} from '@meridian/plugins';
 import { RESOURCE_PROVIDER, resourcesModule, StorageResourceProvider } from '@meridian/resources';
 import { MeridianBootstrapOptions } from '@meridian/shell';
 import { CRM_BRANDING } from './branding';
@@ -17,6 +24,9 @@ export const SAMPLE_FILES: Readonly<Record<string, string>> = {
   '/samples/settings.json': '{"theme":"system","pageSize":50}\n',
 };
 
+/** The allow-listed plugin catalogue: the plugin server of `npm start` (tools/plugin-server.mjs). */
+export const PLUGIN_CATALOGUE = 'http://localhost:4311/catalog.json';
+
 /** The name CRM Studio brands the platform with. */
 export const APPLICATION_NAME = CRM_BRANDING.applicationName;
 
@@ -28,6 +38,7 @@ export const APPLICATION_NAME = CRM_BRANDING.applicationName;
  */
 export function studioOptions(
   storage: StorageService = indexedDbStorage('crm-studio'),
+  federation?: FederationRuntime,
 ): MeridianBootstrapOptions {
   return {
     branding: CRM_BRANDING,
@@ -39,6 +50,7 @@ export function studioOptions(
       outputModule,
       resourcesModule,
       optionsModule,
+      pluginsModule,
       studioModule,
     ],
     providers: [
@@ -47,7 +59,15 @@ export function studioOptions(
         useFactory: () =>
           new StorageResourceProvider(inject(StorageService), 'crm-studio.files', SAMPLE_FILES),
       },
+      ...(federation
+        ? [
+            {
+              provide: PLUGIN_LOADER,
+              useValue: new FederationPluginLoader(federationImporter(federation)),
+            },
+          ]
+        : []),
     ],
-    catalogs: ['/plugins/catalog.json'],
+    catalogs: [PLUGIN_CATALOGUE],
   };
 }

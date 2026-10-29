@@ -10,11 +10,13 @@ import { DOCUMENT } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import {
   ContributionRegistry,
+  DefaultLookup,
   I18nService,
   LogService,
   MeridianPlatform,
   StartupProgress,
   StartupReport,
+  StartupTask,
 } from '@meridian/core';
 import { ThemeService } from '@meridian/ui';
 import { WindowManager } from '@meridian/windows';
@@ -37,6 +39,7 @@ export class ShellStartup {
   private readonly injector = inject(EnvironmentInjector);
   private readonly windows = inject(WindowManager);
   private readonly registry = inject(ContributionRegistry);
+  private readonly lookup = inject(DefaultLookup);
   private readonly theme = inject(ThemeService);
   private readonly document = inject(DOCUMENT);
   private readonly logger = inject(LogService).forSource('meridian.shell');
@@ -80,6 +83,13 @@ export class ShellStartup {
         this.registry.addLayer('branding', {
           Icons: icons.map(([id, icon]) => ({ id, attrs: { ...icon } })),
         });
+      }
+      for (const task of this.lookup.lookupAll(StartupTask)) {
+        try {
+          await task.run();
+        } catch (error) {
+          this.logger.error('A startup task failed.', error);
+        }
       }
       await this.windows.restore();
       this.currentState.set('ready');

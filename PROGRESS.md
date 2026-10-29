@@ -353,12 +353,36 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Branding icons are a registry layer added after startup; a plugin enabled later could override
   them.
 
-## Phase 8: Plugins
+## Phase 8: Plugins ✅
 
-- [ ] Install and re-verify Native Federation (ADR 004)
-- [ ] Plugin catalogue (allow-list, integrity), federation loader, shared singletons
-- [ ] Plugin Manager (Available, Installed, Updates; resolution preview; licences; persistence)
-- [ ] `docs/guide/security.md`
+- [x] Native Federation 22.2.4 re-verified and installed (ADR 004, ADR 014). CRM Studio is a
+      dynamic host; `projects/crm/plugin-reports` (`crm.reports`) is a separately built remote.
+      Angular, the CDK, RxJS and `@meridian/*` are shared singletons, with integrity hashes for
+      the chunks.
+- [x] Catalogue: validation, same-origin remote entries, SRI integrity of the remote entry
+      checked before loading, descriptor id and version checked
+- [x] `PluginService`: allow-listed catalogues (`PLUGIN_CATALOGS`, now in core), dependency
+      plan (missing, conflicts, cycles), install, uninstall, enable, disable, update without a
+      reload, persistence, restore at startup through the new core `StartupTask`
+- [x] Plugin Manager (Tools › Plugins): Available, Installed and Updates tabs, and an install
+      wizard with the resolution preview and the licence step
+- [x] `tools/plugin-server.mjs` (catalogue with live integrity hashes), `npm start` runs it with
+      the dev server, and Playwright starts both
+- [x] `docs/guide/security.md`
+- [x] Tests:
+  - [x] 10 plugins unit tests (92% statements, 84% branches; thresholds 90/80/90/90).
+  - [x] A Playwright test installs the real remote, renders its view in the host, disables,
+        enables, reloads (the plugin loads again) and uninstalls.
+- [x] ADR 014, CLAUDE.md section
+
+**Known limitations**
+
+- The catalogue's dependencies are trusted for the preview; the descriptor's are checked only by
+  the module resolver after loading.
+- Uninstalling does not unload evaluated JavaScript until the page reloads.
+- No catalogue signatures; integrity hashes prove that the files match, not who published them.
+- `crm.reports` is a minimal plugin until Phase 9 adds the dashboard, options, role and
+  Insights element.
 
 ## Phase 9: CRM Studio
 
