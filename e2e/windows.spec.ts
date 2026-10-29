@@ -190,8 +190,8 @@ test.describe('window system', () => {
     await openInspector(page);
     await expect(mode(page, 'output')).toHaveClass(/active/);
     await page.keyboard.press('Control+F6');
-    await expect(mode(page, 'editor')).toHaveClass(/active/);
-    await page.keyboard.press('Control+F6');
+    await expect(mode(page, 'output')).not.toHaveClass(/active/);
+    await page.keyboard.press('Control+Shift+F6');
     await expect(mode(page, 'output')).toHaveClass(/active/);
     await page.keyboard.press('Control+Alt+W');
     await expect(page.getByRole('tab', { name: 'Contribution Inspector' })).toHaveCount(0);

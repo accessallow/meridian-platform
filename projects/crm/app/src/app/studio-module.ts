@@ -13,6 +13,13 @@ export const studioModule = defineModule({
   displayName: 'Meridian CRM Studio',
   version: '0.1.0',
   dependencies: {
+    'crm.actions': '^0.1.0',
+    'crm.branding': '^0.1.0',
+    'crm.data.memory': '^0.1.0',
+    'crm.editor': '^0.1.0',
+    'crm.explorer': '^0.1.0',
+    'crm.model': '^0.1.0',
+    'crm.navigator': '^0.1.0',
     'meridian.actions': '^0.1.0',
     'meridian.core': '^0.1.0',
     'meridian.dialogs': '^0.1.0',

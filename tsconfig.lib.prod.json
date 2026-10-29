@@ -3,6 +3,14 @@
   "compilerOptions": {
     "declarationMap": false,
     "paths": {
+      "@crm/model": ["./dist/crm/model"],
+      "@crm/data-memory": ["./dist/crm/data-memory"],
+      "@crm/data-rest": ["./dist/crm/data-rest"],
+      "@crm/explorer": ["./dist/crm/explorer"],
+      "@crm/editor": ["./dist/crm/editor"],
+      "@crm/navigator": ["./dist/crm/navigator"],
+      "@crm/actions": ["./dist/crm/actions"],
+      "@crm/branding": ["./dist/crm/branding"],
       "@meridian/actions": ["./dist/meridian/actions"],
       "@meridian/core": ["./dist/meridian/core"],
       "@meridian/dialogs": ["./dist/meridian/dialogs"],

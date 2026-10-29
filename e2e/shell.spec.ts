@@ -13,6 +13,7 @@ test.describe('menu bar', () => {
       'File',
       'Edit',
       'View',
+      'Customers',
       'Window',
       'Tools',
       'Help',
@@ -42,9 +43,9 @@ test.describe('menu bar', () => {
     await expect(view.getByRole('menuitem').first()).toBeFocused();
 
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('menu', { name: 'Window' })).toBeVisible();
+    await expect(page.getByRole('menu', { name: 'Customers' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('menu', { name: 'Window' })).toBeHidden();
+    await expect(page.getByRole('menu', { name: 'Customers' })).toBeHidden();
 
     await page.keyboard.press('F10');
     await expect(page.getByRole('menubar').getByRole('menuitem', { name: 'File' })).toBeFocused();

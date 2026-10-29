@@ -96,9 +96,16 @@ type Tab = 'available' | 'installed' | 'updates';
                         Enable
                       </button>
                     }
-                    <button mpButton type="button" [disabled]="busy()" (click)="uninstall(plugin)">
-                      Uninstall
-                    </button>
+                    @if (isPlugin(plugin)) {
+                      <button
+                        mpButton
+                        type="button"
+                        [disabled]="busy()"
+                        (click)="uninstall(plugin)"
+                      >
+                        Uninstall
+                      </button>
+                    }
                   }
                   @case ('updates') {
                     <button mpButton type="button" [disabled]="busy()" (click)="update(plugin)">
@@ -214,7 +221,7 @@ export class PluginManager {
       case 'available':
         return this.service.available();
       case 'installed':
-        return this.service.installed();
+        return [...this.service.installed(), ...this.service.bundled()];
       case 'updates':
         return this.service.updates();
     }
@@ -237,8 +244,12 @@ export class PluginManager {
 
   protected count(tab: Tab): number {
     if (tab === 'available') return this.service.available().length;
-    if (tab === 'installed') return this.service.installed().length;
+    if (tab === 'installed') return this.service.installed().length + this.service.bundled().length;
     return this.service.updates().length;
+  }
+
+  protected isPlugin(plugin: PluginEntry): boolean {
+    return this.service.installed().some((p) => p.id === plugin.id);
   }
 
   protected versionOf(plugin: PluginEntry): string {

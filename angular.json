@@ -752,6 +752,264 @@
           }
         }
       }
+    },
+    "@crm/model": {
+      "projectType": "library",
+      "root": "projects/crm/model",
+      "sourceRoot": "projects/crm/model/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/model/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/model/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/model/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/model/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/model/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
+          }
+        }
+      }
+    },
+    "@crm/data-memory": {
+      "projectType": "library",
+      "root": "projects/crm/data-memory",
+      "sourceRoot": "projects/crm/data-memory/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/data-memory/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/data-memory/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/data-memory/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/data-memory/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/data-memory/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
+          }
+        }
+      }
+    },
+    "@crm/data-rest": {
+      "projectType": "library",
+      "root": "projects/crm/data-rest",
+      "sourceRoot": "projects/crm/data-rest/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/data-rest/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/data-rest/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/data-rest/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/data-rest/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/data-rest/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
+          }
+        }
+      }
+    },
+    "@crm/explorer": {
+      "projectType": "library",
+      "root": "projects/crm/explorer",
+      "sourceRoot": "projects/crm/explorer/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/explorer/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/explorer/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/explorer/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/explorer/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/explorer/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@crm/editor": {
+      "projectType": "library",
+      "root": "projects/crm/editor",
+      "sourceRoot": "projects/crm/editor/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/editor/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/editor/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/editor/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/editor/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/editor/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@crm/navigator": {
+      "projectType": "library",
+      "root": "projects/crm/navigator",
+      "sourceRoot": "projects/crm/navigator/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/navigator/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/navigator/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/navigator/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/navigator/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/navigator/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@crm/actions": {
+      "projectType": "library",
+      "root": "projects/crm/actions",
+      "sourceRoot": "projects/crm/actions/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/actions/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/actions/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/actions/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/actions/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/actions/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@crm/branding": {
+      "projectType": "library",
+      "root": "projects/crm/branding",
+      "sourceRoot": "projects/crm/branding/src",
+      "prefix": "crm",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/crm/branding/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/crm/branding/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/crm/branding/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/crm/branding/tsconfig.spec.json",
+            "coverageInclude": ["projects/crm/branding/src/**/*.ts"]
+          }
+        }
+      }
     }
   }
 }

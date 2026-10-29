@@ -11,9 +11,12 @@ export interface PackageManifest {
 /** npm scopes of workspace packages that are Meridian modules. */
 export const MODULE_SCOPES: readonly string[] = ['@meridian/', '@crm/'];
 
-/** The module id of a workspace package: `@meridian/core` is `meridian.core`. */
+/**
+ * The module id of a workspace package: `@meridian/core` is `meridian.core`, and hyphens become
+ * dots, so `@crm/data-memory` is `crm.data.memory`.
+ */
 export function moduleIdOf(packageName: string): string {
-  return packageName.replace(/^@/, '').replace('/', '.');
+  return packageName.replace(/^@/, '').replace('/', '.').replaceAll('-', '.');
 }
 
 /**

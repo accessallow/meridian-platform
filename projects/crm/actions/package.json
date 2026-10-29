@@ -1,0 +1,25 @@
+{
+  "name": "@crm/actions",
+  "version": "0.1.0",
+  "description": "New Customer wizard, Delete, Export to CSV, Refresh and Quick Search.",
+  "private": true,
+  "peerDependencies": {
+    "@angular/common": "~22.2.0",
+    "@angular/core": "~22.2.0",
+    "@meridian/core": "^0.1.0",
+    "@meridian/ui": "^0.1.0",
+    "@meridian/actions": "^0.1.0",
+    "@meridian/dialogs": "^0.1.0",
+    "@meridian/progress": "^0.1.0",
+    "@meridian/output": "^0.1.0",
+    "@meridian/notifications": "^0.1.0",
+    "@crm/model": "^0.1.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@meridian/testing": "^0.1.0"
+  }
+}

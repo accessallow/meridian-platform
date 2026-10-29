@@ -384,12 +384,29 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - `crm.reports` is a minimal plugin until Phase 9 adds the dashboard, options, role and
   Insights element.
 
-## Phase 9: CRM Studio
+## Phase 9: CRM Studio ✅
 
-- [ ] `crm.model`, `crm.data.memory`, `crm.data.rest`, `crm.explorer`, `crm.editor`, `crm.navigator`, `crm.actions`, `crm.branding`
-- [ ] Remote `crm.reports` plugin and the eager `crm.reports.navigatorbridge`
-- [ ] Deterministic seed data (200 customers, 1,500 orders, 60 products)
-- [ ] E2E tests for every demo, README commands, `docs/guide/tour.md`
+- [x] `crm.model` (autoload, API only), `crm.data.memory`, `crm.data.rest` (disabled; supersedes
+      live), `crm.explorer`, `crm.editor`, `crm.navigator`, `crm.actions`, `crm.branding`
+- [x] Remote `crm.reports` plugin (Sales Dashboard with SVG charts, Reports menu, options panel,
+      `reports` role, Insights element) and the eager `crm.reports.navigatorbridge`
+- [x] Deterministic seed data (200 customers, 1,500 orders, 60 products)
+- [x] The Plugin Manager's Installed tab lists the application's own modules
+- [x] Tests:
+  - [x] Unit tests: model 4 (100%), data-memory 2, data-rest 3 (98%), descriptor checks for
+        every CRM library.
+  - [x] 9 Playwright tests, one per demo: explorer and outline; editor with Form, undo, Save and
+        the explorer following; Navigator plus single and multi-select Properties; order drag and
+        drop; the New Customer wizard and Delete; Export to CSV; Quick Search; the REST swap; the
+        reports plugin with its dashboard, Insights, options, role and bridge.
+- [x] README commands, `docs/guide/tour.md`, ADR 015
+
+**Known limitations**
+
+- The CRM UI libraries are covered by end-to-end tests, not unit-test thresholds.
+- A customer document is a copy of the repository entry, refreshed when it is reopened without
+  unsaved changes.
+- The REST data source is an in-page mock server.
 
 ## Phase 10: Documentation and polish
 

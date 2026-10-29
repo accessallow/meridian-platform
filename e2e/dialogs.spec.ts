@@ -19,6 +19,7 @@ test.describe('dialogs and wizards', () => {
 
     const dialog = page.getByRole('dialog', { name: 'New' });
     await expect(dialog).toBeVisible();
+    await dialog.getByRole('option', { name: 'CRM Samples' }).click();
     await expect(
       dialog
         .getByRole('listbox', { name: 'Categories:' })
@@ -82,7 +83,7 @@ test.describe('dialogs and wizards', () => {
     await page.keyboard.press('Control+Alt+N');
     const dialog = page.getByRole('dialog', { name: 'New' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('option', { name: 'Sample Account' })).toBeVisible();
+    await expect(dialog.getByRole('option', { name: 'Customer', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(tab).toBeFocused();

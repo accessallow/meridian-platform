@@ -14,7 +14,9 @@ export default withNativeFederation({
 
   shared: shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
 
-  sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@meridian/*']).get(),
+  sharedMappings: mappingsFromWorkspace({ singleton: true })
+    .filter(['@meridian/*', '@crm/*'])
+    .get(),
 
   skip: [
     'rxjs/ajax',

@@ -13,7 +13,15 @@ import {
 } from '@meridian/plugins';
 import { RESOURCE_PROVIDER, resourcesModule, StorageResourceProvider } from '@meridian/resources';
 import { MeridianBootstrapOptions } from '@meridian/shell';
-import { CRM_BRANDING } from './branding';
+import { crmActionsModule } from '@crm/actions';
+import { CRM_BRANDING, crmBrandingModule } from '@crm/branding';
+import { dataMemoryModule } from '@crm/data-memory';
+import { dataRestModule } from '@crm/data-rest';
+import { crmEditorModule } from '@crm/editor';
+import { crmExplorerModule } from '@crm/explorer';
+import { modelModule } from '@crm/model';
+import { crmNavigatorModule } from '@crm/navigator';
+import { navigatorBridgeModule } from './navigator-bridge';
 import { studioModule } from './studio-module';
 
 /** The files a new CRM Studio workspace starts with (Window › Files). */
@@ -51,6 +59,15 @@ export function studioOptions(
       resourcesModule,
       optionsModule,
       pluginsModule,
+      modelModule,
+      dataMemoryModule,
+      dataRestModule,
+      crmExplorerModule,
+      crmEditorModule,
+      crmNavigatorModule,
+      crmActionsModule,
+      crmBrandingModule,
+      navigatorBridgeModule,
       studioModule,
     ],
     providers: [

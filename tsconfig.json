@@ -16,6 +16,14 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
+      "@crm/model": ["./projects/crm/model/src/public-api.ts"],
+      "@crm/data-memory": ["./projects/crm/data-memory/src/public-api.ts"],
+      "@crm/data-rest": ["./projects/crm/data-rest/src/public-api.ts"],
+      "@crm/explorer": ["./projects/crm/explorer/src/public-api.ts"],
+      "@crm/editor": ["./projects/crm/editor/src/public-api.ts"],
+      "@crm/navigator": ["./projects/crm/navigator/src/public-api.ts"],
+      "@crm/actions": ["./projects/crm/actions/src/public-api.ts"],
+      "@crm/branding": ["./projects/crm/branding/src/public-api.ts"],
       "@meridian/core": ["./projects/platform/core/src/public-api.ts"],
       "@meridian/ui": ["./projects/platform/ui/src/public-api.ts"],
       "@meridian/testing": ["./projects/platform/testing/src/public-api.ts"],
@@ -43,6 +51,54 @@
   },
   "files": [],
   "references": [
+    {
+      "path": "./projects/crm/model/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/model/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/data-memory/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/data-memory/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/data-rest/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/data-rest/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/explorer/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/explorer/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/editor/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/editor/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/navigator/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/navigator/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/actions/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/actions/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/crm/branding/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/crm/branding/tsconfig.spec.json"
+    },
     {
       "path": "./projects/platform/core/tsconfig.lib.json"
     },

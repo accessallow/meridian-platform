@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import {
   compareVersions,
+  I18nService,
   LogService,
   ModuleManager,
   parseVersion,
@@ -66,6 +67,7 @@ export class PluginService {
   private readonly loader = inject(PLUGIN_LOADER);
   private readonly fetchCatalogue = inject(CATALOGUE_FETCH);
   private readonly logger = inject(LogService).forSource('meridian.plugins');
+  private readonly i18n = inject(I18nService);
   private readonly allowed = inject(PLUGIN_CATALOGS).map((url) =>
     normaliseUrl(url, globalThis.location.href),
   );
@@ -92,6 +94,36 @@ export class PluginService {
   readonly available: Signal<readonly PluginEntry[]> = computed(() => {
     const installed = new Set(this.installed().map((p) => p.id));
     return this.entries().filter((e) => !installed.has(e.id) && !this.modules.descriptor(e.id));
+  });
+
+  /**
+   * The application's own modules that the user may enable or disable: every installed module
+   * that is not a platform module (`meridian.*`), not a library (autoload or eager) and not a
+   * plugin. They show in the Installed tab, without Uninstall.
+   */
+  readonly bundled: Signal<readonly PluginEntry[]> = computed(() => {
+    const plugins = new Set(this.installed().map((p) => p.id));
+    return this.modules
+      .modules()
+      .map((m) => m.descriptor)
+      .filter(
+        (d) =>
+          !d.id.startsWith('meridian.') &&
+          (d.activation ?? 'regular') === 'regular' &&
+          !plugins.has(d.id),
+      )
+      .map((d) => ({
+        id: d.id,
+        version: d.version,
+        displayName: this.i18n.format(d.displayName),
+        description: d.description ? this.i18n.format(d.description) : '',
+        licence: { name: 'Bundled' },
+        dependencies: d.dependencies ?? {},
+        remoteEntry: '',
+        exposedModule: '',
+        integrity: '',
+        catalogue: '',
+      }));
   });
 
   /** Catalogue entries newer than the installed version. */

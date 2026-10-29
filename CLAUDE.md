@@ -31,7 +31,8 @@ Studio is the sample app built on it.
 ```
 projects/platform/<name>/   @meridian/<name>  platform libraries (core, ui, actions, windows, ...)
 projects/crm/app/           @crm/studio       host app (Angular project "crm-studio")
-projects/crm/<name>/        @crm/<name>       CRM modules (Phase 9)
+projects/crm/<name>/        @crm/<name>       CRM modules: model, data-memory, data-rest, explorer, editor,
+                                              navigator, actions, branding (ADR 015)
 projects/crm/plugin-reports/ @crm/plugin-reports the crm.reports remote plugin (Angular project plugin-reports)
 e2e/                        Playwright tests
 tools/                      workspace scripts (.mjs, node:test self-tests)
@@ -366,6 +367,15 @@ layer: mergeLayers(
 - Unit tests provide a fake `PLUGIN_LOADER` and `CATALOGUE_FETCH`. The e2e test installs the
   real remote from the plugin server, which Playwright starts.
 - Security model: `docs/guide/security.md`.
+
+## CRM modules (ADR 015)
+
+- CRM modules depend only on platform libraries and `@crm/model`. They talk through its
+  capabilities (`CustomerRepository`, `CustomerOpener`, `Customer`), Lookup and registry folders
+  such as `Crm/Customer/Actions`.
+- Package names use hyphens, module ids use dots: `@crm/data-memory` is `crm.data.memory`.
+- Read the repository with `lookupSignal(CustomerRepository)`, never by injecting a class, so
+  views follow when another module supersedes it.
 
 ## Testing rules (ADR 005)
 

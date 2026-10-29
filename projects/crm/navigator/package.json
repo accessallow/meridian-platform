@@ -1,0 +1,20 @@
+{
+  "name": "@crm/navigator",
+  "version": "0.1.0",
+  "description": "The Navigator panel of the selected customer's orders.",
+  "private": true,
+  "peerDependencies": {
+    "@angular/common": "~22.2.0",
+    "@angular/core": "~22.2.0",
+    "@meridian/core": "^0.1.0",
+    "@meridian/explorer": "^0.1.0",
+    "@crm/model": "^0.1.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@meridian/testing": "^0.1.0"
+  }
+}

@@ -117,7 +117,7 @@ export class DataObject implements LookupProvider {
   readonly savable: Savable;
 
   constructor(readonly resource: ResourceObject) {
-    this.displayName = computed(() => resource.name());
+    this.displayName = computed(() => this.label());
     this.savable = {
       displayName: this.displayName,
       save: () => this.save(),
@@ -217,6 +217,11 @@ export class DataObject implements LookupProvider {
     this.markClean();
     await this.closeEditor(true);
     await this.resource.delete();
+  }
+
+  /** The name shown for the DataObject: the file name. Override for another name; read signals. */
+  protected label(): string {
+    return this.resource.name();
   }
 
   /** The node shown for this DataObject in explorer views. Override for another node. */

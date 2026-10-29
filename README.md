@@ -1,11 +1,15 @@
 # Meridian Platform
 
 A modular application framework for large, desktop-class Angular applications. It follows the
-architecture of the Apache NetBeans Platform: strict modules, Lookup, a declarative contribution tree,
-selection as context, capability-based objects, and a complete application shell. **Meridian CRM
-Studio** is the sample application built on it.
+architecture of the Apache NetBeans Platform: strict modules, Lookup, a declarative contribution
+tree, selection as context, capability-based objects, and a complete application shell.
 
-> **Status:** Phases 0–3 are complete: the core runtime, actions and key bindings, the shell (menu bar, toolbars, status bar, Quick Search, command palette) and the docking window system. See [PROGRESS.md](PROGRESS.md).
+**Meridian CRM Studio** is the sample application built on it: customers, orders and products in
+a workbench with explorers, documents, a Navigator, wizards, an Output window, and a plugin
+installed at runtime.
+
+> **Status:** see [PROGRESS.md](PROGRESS.md). For a walk through every feature, follow the
+> [guided tour](docs/guide/tour.md).
 
 ## Requirements
 
@@ -16,27 +20,46 @@ Studio** is the sample application built on it.
 ```bash
 npm install
 npm run e2e:install   # once: installs the Playwright Chromium browser
-npm start             # serves CRM Studio at http://localhost:4200
+npm start             # the plugin server (port 4311) and CRM Studio at http://localhost:4200
 ```
+
+`npm start` builds the remote `crm.reports` plugin on first run, serves it with its catalogue on
+port 4311, and starts the CRM Studio dev server on port 4200.
 
 ## Commands
 
-| Command                 | Description                             |
-| ----------------------- | --------------------------------------- |
-| `npm start`             | Serve the CRM Studio host app           |
-| `npm test`              | Unit tests (Vitest) for all projects    |
-| `npm run test:coverage` | Unit tests with coverage                |
-| `npm run e2e`           | End-to-end tests (Playwright)           |
-| `npm run lint`          | ESLint                                  |
-| `npm run typecheck`     | TypeScript type-check of all projects   |
-| `npm run boundaries`    | Module boundary check                   |
-| `npm run build`         | Package all libraries and build the app |
-| `npm run ci`            | Every check above, as CI runs them      |
+| Command                 | Description                                                     |
+| ----------------------- | --------------------------------------------------------------- |
+| `npm start`             | The plugin server and the CRM Studio dev server together        |
+| `npm run plugins`       | Only the plugin server (`--build` rebuilds the plugins)         |
+| `npm test`              | Unit tests (Vitest) for every project                           |
+| `npm run test:coverage` | Unit tests with coverage and thresholds                         |
+| `npm run e2e`           | End-to-end tests (Playwright); starts both servers              |
+| `npm run lint`          | ESLint (zero warnings)                                          |
+| `npm run format`        | Prettier                                                        |
+| `npm run typecheck`     | TypeScript over every project                                   |
+| `npm run boundaries`    | The module boundary check                                       |
+| `npm run build`         | Libraries in dependency order, then the host app and the plugin |
+| `npm run ci`            | The quality gate: all of the above in order                     |
+
+## Layout
+
+```
+projects/platform/   @meridian/* platform libraries: core, ui, actions, windows, shell, nodes,
+                     explorer, dialogs, progress, output, notifications, resources, options,
+                     plugins, testing
+projects/crm/        @crm/* CRM modules: model, data-memory, data-rest, explorer, editor,
+                     navigator, actions, branding; app (the host); plugin-reports (the remote)
+e2e/                 Playwright tests
+docs/adr/            Architecture decisions
+docs/guide/          Developer guide, keyboard, security, tour
+tools/               Build, CI, boundary check, plugin server
+```
 
 ## Documentation
 
-- [CLAUDE.md](CLAUDE.md): conventions, adding a module, testing rules
-- [docs/adr/](docs/adr/): architecture decision records
-- [docs/spec/](docs/spec/): the specification and the NetBeans Platform analysis
-- [docs/guide/keyboard.md](docs/guide/keyboard.md): shortcuts, key bindings and browser-reserved keys
-- `docs/guide/`: the rest of the developer guide (Phase 10)
+- [Guided tour of CRM Studio](docs/guide/tour.md)
+- [Keyboard](docs/guide/keyboard.md)
+- [Plugin security](docs/guide/security.md)
+- [Architecture decisions](docs/adr/)
+- [Conventions for contributors](CLAUDE.md)

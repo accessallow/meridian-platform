@@ -1,0 +1,19 @@
+{
+  "name": "@crm/data-memory",
+  "version": "0.1.0",
+  "description": "CustomerRepository stored in IndexedDB.",
+  "private": true,
+  "peerDependencies": {
+    "@angular/common": "~22.2.0",
+    "@angular/core": "~22.2.0",
+    "@meridian/core": "^0.1.0",
+    "@crm/model": "^0.1.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@meridian/testing": "^0.1.0"
+  }
+}

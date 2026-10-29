@@ -53,4 +53,8 @@ export {
   type UndoRedoOptions,
 } from './lib/undo-redo';
 export { TextEdit } from './lib/text-edit';
+
+/** Loads the built-in Source element, to register it for another MIME type or under another name. */
+export const textSourceElement = () =>
+  import('./lib/text-source-element').then((m) => m.TextSourceElement);
 export { type FileTemplateOptions } from './lib/file-templates';

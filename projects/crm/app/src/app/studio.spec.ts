@@ -6,7 +6,7 @@ import { expectDescriptorMatchesPackage } from '@meridian/testing';
 import { WindowManager } from '@meridian/windows';
 import packageJson from '../../package.json';
 import { checkContrast, DARK_TOKENS, LIGHT_TOKENS } from '@meridian/ui';
-import { CRM_BRANDING, LOGO_URI } from './branding';
+import { CRM_BRANDING, LOGO_URI } from '@crm/branding';
 import { APPLICATION_NAME, studioOptions } from './studio';
 import { studioModule } from './studio-module';
 
@@ -23,15 +23,18 @@ async function boot() {
 
 describe('CRM branding', () => {
   it('keeps WCAG AA contrast with its colours', () => {
-    expect(checkContrast({ ...LIGHT_TOKENS, ...CRM_BRANDING.tokens?.light })).toEqual([]);
-    expect(checkContrast({ ...DARK_TOKENS, ...CRM_BRANDING.tokens?.dark })).toEqual([]);
+    expect(checkContrast({ ...LIGHT_TOKENS, ...CRM_BRANDING.tokens.light })).toEqual([]);
+    expect(checkContrast({ ...DARK_TOKENS, ...CRM_BRANDING.tokens.dark })).toEqual([]);
     expect(LOGO_URI).toMatch(/^data:image\/svg\+xml,/);
   });
 });
 
 describe('studioModule', () => {
   it('matches package.json', () => {
-    expectDescriptorMatchesPackage(studioModule, packageJson);
+    // The app bundles crm.data.rest (disabled by default) without depending on it.
+    const { '@crm/data-rest': rest, ...bundled } = packageJson.dependencies;
+    expect(rest).toBe('^0.1.0');
+    expectDescriptorMatchesPackage(studioModule, { ...packageJson, dependencies: bundled });
   });
 });
 

@@ -15,7 +15,7 @@ const manifest = {
 describe('moduleIdOf', () => {
   it('maps scoped package names to module ids', () => {
     expect(moduleIdOf('@meridian/core')).toBe('meridian.core');
-    expect(moduleIdOf('@crm/data-memory')).toBe('crm.data-memory');
+    expect(moduleIdOf('@crm/data-memory')).toBe('crm.data.memory');
     expect(moduleIdOf('plain')).toBe('plain');
   });
 });
