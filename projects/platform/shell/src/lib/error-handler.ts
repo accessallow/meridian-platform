@@ -1,10 +1,11 @@
 import { ErrorHandler, inject, Injectable, Injector } from '@angular/core';
 import { LogService, StatusDisplayer } from '@meridian/core';
+import { ERRORS_LOG_SOURCE } from '@meridian/notifications';
 
 /**
  * The global error handler: the NetBeans exception reporter. Every uncaught error is logged under
- * `meridian.errors` and announced in the status bar. The notifications module (Phase 5) turns
- * these log records into an "Unexpected exception" notification with details.
+ * `meridian.errors` and announced in the status bar. The notifications module turns these log
+ * records into an "Unexpected exception" notification with the stack trace as details.
  */
 @Injectable()
 export class MeridianErrorHandler implements ErrorHandler {
@@ -21,7 +22,7 @@ export class MeridianErrorHandler implements ErrorHandler {
     try {
       this.injector
         .get(LogService)
-        .forSource('meridian.errors')
+        .forSource(ERRORS_LOG_SOURCE)
         .error('Unexpected exception.', error);
       const message = error instanceof Error ? error.message : String(error);
       this.injector

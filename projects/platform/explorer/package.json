@@ -11,7 +11,8 @@
     "@meridian/ui": "^0.1.0",
     "@meridian/actions": "^0.1.0",
     "@meridian/nodes": "^0.1.0",
-    "@meridian/windows": "^0.1.0"
+    "@meridian/windows": "^0.1.0",
+    "@meridian/dialogs": "^0.1.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"

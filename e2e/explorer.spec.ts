@@ -88,6 +88,8 @@ test.describe('explorer', () => {
     const menu = page.locator('.mp-context-menu');
     await expect(menu.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
     await menu.getByRole('menuitem', { name: 'Delete' }).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Confirm Object Deletion' });
+    await confirm.getByRole('button', { name: 'Yes' }).click();
     await expect(item(page, 'Initrode')).toHaveCount(0);
   });
 

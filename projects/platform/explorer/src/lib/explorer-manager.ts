@@ -1,6 +1,15 @@
 import { DestroyRef, inject, Injectable, Signal, signal, untracked } from '@angular/core';
 import { ActionMap, CallbackKeys } from '@meridian/actions';
-import { Lookup, LookupBase, LookupKey, LogService, StatusDisplayer } from '@meridian/core';
+import {
+  I18nService,
+  LogService,
+  Lookup,
+  LookupBase,
+  LookupKey,
+  msg,
+  StatusDisplayer,
+} from '@meridian/core';
+import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
 import { Node, NodeClipboard } from '@meridian/nodes';
 import { ViewContext } from '@meridian/windows';
 
@@ -36,6 +45,8 @@ export class ExplorerManager {
   private readonly clipboard = inject(NodeClipboard);
   private readonly logger = inject(LogService).forSource('meridian.explorer');
   private readonly status = inject(StatusDisplayer, { optional: true });
+  private readonly dialogs = inject(DialogDisplayer);
+  private readonly i18n = inject(I18nService);
   private readonly root = signal<Node | null>(null);
   private readonly explored = signal<Node | null>(null);
   private readonly selection = signal<readonly Node[]>([]);
@@ -48,6 +59,8 @@ export class ExplorerManager {
   readonly exploredContext: Signal<Node | null> = this.explored.asReadonly();
   /** The selected nodes, in selection order. */
   readonly selectedNodes: Signal<readonly Node[]> = this.selection.asReadonly();
+  /** Whether Delete asks for confirmation first. Default `true`. */
+  readonly confirmDelete = signal(true);
 
   constructor() {
     if (this.view) {
@@ -56,6 +69,26 @@ export class ExplorerManager {
         for (const remove of removers) remove();
       });
     }
+  }
+
+  /**
+   * Asks whether to delete `nodes`, unless {@link confirmDelete} is off. Resolves with the
+   * answer.
+   */
+  async confirmDeletion(nodes: readonly Node[]): Promise<boolean> {
+    if (!untracked(this.confirmDelete) || nodes.length === 0) return true;
+    const [first] = nodes;
+    const message =
+      nodes.length === 1 && first
+        ? msg('meridian.explorer.confirmDeleteOne', { name: untracked(first.displayName) })
+        : msg('meridian.explorer.confirmDeleteMany', { count: nodes.length });
+    const answer = await this.dialogs.notify(
+      new NotifyDescriptor.Confirmation(this.i18n.format(message), {
+        title: msg('meridian.explorer.confirmDeleteTitle'),
+        optionType: 'yesNo',
+      }),
+    );
+    return answer === 'yes';
   }
 
   /** Shows `root`: it becomes the explored context too, and the selection is cleared. */
@@ -170,6 +203,7 @@ function installExplorerActions(
       enabled: () => all((n) => n.canDestroy()),
       perform: guarded('Delete failed.', async () => {
         const nodes = untracked(selected);
+        if (!(await manager.confirmDeletion(nodes))) return;
         for (const node of nodes) await node.destroy();
         manager.setSelectedNodes([]);
       }),

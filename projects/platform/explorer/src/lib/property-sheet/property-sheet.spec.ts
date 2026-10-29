@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { actionsModule, provideMeridianActions } from '@meridian/actions';
 import { coreModule, defineModule, memoryStorage } from '@meridian/core';
 import { BeanNode, Node, nodesModule, property, propertySet } from '@meridian/nodes';
+import { dialogsModule } from '@meridian/dialogs';
 import { createTestPlatform } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, windowsModule } from '@meridian/windows';
@@ -122,6 +123,7 @@ async function setup(nodes: readonly Node[]) {
       actionsModule,
       nodesModule,
       windowsModule,
+      dialogsModule,
       explorerModule,
       ratingModule,
     ],

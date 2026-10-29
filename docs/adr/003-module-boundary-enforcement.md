@@ -51,20 +51,24 @@ projects. dependency-cruiser checks the whole graph in one pass and runs in abou
 Declared dependencies are the allowed imports. The initial declarations follow this layering. A module
 may need fewer dependencies once it is built, and adding one is a deliberate change.
 
-| Package                          | Builds on                                                    |
-| -------------------------------- | ------------------------------------------------------------ |
-| `core`                           | none                                                         |
-| `ui`                             | core                                                         |
-| `testing`                        | core (later: whatever it boots)                              |
-| `actions`, `dialogs`, `progress` | core, ui                                                     |
-| `notifications`                  | core, ui, actions                                            |
-| `windows`                        | core, ui, actions                                            |
-| `nodes`                          | core, actions                                                |
-| `explorer`                       | core, ui, actions, nodes, windows                            |
-| `output`                         | core, ui, actions, windows                                   |
-| `resources`                      | core, actions, nodes, windows                                |
-| `options`, `plugins`             | core, ui, actions, windows, dialogs                          |
-| `shell`                          | core, ui, actions, windows, dialogs, progress, notifications |
+| Package               | Builds on                                                    |
+| --------------------- | ------------------------------------------------------------ |
+| `core`                | none                                                         |
+| `ui`                  | core                                                         |
+| `testing`             | core (later: whatever it boots)                              |
+| `actions`, `progress` | core, ui                                                     |
+| `dialogs`             | core, ui, actions                                            |
+| `notifications`       | core, ui, actions                                            |
+| `windows`             | core, ui, actions                                            |
+| `nodes`               | core, actions                                                |
+| `explorer`            | core, ui, actions, nodes, windows, dialogs                   |
+| `output`              | core, ui, actions, windows                                   |
+| `resources`           | core, actions, nodes, windows                                |
+| `options`, `plugins`  | core, ui, actions, windows, dialogs                          |
+| `shell`               | core, ui, actions, windows, dialogs, progress, notifications |
+
+ADR 011 added `actions` to `dialogs` (File › New…) and `dialogs` to `explorer` (the Delete
+confirmation).
 
 ## Consequences
 

@@ -10,6 +10,7 @@ import {
 } from '@meridian/actions';
 import { coreModule, defineModule, memoryStorage, StatusDisplayer } from '@meridian/core';
 import { ChildFactory, Children, Node, nodesModule, NodeTransfer } from '@meridian/nodes';
+import { dialogsModule } from '@meridian/dialogs';
 import { createTestPlatform } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, windowsModule } from '@meridian/windows';
@@ -113,6 +114,7 @@ async function setup(root: Node, rootVisible = true) {
       actionsModule,
       nodesModule,
       windowsModule,
+      dialogsModule,
       explorerModule,
       testModule,
     ],

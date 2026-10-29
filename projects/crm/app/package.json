@@ -6,8 +6,12 @@
   "dependencies": {
     "@meridian/actions": "^0.1.0",
     "@meridian/core": "^0.1.0",
+    "@meridian/dialogs": "^0.1.0",
     "@meridian/explorer": "^0.1.0",
     "@meridian/nodes": "^0.1.0",
+    "@meridian/notifications": "^0.1.0",
+    "@meridian/output": "^0.1.0",
+    "@meridian/progress": "^0.1.0",
     "@meridian/shell": "^0.1.0",
     "@meridian/ui": "^0.1.0",
     "@meridian/windows": "^0.1.0"

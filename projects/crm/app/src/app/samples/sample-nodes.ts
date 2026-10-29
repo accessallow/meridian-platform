@@ -104,6 +104,11 @@ export class AccountFolder extends Node {
     });
   }
 
+  /** Adds accounts at the end. */
+  addAccounts(accounts: readonly Account[]): void {
+    (this.children as ArrayChildren).add(accounts.map((a) => new AccountNode(a)));
+  }
+
   override canDrop(transfer: NodeTransfer): boolean {
     return transfer.nodes.length > 0 && transfer.nodes.every((n) => n instanceof AccountNode);
   }

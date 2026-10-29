@@ -220,19 +220,73 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 **Known limitations**
 
-- Delete does not ask for confirmation yet (`DialogDisplayer` arrives in Phase 5).
+- Delete does not ask for confirmation yet (done in Phase 5).
 - Tree expansion is not persisted across reloads.
 - Outline view cells are read-only; values are edited in the property sheet.
 - Rows have a fixed height.
 - The icon view is not virtualised.
 
-## Phase 5: Dialogs, wizards, progress, output and notifications
+## Phase 5: Dialogs, wizards, progress, output and notifications ✅
 
-- [ ] `DialogDisplayer`, `NotifyDescriptor`, `DialogDescriptor`
-- [ ] Wizard framework and the New… (Templates) infrastructure
-- [ ] `ProgressService` and `TaskRunner`
-- [ ] Output window (`IOProvider`)
-- [ ] Notifications and the notification centre; status bar integration
+- [x] `@meridian/dialogs`:
+  - [x] `DialogDisplayer.notify()` with `NotifyDescriptor.Message`, `.Confirmation` and
+        `.InputLine` (validated), standard and custom options, and a notification line.
+  - [x] `DialogDescriptor`: a lazy custom component, "OK enabled only when valid", and an
+        `accept` step that keeps the dialog open on failure.
+  - [x] CDK dialogs: `dialog`/`alertdialog`, focus trapped and restored, Enter for the default
+        button, Escape to close.
+  - [x] `WizardDescriptor`: a branching panel list, a steps side bar, Back, Next, Finish and
+        Cancel, per-panel validation and contexts, nested wizards, and an async finish with
+        progress, errors and cancellation.
+  - [x] `Wizards` and `Templates/<category>` registration, and `WizardService`.
+  - [x] File › New… (`Ctrl+Alt+N`): Choose Template, then the template's own panels.
+- [x] `@meridian/progress`:
+  - [x] `ProgressService` and `ProgressHandle` (determinate and indeterminate, cancellable via
+        `AbortSignal`, `run()`).
+  - [x] The status bar indicator and its popup listing every running task, each with Cancel.
+  - [x] `TaskRunner` (concurrency, throttling, delays, cancellation, debounced scheduled tasks).
+  - [x] `runInWorker`.
+- [x] `@meridian/output`:
+  - [x] `IOProvider.getIO()` with `out` and `err` writers, hyperlinks (with an important flag)
+        and an ANSI colour subset.
+  - [x] The Output window: named tabs, Clear, Wrap Lines, Close Tab, Find (`Ctrl+F`, with
+        next/previous and highlights), and stick-to-bottom scrolling.
+- [x] `@meridian/notifications`:
+  - [x] Notifications with category, priority, actions and details.
+  - [x] Balloons that pause while hovered or focused.
+  - [x] The bell with an unread count, and the notification centre (history, details, remove,
+        Clear All); View › Notifications.
+  - [x] Uncaught errors become "Unexpected exception" notifications.
+- [x] Explorer: Delete asks for confirmation (Yes/No).
+- [x] CRM Studio samples, until Phase 9:
+  - [x] File › New… › CRM Samples › Sample Account: a branching wizard.
+  - [x] Tools › Samples: Run Sample Task (progress, Output, notification), Count Primes in a
+        Worker, Throw an Error.
+  - [x] The Output window is installed.
+- [x] Tests:
+  - [x] Unit tests: dialogs 14 (96% statements, 86% branches), progress 13 (96%, 91%), output
+        11 (97%, 93%) and notifications 7 (99%, 97%). Thresholds 90/80/90/90,
+        90/85/90/90, 90/85/90/90 and 90 on every metric.
+  - [x] Explorer delete confirmation, and the app's samples.
+  - [x] 7 new Playwright tests, and the explorer delete test answers the confirmation:
+    - [x] the branching New wizard, end to end;
+    - [x] `Ctrl+Alt+N` and Escape with focus restore;
+    - [x] the Delete confirmation;
+    - [x] a task with progress, output, Find and a notification;
+    - [x] cancelling from the task list;
+    - [x] a Web Worker;
+    - [x] the exception notification.
+- [x] ADR 011, CLAUDE.md section, keyboard guide
+
+**Known limitations**
+
+- The Output window does not virtualise lines. It keeps the last 10,000 lines.
+- `runInWorker` functions must be self-contained, and a CSP must allow `worker-src blob:`.
+- Balloons and popups render inside the status bar widgets, so an application without the
+  shell's status bar gets no balloons (notifications are still recorded).
+- The notification history is not persisted across reloads.
+- The "Customize Toolbars" dialog is still to come (Phase 7, with the Options dialog).
+- Dialog buttons have no mnemonics.
 
 ## Phase 6: Resources
 

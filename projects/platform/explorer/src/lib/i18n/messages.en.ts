@@ -3,6 +3,9 @@ import { MessageBundle } from '@meridian/core';
 /** English messages of `meridian.explorer`. */
 export const messages: MessageBundle = {
   'meridian.explorer.pleaseWait': 'Please wait…',
+  'meridian.explorer.confirmDeleteTitle': 'Confirm Object Deletion',
+  'meridian.explorer.confirmDeleteOne': 'Are you sure you want to delete "{name}"?',
+  'meridian.explorer.confirmDeleteMany': 'Are you sure you want to delete these {count} items?',
   'meridian.explorer.loadFailed': 'Could not load the contents.',
   'meridian.explorer.renameFailed': 'Could not rename.',
   'meridian.explorer.dropFailed': 'Could not drop.',

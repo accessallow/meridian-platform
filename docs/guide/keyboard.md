@@ -13,6 +13,7 @@ documents the substitutes Meridian uses for shortcuts that browsers keep for the
 | Rename                                | `F2`                                | `Alt+Shift+R` in the Eclipse-like profile       |
 | Select All                            | `Ctrl+A`                            |                                                 |
 | Find                                  | `Ctrl+F`                            |                                                 |
+| New… (from a template)                | `Ctrl+Alt+N`                        | Substitute for `Ctrl+N` (reserved)              |
 | Save / Save All                       | `Ctrl+S` / `Ctrl+Shift+S`           |                                                 |
 | Close                                 | `Ctrl+Alt+W`                        | Substitute for `Ctrl+W` (reserved)              |
 | Refresh                               | `F5`                                |                                                 |
@@ -84,3 +85,18 @@ Meridian prevents the browser default when it handles them.
 | A tab            | `Shift+F10` or the Menu key                    | Tab menu: close, maximize, minimize, float, move, split, clone |
 | A splitter       | Arrow keys, `Home` / `End`                     | Resize the panes on either side                                |
 | A slid-in window | `Escape`                                       | Slide it out                                                   |
+
+## Dialogs, wizards and status bar popups
+
+| Where                    | Keys                                     | Does                                                         |
+| ------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
+| A dialog                 | `Enter`                                  | Press the default button (not inside buttons or text areas)  |
+| A dialog                 | `Escape`                                 | Close it with no answer (`'closed'`); the focus goes back    |
+| A wizard                 | `Enter` / `Escape`                       | Next (or Finish on the last panel) / Cancel                  |
+| The New… template lists  | Arrow keys, `Home` / `End`               | Choose a category or template                                |
+| The Output window        | `Ctrl+F`, then `Enter` / `Shift+Enter`   | Find, then go to the next or previous match; `Escape` closes |
+| The Output window's tabs | `ArrowLeft` / `ArrowRight`, `Home`/`End` | Switch tabs                                                  |
+| Tasks, Notifications     | `Escape`                                 | Close the popup; the focus returns to its status bar button  |
+
+Dialogs trap the focus while they are open. Every button in dialogs, balloons and the status bar
+popups is reachable with `Tab`.

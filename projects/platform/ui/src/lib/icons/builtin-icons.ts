@@ -45,6 +45,19 @@ export const BUILTIN_ICONS: Readonly<Record<string, IconDefinition>> = {
   'save-all': { paths: ['M8 7h9l3 3v11H8z', 'M11 7v4h5V7', 'M5 17V4h9'] },
   search: { paths: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M21 21l-5-5'] },
   'select-all': { paths: ['M4 4h16v16H4z', 'M8 12l3 3 5-6'] },
+  clear: { paths: ['M7 21h10', 'M5 15l9-9 5 5-6 6H8z', 'M9 11l5 5'] },
+  question: {
+    paths: [
+      'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+      'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6',
+      'M12 17h.01',
+    ],
+  },
+  stop: { paths: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M9 9h6v6H9z'] },
+  success: { paths: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M8 12l3 3 5-6'] },
+  tasks: { paths: ['M4 6h2', 'M9 6h11', 'M4 12h2', 'M9 12h11', 'M4 18h2', 'M9 18h11'] },
+  terminal: { paths: ['M3 4h18v16H3z', 'M7 9l3 3-3 3', 'M12 15h5'] },
+  wrap: { paths: ['M4 6h16', 'M4 12h13a3 3 0 0 1 0 6h-4', 'M15 16l-2 2 2 2', 'M4 18h5'] },
   undo: { paths: ['M9 14L4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'] },
   users: {
     paths: [

@@ -19,6 +19,7 @@ export const explorerModule = defineModule({
     'meridian.actions': '^0.1.0',
     'meridian.nodes': '^0.1.0',
     'meridian.windows': '^0.1.0',
+    'meridian.dialogs': '^0.1.0',
   },
   messages: { en: () => import('./i18n/messages.en').then((m) => m.messages) },
   layer: mergeLayers(

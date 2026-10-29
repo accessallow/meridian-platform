@@ -277,7 +277,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/dialogs/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/dialogs/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/dialogs/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -307,7 +313,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/progress/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/progress/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/progress/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 85,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -337,7 +349,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/output/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/output/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/output/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 85,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -367,7 +385,13 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/platform/notifications/tsconfig.spec.json",
-            "coverageInclude": ["projects/platform/notifications/src/**/*.ts"]
+            "coverageInclude": ["projects/platform/notifications/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 90,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { actionsModule, provideMeridianActions } from '@meridian/actions';
 import { coreModule, memoryStorage } from '@meridian/core';
 import { Children, Node, nodesModule, property, propertySet } from '@meridian/nodes';
+import { dialogsModule } from '@meridian/dialogs';
 import { createTestPlatform } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, windowsModule } from '@meridian/windows';
@@ -68,7 +69,15 @@ class Host {
 async function setup(root: Node) {
   await createTestPlatform({
     storage: memoryStorage(),
-    modules: [coreModule, uiModule, actionsModule, nodesModule, windowsModule, explorerModule],
+    modules: [
+      coreModule,
+      uiModule,
+      actionsModule,
+      nodesModule,
+      windowsModule,
+      dialogsModule,
+      explorerModule,
+    ],
     providers: [provideMeridianActions({ isMac: false }), provideMeridianWindows()],
   });
   const fixture = TestBed.createComponent(Host);

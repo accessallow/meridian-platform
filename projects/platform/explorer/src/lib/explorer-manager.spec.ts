@@ -13,6 +13,7 @@ import {
   StatusDisplayer,
 } from '@meridian/core';
 import { Children, Node, NodeClipboard, nodesModule, NodeTransfer } from '@meridian/nodes';
+import { dialogsModule } from '@meridian/dialogs';
 import { createTestPlatform } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import {
@@ -129,6 +130,7 @@ async function setup() {
       actionsModule,
       nodesModule,
       windowsModule,
+      dialogsModule,
       explorerModule,
       testModule,
     ],
@@ -234,17 +236,46 @@ describe('ExplorerManager', () => {
 });
 
 describe('explorer callback actions', () => {
-  it('deletes the selected nodes', async () => {
-    const { manager, actions } = await setup();
-    const [a, b] = [new Item('a'), new Item('b', [], false)];
-    manager.setRootContext(new Item('root', [a, b]));
+  it('deletes the selected nodes after asking', async () => {
+    const { manager, actions, fixture } = await setup();
+    const [a, b, c] = [new Item('a'), new Item('b', [], false), new Item('c')];
+    manager.setRootContext(new Item('root', [a, b, c]));
     expect(actions.state(actionDef(actions, 'meridian.delete')).enabled()).toBe(false);
     manager.setSelectedNodes([a, b]);
     expect(actions.state(actionDef(actions, 'meridian.delete')).enabled()).toBe(false);
     manager.setSelectedNodes([a]);
-    expect(await actions.perform('meridian.delete')).toBe(true);
+
+    const answer = async (label: string) => {
+      const dialog = await until(fixture, () => document.querySelector('[role="alertdialog"]'));
+      const text = dialog.textContent;
+      const button = [...dialog.querySelectorAll('button')].find(
+        (b) => b.textContent.trim() === label,
+      );
+      button?.click();
+      return text;
+    };
+    let deleting = actions.perform('meridian.delete');
+    expect(await answer('No')).toContain('Are you sure you want to delete "a"?');
+    expect(await deleting).toBe(true);
+    expect(a.isDestroyed()).toBe(false);
+    await settle(fixture);
+
+    manager.setSelectedNodes([a, c]);
+    deleting = actions.perform('meridian.delete');
+    expect(await answer('Yes')).toContain('Confirm Object Deletion');
+    await deleting;
     expect(a.isDestroyed()).toBe(true);
+    expect(c.isDestroyed()).toBe(true);
     expect(manager.selectedNodes()).toEqual([]);
+    await settle(fixture);
+
+    const d = new Item('d');
+    manager.setRootContext(new Item('root', [d]));
+    manager.confirmDelete.set(false);
+    manager.setSelectedNodes([d]);
+    await actions.perform('meridian.delete');
+    expect(d.isDestroyed()).toBe(true);
+    expect(await manager.confirmDeletion([])).toBe(true);
   });
 
   it('copies, cuts and pastes through the node clipboard', async () => {

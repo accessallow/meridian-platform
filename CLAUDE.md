@@ -235,9 +235,48 @@ export class CustomersExplorer {
   registered with `propertyEditors({ type: () => import(…) })`. Navigator panels use
   `navigatorPanels({ contextType: 'crm.Customer', … })` and get `context` (the objects).
 - Apps install `nodesModule` and `explorerModule` themselves; the shell does not.
-- Tests: `createTestPlatform({ modules: [coreModule, uiModule, actionsModule, nodesModule, windowsModule, explorerModule], providers: [provideMeridianActions({ isMac: false }), provideMeridianWindows()] })`.
+- Tests: `createTestPlatform({ modules: [coreModule, uiModule, actionsModule, nodesModule, windowsModule, dialogsModule, explorerModule], providers: [provideMeridianActions({ isMac: false }), provideMeridianWindows()] })`.
   jsdom has no `DragEvent` or `DataTransfer`: dispatch an `Event` and define `dataTransfer` and
   `ctrlKey` on it.
+
+## Dialogs, wizards, progress, output and notifications (ADR 011)
+
+```ts
+const displayer = inject(DialogDisplayer); // all four services are providedIn: 'root'
+const answer = await displayer.notify(
+  new NotifyDescriptor.Confirmation('Delete "Acme"?', { optionType: 'yesNo' }),
+); // 'yes' | 'no' | 'closed' (Escape) …
+const name = signal('');
+const wizard = new WizardDescriptor({
+  title: 'New Customer',
+  panels: () => [{ id: 'name', title: 'Name', component: () => import('./name').then((m) => m.NamePanel),
+                   inputs: { name }, validate: () => (name() ? null : 'Enter a name.') }],
+  finish: async (progress) => { progress.report('Saving…', 0.5); return save(name(), progress.signal); },
+});
+layer: registerTemplates({ id: 'crm.customer', category: 'crm', displayName: 'Customer',
+  wizard: () => import('./new-customer').then((m) => m.newCustomerWizard) }), // + templateCategory()
+await inject(ProgressService).run('Export', (handle) => …, { cancellable: true, units: n });
+const io = inject(IOProvider).getIO('Export'); io.select(); io.out.println('Open', () => open());
+inject(NotificationService).notify({ title: 'Done', category: 'success', actions: [...] });
+```
+
+- Wizard data lives in your signals; pass them to panels as `inputs`. The panel list is a
+  function, so reading signals in it branches. Panels are matched by `id`.
+- Registered wizard and template factories run in the contributing module's injection context
+  and may `inject()`.
+- A `DialogDescriptor` component injects `DialogDescriptor` to set `valid` and the notification
+  line. `accept` throwing keeps the dialog open.
+- `runInWorker(fn, args)` sends `fn` as source text: it must not close over anything.
+- Cancellation is an `AbortError` (`isAbortError(error)`). Check it before reporting a failure.
+- Uncaught errors become "Unexpected exception" notifications through a log sink on
+  `ERRORS_LOG_SOURCE`. Do not call the notifications API from error handlers.
+- Apps install `outputModule` themselves (the Output window). The shell installs dialogs,
+  progress and notifications.
+- Tests: dialogs render in the CDK overlay container on `document.body`. Poll with
+  `setTimeout` plus `TestBed.tick()` until they appear, and close leftovers with
+  `DialogDisplayer.closeAll()`. Explorer tests need `dialogsModule`, and Delete now asks first
+  (`manager.confirmDelete.set(false)` skips it). jsdom has no layout, so CDK's
+  `InteractivityChecker` finds nothing focusable; `focusFirstField` is used instead.
 
 ## Testing rules (ADR 005)
 
@@ -310,3 +349,8 @@ export class CustomersExplorer {
   `el(root, selector)` helper that throws when nothing matches.
 - Unused parameters in default method bodies fail lint (`void x` does too). Prefer reading them,
   for example by delegating to an option function, as `Node.canDrop` does.
+- In templates of preformatted text (`white-space: pre`), bind text with `[textContent]`. Prettier
+  re-wraps `{{ }}` inside inline elements and the added whitespace shows.
+- A type-only import still counts for the cycle check. A lazily loaded component that needs a
+  type from the file that loads it must get that type from a third file (see
+  `template-chooser.ts`).
