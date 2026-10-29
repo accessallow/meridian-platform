@@ -21,6 +21,7 @@ export const studioModule = defineModule({
     'meridian.notifications': '^0.1.0',
     'meridian.output': '^0.1.0',
     'meridian.progress': '^0.1.0',
+    'meridian.resources': '^0.1.0',
     'meridian.shell': '^0.1.0',
     'meridian.ui': '^0.1.0',
     'meridian.windows': '^0.1.0',

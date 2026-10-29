@@ -278,6 +278,45 @@ inject(NotificationService).notify({ title: 'Done', category: 'success', actions
   (`manager.confirmDelete.set(false)` skips it). jsdom has no layout, so CDK's
   `InteractivityChecker` finds nothing focusable; `focusFirstField` is used instead.
 
+## Resources, DataObjects and MultiView (ADR 012)
+
+```ts
+layer: mergeLayers(
+  registerMimeTypes({
+    mimeType: 'text/x-customer+json',
+    suffixes: ['.customer.json'],
+    icon: 'users',
+  }),
+  registerDataObjectFactory('text/x-customer+json', () =>
+    import('./customer-data').then((m) => (r: ResourceObject) => new CustomerDataObject(r)),
+  ),
+  registerMultiViewElements({
+    id: 'form',
+    mimeType: 'text/x-customer+json',
+    displayName: 'Form',
+    position: 100,
+    component: () => import('./customer-form').then((m) => m.CustomerForm),
+  }),
+);
+// In an element: const ctx = inject(MultiViewElementContext);
+// ctx.dataObject.text(), ctx.dataObject.setText(t), ctx.undoRedo.addEdit(edit), ctx.toolbar.set([...])
+const data = await inject(DataObjects).findPath('/notes/todo.txt');
+await data?.open();
+```
+
+- One `ResourceObject` per path (compare with `===`). One `DataObject` per resource, shared by
+  every element of its editor. Create DataObjects in an injection context (factories are).
+- Factories and elements apply along the MIME chain (`text/x-a+json` → `application/json` →
+  `text/plain`), so text types get the built-in Source element.
+- `Savable` is in a DataObject's lookup only while it is modified. Save and Save All, the close
+  prompt and the exit prompt come from `SavableRegistry`.
+- Record undo edits with `UndoRedoManager.addEdit`. Applying an undo through the code that
+  records edits is safe: edits are ignored while undoing.
+- Tests: provide `{ provide: RESOURCE_PROVIDER, useValue: new MemoryResourceProvider({...}) }`
+  and install `resourcesModule` with its dependencies (`dialogsModule`, `explorerModule`…).
+- Do not write TypeScript string literals with `\n` escapes through a shell heredoc. The escapes
+  arrive as real newlines; use the Write or Edit tool.
+
 ## Testing rules (ADR 005)
 
 - Unit specs sit next to the code as `*.spec.ts` and use Vitest globals in jsdom.

@@ -63,12 +63,12 @@ may need fewer dependencies once it is built, and adding one is a deliberate cha
 | `nodes`               | core, actions                                                |
 | `explorer`            | core, ui, actions, nodes, windows, dialogs                   |
 | `output`              | core, ui, actions, windows                                   |
-| `resources`           | core, actions, nodes, windows                                |
+| `resources`           | core, ui, actions, nodes, windows, dialogs, explorer         |
 | `options`, `plugins`  | core, ui, actions, windows, dialogs                          |
 | `shell`               | core, ui, actions, windows, dialogs, progress, notifications |
 
 ADR 011 added `actions` to `dialogs` (File › New…) and `dialogs` to `explorer` (the Delete
-confirmation).
+confirmation). ADR 012 added `ui`, `dialogs` and `explorer` to `resources`.
 
 ## Consequences
 

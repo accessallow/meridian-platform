@@ -288,11 +288,39 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - The "Customize Toolbars" dialog is still to come (Phase 7, with the Options dialog).
 - Dialog buttons have no mnemonics.
 
-## Phase 6: Resources
+## Phase 6: Resources ✅
 
-- [ ] `ResourceProvider` (memory and IndexedDB), MIME resolution
-- [ ] DataObject factories and capabilities, MultiView
-- [ ] `SavableRegistry`, Save/Save All, save prompts, `UndoRedoManager`
+- [x] `ResourceProvider` (async, path-based, REST mapping documented), `MemoryResourceProvider`
+      and `StorageResourceProvider` (IndexedDB through `StorageService`), `ResourceSystem` with
+      live, identity-stable `ResourceObject`s
+- [x] MIME resolution from the `MIMEResolvers` folder (suffixes, extensions, icons) and the MIME
+      chain
+- [x] DataObjects: `Loaders/<mime>/Factories`, `DataObjects.find()`, shared text model,
+      `Openable`/`Editable`/`Closable`/`Renameable`/`Savable` (while modified) and the node
+      delegate in the lookup
+- [x] `DataNode`: live folder children, rename, delete, move and copy by drag or paste,
+      properties, `Loaders/<mime>/Actions`
+- [x] MultiView: `Editors/<mime>/MultiView` elements, the `meridian.document` editor (tablist,
+      element toolbars, per-element undo, dirty marker, Save, close prompt, restore by path),
+      and the built-in Source element (merged typing undo, Wrap Lines, Format JSON)
+- [x] `SavableRegistry`: Save and Save All, Save/Discard/Cancel prompts, the exit guard and the
+      browser unload prompt
+- [x] `UndoRedoManager`: limits, compound edits, merging, history, re-entrancy-safe
+- [x] Files view (Window › Files) and New… › Other templates (text, JSON, Markdown, folder)
+- [x] CRM Studio installs the resources module with sample files
+- [x] Tests:
+  - [x] 22 unit tests (97% statements, 88% branches; thresholds 90/80/90/90).
+  - [x] 4 Playwright tests: edit, undo and redo, Ctrl+S and persistence across reloads; the
+        close prompt; a JSON file from New… with Format and Save All; rename with the editor
+        following.
+- [x] ADR 012, CLAUDE.md section
+
+**Known limitations**
+
+- Undo history lives with the editor. Undo after Save does not return to "unmodified".
+- A layout restored after a file was renamed cannot find the old path.
+- Files are text only. The storage-backed provider loads the whole tree at first use.
+- The Source element is a plain text area (no syntax highlighting).
 
 ## Phase 7: Options, preferences, branding and theming
 

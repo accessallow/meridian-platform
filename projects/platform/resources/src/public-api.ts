@@ -3,3 +3,54 @@
  */
 
 export { resourcesModule } from './lib/resources-module';
+export { openAction } from './lib/resources-actions';
+export {
+  baseName,
+  checkName,
+  isWithin,
+  joinPath,
+  MemoryResourceProvider,
+  normalizePath,
+  parentPath,
+  StorageResourceProvider,
+  type ResourceEntry,
+  type ResourceEvent,
+  type ResourceProvider,
+} from './lib/resource-provider';
+export { RESOURCE_PROVIDER, ResourceObject, ResourceSystem } from './lib/resource-system';
+export {
+  MIME_FOLDER,
+  mimeChain,
+  MimeRegistry,
+  registerMimeTypes,
+  UNKNOWN_MIME_TYPE,
+  type MimeType,
+  type MimeTypeRegistration,
+} from './lib/mime';
+export { Closable, Editable, Openable, Renameable, Savable } from './lib/capabilities';
+export {
+  DataNode,
+  DataObject,
+  DataObjects,
+  DOCUMENT_VIEW_ID,
+  loaderFolder,
+  OPEN_ACTION_ID,
+  registerDataObjectFactory,
+  type DataObjectFactory,
+} from './lib/data-object';
+export {
+  MultiViewElementContext,
+  multiViewFolder,
+  registerMultiViewElements,
+  type ElementToolbarItem,
+  type MultiViewElementRegistration,
+} from './lib/multiview';
+export { SavableRegistry, type SaveChoice } from './lib/savable-registry';
+export {
+  UndoRedoManager,
+  type HistoryEntry,
+  type UndoableEdit,
+  type UndoRedoOptions,
+} from './lib/undo-redo';
+export { TextEdit } from './lib/text-edit';
+export { type FileTemplateOptions } from './lib/file-templates';

@@ -1,10 +1,19 @@
-import { isDevMode } from '@angular/core';
+import { inject, isDevMode } from '@angular/core';
 import { indexedDbStorage, StorageService } from '@meridian/core';
 import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
 import { outputModule } from '@meridian/output';
+import { RESOURCE_PROVIDER, resourcesModule, StorageResourceProvider } from '@meridian/resources';
 import { MeridianBootstrapOptions } from '@meridian/shell';
 import { studioModule } from './studio-module';
+
+/** The files a new CRM Studio workspace starts with (Window › Files). */
+export const SAMPLE_FILES: Readonly<Record<string, string>> = {
+  '/Welcome.md':
+    '# Meridian CRM Studio\n\nOpen files from the Files window. Edit, undo and save them.\n',
+  '/notes/todo.txt': 'Call Acme about the renewal\nPrepare the quarterly report\n',
+  '/samples/settings.json': '{"theme":"system","pageSize":50}\n',
+};
 
 /** The name CRM Studio brands the platform with. */
 export const APPLICATION_NAME = 'Meridian CRM Studio';
@@ -12,8 +21,8 @@ export const APPLICATION_NAME = 'Meridian CRM Studio';
 /**
  * How Meridian CRM Studio boots: branded, persisted in its own IndexedDB database, with the
  * developer tools in development builds. Besides the shell's modules it installs the nodes,
- * explorer and output modules (the Properties, Navigator and Output views). The CRM modules
- * arrive in Phase 9.
+ * explorer, output and resources modules (the Properties, Navigator, Output and Files views and
+ * the document editor), with a few sample files. The CRM modules arrive in Phase 9.
  */
 export function studioOptions(
   storage: StorageService = indexedDbStorage('crm-studio'),
@@ -22,7 +31,14 @@ export function studioOptions(
     branding: { applicationName: APPLICATION_NAME },
     storage,
     debug: isDevMode(),
-    modules: [nodesModule, explorerModule, outputModule, studioModule],
+    modules: [nodesModule, explorerModule, outputModule, resourcesModule, studioModule],
+    providers: [
+      {
+        provide: RESOURCE_PROVIDER,
+        useFactory: () =>
+          new StorageResourceProvider(inject(StorageService), 'crm-studio.files', SAMPLE_FILES),
+      },
+    ],
     catalogs: ['/plugins/catalog.json'],
   };
 }
