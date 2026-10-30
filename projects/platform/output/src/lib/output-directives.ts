@@ -12,13 +12,20 @@ export class StickToBottom {
   readonly mpStickToBottom = input<unknown>();
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private atBottom = true;
+  /** Where this directive last scrolled to; `null` before it has. */
+  private lastTop: number | null = null;
 
   constructor() {
     afterRenderEffect({
       write: () => {
         this.mpStickToBottom();
+        // The user may have scrolled up in this frame, before the scroll event arrives.
+        if (this.lastTop !== null && this.element.scrollTop < this.lastTop - 4) {
+          this.atBottom = false;
+        }
         if (!this.atBottom) return;
         this.element.scrollTop = this.element.scrollHeight;
+        this.lastTop = this.element.scrollTop;
         // Lets a virtual viewport on the same element follow in this frame, not the next.
         this.element.dispatchEvent(new Event('scroll'));
       },
@@ -28,6 +35,7 @@ export class StickToBottom {
   protected onScroll(): void {
     const { scrollTop, scrollHeight, clientHeight } = this.element;
     this.atBottom = scrollHeight - scrollTop - clientHeight < 4;
+    this.lastTop = scrollTop;
   }
 }
 

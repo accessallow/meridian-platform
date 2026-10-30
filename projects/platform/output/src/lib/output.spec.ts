@@ -267,6 +267,27 @@ describe('OutputView', () => {
     expect(host.querySelector('.find')).toBeNull();
   });
 
+  it('stops following the end when the user scrolled up, even before the scroll event', async () => {
+    const { fixture, host } = await render();
+    const io = provider.getIO('Race');
+    io.out.println('first');
+    const log = el(host, '[role="log"]');
+    vi.spyOn(log, 'scrollHeight', 'get').mockReturnValue(1000);
+    await fixture.whenStable();
+    expect(log.scrollTop).toBe(1000);
+    // The user scrolls up and output arrives in the same frame, before the scroll event.
+    log.scrollTop = 100;
+    io.out.println('second');
+    await fixture.whenStable();
+    expect(log.scrollTop).toBe(100);
+    // Back at the bottom, it follows again.
+    log.scrollTop = 1000;
+    log.dispatchEvent(new Event('scroll'));
+    io.out.println('third');
+    await fixture.whenStable();
+    expect(log.scrollTop).toBe(1000);
+  });
+
   it('renders only the lines in view, follows the end, and renders the current match', async () => {
     const { fixture, host } = await render();
     const io = provider.getIO('Long');
