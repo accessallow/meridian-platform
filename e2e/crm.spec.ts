@@ -28,6 +28,21 @@ async function customers(page: Page): Promise<Locator> {
   return rows;
 }
 
+/** Right-clicks `item` and returns the labels of its context menu, without mnemonics or keys. */
+async function contextMenu(page: Page, item: Locator): Promise<string[]> {
+  await item.click({ button: 'right' });
+  return menuLabels(page);
+}
+
+/** The labels of the open context menu. */
+async function menuLabels(page: Page): Promise<string[]> {
+  const items = page.locator('.mp-context-menu').getByRole('menuitem');
+  await expect(items.first()).toBeVisible();
+  return items.evaluateAll((elements) =>
+    elements.map((e) => e.querySelector('mp-mnemonic-label')?.textContent.trim() ?? ''),
+  );
+}
+
 test.describe('CRM Studio', () => {
   test('explores customers, orders and products, and shows the outline table', async ({ page }) => {
     await open(page);
@@ -138,6 +153,71 @@ test.describe('CRM Studio', () => {
     await expect(tree(page).getByRole('treeitem', { name: orderName })).toHaveCount(1);
   });
 
+  test('every item has a context menu with the actions that apply to it', async ({ page }) => {
+    await open(page);
+    const root = tree(page).getByRole('treeitem', { name: /^CRM \(/ });
+    expect(await contextMenu(page, root)).toEqual(['Refresh']);
+    await page.keyboard.press('Escape');
+
+    const rows = await customers(page);
+    const folder = tree(page).getByRole('treeitem', { name: 'Customers', exact: true });
+    expect(await contextMenu(page, folder)).toEqual(['New Customer…', 'Refresh']);
+    await page.keyboard.press('Escape');
+
+    const first = rows.nth(0);
+    expect(await contextMenu(page, first)).toEqual([
+      'Open',
+      'Export to CSV',
+      'Copy',
+      'Delete',
+      'Rename',
+      'Refresh',
+      'Properties',
+    ]);
+    await page.keyboard.press('Escape');
+
+    await first.click();
+    await page.keyboard.press('ArrowRight');
+    const order = tree(page).locator('[role="treeitem"][aria-level="4"]').first();
+    const orderName = (await order.textContent())?.trim() ?? '';
+    expect(await contextMenu(page, order)).toEqual(['Open Customer', 'Cut', 'Copy', 'Properties']);
+    await page.locator('.mp-context-menu').getByRole('menuitem', { name: 'Cut' }).click();
+
+    // A cut order pastes onto another customer, which then offers Paste.
+    const target = rows.nth(1);
+    const targetMenu = await contextMenu(page, target);
+    expect(targetMenu).toContain('Paste');
+    await page.locator('.mp-context-menu').getByRole('menuitem', { name: 'Paste' }).click();
+    await target.click();
+    if ((await target.getAttribute('aria-expanded')) !== 'true')
+      await page.keyboard.press('ArrowRight');
+    const moved = tree(page).getByRole('treeitem', { name: orderName });
+    await expect(moved).toHaveCount(1);
+    await contextMenu(page, moved);
+    await page.locator('.mp-context-menu').getByRole('menuitem', { name: 'Open Customer' }).click();
+    await expect(
+      page.locator('mp-multiview-editor').getByRole('tab', { name: 'Form' }),
+    ).toBeVisible();
+
+    // Collapse Customers so Products is in view, then use the keyboard on a product.
+    await folder.click();
+    await page.keyboard.press('ArrowLeft');
+    const products = tree(page).getByRole('treeitem', { name: 'Products', exact: true });
+    expect(await contextMenu(page, products)).toEqual(['Refresh']);
+    await page.keyboard.press('Escape');
+    await products.click();
+    await page.keyboard.press('ArrowRight');
+    await expect(products).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      tree(page)
+        .getByRole('treeitem', { name: /^Hardware/ })
+        .first(),
+    ).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Shift+F10');
+    expect(await menuLabels(page)).toEqual(['Copy', 'Properties']);
+  });
+
   test('creates a customer with the New Customer wizard and deletes it again', async ({ page }) => {
     await open(page);
     await menu(page, 'Customers', /^New Customer/);
@@ -170,10 +250,10 @@ test.describe('CRM Studio', () => {
     await created.click({ button: 'right' });
     await page
       .locator('.mp-context-menu')
-      .getByRole('menuitem', { name: 'Delete Customer' })
+      .getByRole('menuitem', { name: /^Delete/ })
       .click();
     await page
-      .getByRole('alertdialog', { name: 'Delete Customer' })
+      .getByRole('alertdialog', { name: 'Confirm Object Deletion' })
       .getByRole('button', { name: 'Yes' })
       .click();
     await expect(created).toHaveCount(0);

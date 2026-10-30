@@ -19,9 +19,14 @@ const folder = new Node({
 - `lookup` carries the domain object and its capabilities; the selection puts it in the global
   context.
 - Override `canRename`/`setName`, `canDestroy`/`destroy`, `canCopy`, `canCut`,
-  `canDrop`/`drop` for behaviour.
-- `actions` are action ids, `null` separators or `{ folder: 'Some/Actions' }`, so other modules
-  can add to a node's context menu.
+  `canDrop`/`drop` and `refresh` for behaviour. `new Node({ refresh })` reloads a data source
+  on Refresh instead of only computing the children again.
+- `actions` are the node's own actions: action ids, `null` separators or
+  `{ folder: 'Some/Actions' }`, so other modules can add to a node's context menu. Put domain
+  actions in a folder per object type.
+- **The context menu ends with the standard actions that apply** (ADR 017): Cut, Copy and
+  Paste; Delete and Rename; Refresh; Properties. They follow the node's capabilities, so do
+  not list them yourself. Each action shows once.
 
 ### Children
 

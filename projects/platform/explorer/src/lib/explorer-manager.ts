@@ -259,9 +259,9 @@ function installExplorerActions(
         const target = targetOf(manager);
         return target !== null && !target.children.isLeaf;
       },
-      perform: () => {
-        untracked(() => targetOf(manager))?.children.refresh();
-      },
+      perform: guarded('Refresh failed.', async () => {
+        await untracked(() => targetOf(manager))?.refresh();
+      }),
     }),
     map.set(CallbackKeys.selectAll, {
       enabled: () => manager.activeView() !== null,

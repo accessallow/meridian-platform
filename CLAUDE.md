@@ -230,6 +230,10 @@ export class CustomersExplorer {
 
 - Inside a view, the manager's selection becomes the view's activated nodes (and so the global
   context), and Delete, Rename, Copy, Cut, Paste, Refresh and Select All work with no code.
+- Every context menu ends with the standard actions the node's capabilities allow (Cut, Copy,
+  Paste, Delete, Rename, Refresh, Properties; ADR 017). List only domain actions in `actions`,
+  through a folder per object type such as `Crm/Order/Actions`. `Node.refresh()` (or the
+  `refresh` option) is what Refresh runs.
 - Children load only when `load()` is called (views do it on expand). Never call `load()` from a
   `computed`.
 - Node presentation is signals. Change `node.displayName.set(…)` rather than rebuilding nodes.

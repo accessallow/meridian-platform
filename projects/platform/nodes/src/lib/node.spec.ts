@@ -269,6 +269,28 @@ describe('Children.create', () => {
     expect(factory.created).toHaveLength(3);
   });
 
+  it('refreshes through the node: its children by default, or its own reload', async () => {
+    let keys: readonly string[] = ['a'];
+    const factory = new Keys(() => keys);
+    const children = Children.create(factory);
+    const node = new Node({ children });
+    await children.ensureLoaded();
+    keys = ['a', 'b'];
+    await node.refresh();
+    expect(names(await children.ensureLoaded())).toEqual(['a', 'b']);
+
+    const reloads: string[] = [];
+    const source = new Node({
+      children: Children.create(new Keys(() => ['x'])),
+      refresh: () => {
+        reloads.push('reload');
+        return Promise.resolve();
+      },
+    });
+    await source.refresh();
+    expect(reloads).toEqual(['reload']);
+  });
+
   it('drops destroyed nodes until the next refresh', async () => {
     const children = Children.create(new Keys(() => ['a', 'b']));
     const [a] = await children.ensureLoaded();

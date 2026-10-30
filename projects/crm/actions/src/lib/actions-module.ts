@@ -14,6 +14,7 @@ import { NotificationService } from '@meridian/notifications';
 import {
   Customer,
   CUSTOMER_ACTIONS_FOLDER,
+  CUSTOMER_LIST_ACTIONS_FOLDER,
   CustomerOpener,
   CustomerRepository,
   money,
@@ -36,6 +37,7 @@ export const newCustomerAction = defineAction({
   references: [
     { path: MENU, position: 100 },
     { path: TOOLBAR, position: 100 },
+    { path: CUSTOMER_LIST_ACTIONS_FOLDER, position: 100 },
   ],
   perform: () => {
     const lookup = inject(DefaultLookup);
@@ -47,17 +49,17 @@ export const newCustomerAction = defineAction({
   },
 });
 
-/** Delete Customer: one or many, after a confirmation. */
+/**
+ * Delete Customer (Customers menu): one or many, after a confirmation. In context menus the
+ * standard Delete does the same through the nodes.
+ */
 export const deleteCustomerAction = defineAction<Customer>({
   id: 'crm.customer.delete',
   category: 'Customers',
   displayName: '&Delete Customer',
   icon: 'delete',
   context: { key: Customer, cardinality: 'many' },
-  references: [
-    { path: MENU, position: 300 },
-    { path: CUSTOMER_ACTIONS_FOLDER, position: 300 },
-  ],
+  references: [{ path: MENU, position: 300 }],
   perform: (customers) => {
     const injector = inject(Injector);
     return tasks().then((m) => m.deleteCustomers(injector, customers));

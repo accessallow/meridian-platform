@@ -95,6 +95,10 @@ export class FilterNode extends Node {
     return this.original.drop(unwrap(transfer), this.originalIndex(index));
   }
 
+  override refresh(): void | Promise<void> {
+    return this.original.refresh();
+  }
+
   /** Maps an index among the shown children to one among the original's children. */
   private originalIndex(index: number | undefined): number | undefined {
     if (index === undefined || !(this.children instanceof FilterChildren)) return index;

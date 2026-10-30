@@ -448,6 +448,21 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - The current month is partial, so comparisons with the previous period lean low early in a
   month.
 
+## Follow-up: consistent context menus ✅
+
+- [x] Every node's context menu ends with the standard actions that apply to it: Cut, Copy,
+      Paste, Delete, Rename, Refresh and Properties, each shown once (ADR 017)
+- [x] `Node.refresh()` and the `refresh` option; the CRM folders reload the repository
+- [x] CRM: orders get Open Customer (`Crm/Order/Actions`), the Customers folder New Customer…
+      (`Crm/Customers/Actions`); customers lose the duplicate Open and Delete items; orders,
+      customers and products can be copied
+- [x] Tests: NodeActions and `Node.refresh` unit tests, and an e2e test that right-clicks every
+      kind of CRM item, cuts and pastes an order and opens its customer
+
+**Known limitations**
+
+- A node that supports nothing still has no context menu.
+
 ## Suggested next steps
 
 - A real pop-out window using the Window Management API.

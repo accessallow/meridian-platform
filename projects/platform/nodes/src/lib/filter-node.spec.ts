@@ -96,4 +96,15 @@ describe('FilterNode', () => {
     expect(plain.children.nodes()[0]?.displayName()).toBe('apple');
     expect(plain.children.nodes()[0]).not.toBeInstanceOf(FilterNode);
   });
+
+  it('refreshes the original', async () => {
+    const reloads: string[] = [];
+    const original = new Node({
+      refresh: () => {
+        reloads.push('reload');
+      },
+    });
+    await new FilterNode(original).refresh();
+    expect(reloads).toEqual(['reload']);
+  });
 });

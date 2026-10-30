@@ -98,6 +98,12 @@ export const CUSTOMER_MIME_TYPE = 'text/x-crm-customer+json';
 /** The folder of actions on customers that explorer nodes show in their context menus. */
 export const CUSTOMER_ACTIONS_FOLDER = 'Crm/Customer/Actions';
 
+/** The folder of actions on orders that explorer nodes show in their context menus. */
+export const ORDER_ACTIONS_FOLDER = 'Crm/Order/Actions';
+
+/** The folder of actions in the context menu of the Customers folder, such as New Customer. */
+export const CUSTOMER_LIST_ACTIONS_FOLDER = 'Crm/Customers/Actions';
+
 /** An order's total. */
 export function orderTotal(order: Order): number {
   return order.lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);

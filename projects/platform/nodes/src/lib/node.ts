@@ -39,6 +39,8 @@ export interface NodeOptions {
   readonly canDrop?: (transfer: NodeTransfer, index?: number) => boolean;
   /** Accepts a drop or paste; see {@link Node.drop}. */
   readonly drop?: (transfer: NodeTransfer, index?: number) => void | Promise<void>;
+  /** Reloads what the node shows; see {@link Node.refresh}. */
+  readonly refresh?: () => void | Promise<void>;
 }
 
 /** The children list each node is in; the owner of that list is the node's parent. */
@@ -150,6 +152,15 @@ export class Node implements LookupProvider {
   /** Accepts `transfer`. Only called when {@link Node.canDrop} returned `true`. */
   drop(transfer: NodeTransfer, index?: number): void | Promise<void> {
     return this.options.drop?.(transfer, index);
+  }
+
+  /**
+   * Refresh: reloads what the node shows. By default its children are computed again; a node
+   * over a data source can reload the source instead.
+   */
+  refresh(): void | Promise<void> {
+    if (this.options.refresh) return this.options.refresh();
+    this.children.refresh();
   }
 }
 

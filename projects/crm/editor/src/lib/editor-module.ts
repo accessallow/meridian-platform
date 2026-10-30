@@ -7,7 +7,15 @@ import {
   ResourceObject,
   textSourceElement,
 } from '@meridian/resources';
-import { Customer, CUSTOMER_ACTIONS_FOLDER, CUSTOMER_MIME_TYPE, CustomerOpener } from '@crm/model';
+import {
+  Customer,
+  CUSTOMER_ACTIONS_FOLDER,
+  CUSTOMER_MIME_TYPE,
+  CustomerOpener,
+  CustomerRepository,
+  Order,
+  ORDER_ACTIONS_FOLDER,
+} from '@crm/model';
 
 const elements = () => import('./customer-elements');
 const documents = () => import('./customer-document');
@@ -23,6 +31,22 @@ export const openCustomerAction = defineAction<Customer>({
   perform: async (customers) => {
     const opener = injectLookup(CustomerOpener);
     for (const customer of customers) await opener.open(customer);
+  },
+});
+
+/** Open Customer: the editors of the selected orders' customers. */
+export const openOrderCustomerAction = defineAction<Order>({
+  id: 'crm.order.openCustomer',
+  category: 'Customers',
+  displayName: '&Open Customer',
+  icon: 'file',
+  context: { key: Order, cardinality: 'many' },
+  references: [{ path: ORDER_ACTIONS_FOLDER, position: 10 }],
+  perform: async (orders) => {
+    const opener = injectLookup(CustomerOpener);
+    const customers = injectLookup(CustomerRepository).customers();
+    const ids = new Set(orders.map((o) => o.customerId));
+    for (const customer of customers.filter((c) => ids.has(c.id))) await opener.open(customer);
   },
 });
 
@@ -56,7 +80,7 @@ export const crmEditorModule = defineModule({
     },
   ],
   layer: mergeLayers(
-    registerActions(openCustomerAction),
+    registerActions(openCustomerAction, openOrderCustomerAction),
     registerMimeTypes({
       mimeType: CUSTOMER_MIME_TYPE,
       suffixes: ['.customer.json'],

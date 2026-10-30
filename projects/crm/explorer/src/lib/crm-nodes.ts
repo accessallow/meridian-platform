@@ -1,5 +1,4 @@
 import { effect, Injector, linkedSignal, untracked } from '@angular/core';
-import { CallbackKeys } from '@meridian/actions';
 import { AbstractLookup, InstanceContent } from '@meridian/core';
 import {
   BeanNode,
@@ -15,15 +14,20 @@ import {
 import {
   Customer,
   CUSTOMER_ACTIONS_FOLDER,
+  CUSTOMER_LIST_ACTIONS_FOLDER,
   CustomerRepository,
   money,
   Order,
+  ORDER_ACTIONS_FOLDER,
   orderTotal,
   Product,
 } from '@crm/model';
 
 /** The id of the action that opens a customer's editor (`crm.editor`). */
 export const OPEN_CUSTOMER_ACTION = 'crm.customer.open';
+
+/** The id of the action that opens an order's customer (`crm.editor`). */
+export const OPEN_ORDER_CUSTOMER_ACTION = 'crm.order.openCustomer';
 
 const CUSTOMER_SCHEMA: BeanSchema<Customer> = {
   nameKey: 'name',
@@ -134,7 +138,11 @@ class SignalKeys<K> extends ChildFactory<K> {
   }
 }
 
-/** An order: dragged onto another customer, it moves there. */
+/**
+ * An order: dragged onto another customer, or cut and pasted onto one, it moves there. Its menu
+ * has the actions in `Crm/Order/Actions` (Open Customer) and the standard Cut, Copy and
+ * Properties.
+ */
 export class OrderNode extends Node {
   constructor(readonly order: Order) {
     const content = new InstanceContent();
@@ -145,6 +153,8 @@ export class OrderNode extends Node {
       shortDescription: `${order.status}, ${money(total)}`,
       icon: 'file',
       lookup: new AbstractLookup(content),
+      actions: [{ folder: ORDER_ACTIONS_FOLDER }],
+      preferredAction: OPEN_ORDER_CUSTOMER_ACTION,
       propertySets: [
         propertySet('order', 'Order', [
           property({ id: 'id', displayName: 'Id', value: () => order.id }),
@@ -160,9 +170,24 @@ export class OrderNode extends Node {
   override canCut(): boolean {
     return true;
   }
+
+  override canCopy(): boolean {
+    return true;
+  }
 }
 
-/** A customer, with its orders as children. Edits go to the repository. */
+/** A product. It can be copied, and its properties are read-only. */
+class ProductNode extends BeanNode<Product> {
+  override canCopy(): boolean {
+    return true;
+  }
+}
+
+/**
+ * A customer, with its orders as children. Edits go to the repository. Its menu has the actions
+ * in `Crm/Customer/Actions` (Open, Export to CSV…) and the standard Copy, Paste (of cut orders),
+ * Delete, Rename, Refresh and Properties.
+ */
 export class CustomerNode extends BeanNode<Customer> {
   constructor(
     readonly customerId: string,
@@ -183,20 +208,17 @@ export class CustomerNode extends BeanNode<Customer> {
         ),
         { async: true },
       ),
-      actions: [
-        OPEN_CUSTOMER_ACTION,
-        null,
-        { folder: CUSTOMER_ACTIONS_FOLDER },
-        null,
-        `meridian.${CallbackKeys.delete}`,
-        `meridian.${CallbackKeys.rename}`,
-      ],
+      actions: [{ folder: CUSTOMER_ACTIONS_FOLDER }],
       preferredAction: OPEN_CUSTOMER_ACTION,
       onChange: (next) => repository.saveCustomer(next as Customer).then(() => undefined),
     });
   }
 
   override canRename(): boolean {
+    return true;
+  }
+
+  override canCopy(): boolean {
     return true;
   }
 
@@ -230,12 +252,18 @@ export class CustomerNode extends BeanNode<Customer> {
   }
 }
 
-/** The tree of a repository: Customers (sorted by name) and Products. */
+/**
+ * The tree of a repository: Customers (sorted by name) and Products. Refresh on any of its
+ * folders reloads the repository.
+ */
 export function crmTree(repository: CustomerRepository, injector: Injector) {
   void repository.load();
+  const refresh = () => repository.refresh();
   const customers = new Node({
     displayName: 'Customers',
     icon: 'users',
+    actions: [{ folder: CUSTOMER_LIST_ACTIONS_FOLDER }],
+    refresh,
     children: Children.create(
       new SignalKeys(
         injector,
@@ -252,12 +280,13 @@ export function crmTree(repository: CustomerRepository, injector: Injector) {
   const products = new Node({
     displayName: 'Products',
     icon: 'folder',
+    refresh,
     children: Children.create(
       new SignalKeys(
         injector,
         () => (repository.loaded() ? repository.products() : null),
         (p: Product) => p.id,
-        (p: Product) => new BeanNode(p, PRODUCT_SCHEMA),
+        (p: Product) => new ProductNode(p, PRODUCT_SCHEMA),
       ),
       { async: true },
     ),
@@ -265,6 +294,7 @@ export function crmTree(repository: CustomerRepository, injector: Injector) {
   const root = new Node({
     displayName: `CRM (${repository.name})`,
     icon: 'folder',
+    refresh,
     children: Children.array(customers, products),
   });
   return { root, customers, products };

@@ -9,11 +9,19 @@ import {
   registerActions,
 } from '@meridian/actions';
 import { coreModule, defineModule, memoryStorage, StatusDisplayer } from '@meridian/core';
-import { ChildFactory, Children, Node, nodesModule, NodeTransfer } from '@meridian/nodes';
+import {
+  ChildFactory,
+  Children,
+  Node,
+  nodesModule,
+  NodeTransfer,
+  property,
+  propertySet,
+} from '@meridian/nodes';
 import { dialogsModule } from '@meridian/dialogs';
 import { createTestPlatform } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
-import { provideMeridianWindows, windowsModule } from '@meridian/windows';
+import { openViewActionId, provideMeridianWindows, windowsModule } from '@meridian/windows';
 import { ExplorerManager } from '../explorer-manager';
 import { explorerModule } from '../explorer-module';
 import { NodeActions } from '../node-actions';
@@ -389,10 +397,11 @@ describe('TreeView', () => {
   it('opens the context menu of the selection', async () => {
     const f = fruit();
     const withActions = leaf('menu', { actions: true });
-    (f.root.children as ReturnType<typeof Children.array>).add([withActions]);
+    const plain = new Node({ displayName: 'plain' });
+    (f.root.children as ReturnType<typeof Children.array>).add([withActions, plain]);
     const { fixture, host, tree } = await setup(f.root);
     const menus = TestBed.inject(ContextMenuService);
-    row(host, 'apple').dispatchEvent(
+    row(host, 'plain').dispatchEvent(
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
     );
     expect(menus.isOpen).toBe(false);
@@ -404,7 +413,7 @@ describe('TreeView', () => {
     const labels = [...document.querySelectorAll('.mp-context-menu [role="menuitem"]')].map((m) =>
       m.textContent.trim(),
     );
-    expect(labels).toEqual(['Open', 'Other']);
+    expect(labels.map((l) => l.replace(/Ctrl.*$/, ''))).toEqual(['Open', 'Other', 'Cut', 'Copy']);
     menus.close();
     key(tree, { key: 'F10', shiftKey: true });
     await settle(fixture);
@@ -460,10 +469,13 @@ describe('NodeActions', () => {
     const a = leaf('a', { actions: true });
     const b = new Node({ actions: ['test.open'] });
     expect(nodeActions.menuItems([]).length).toBe(0);
-    expect(nodeActions.menuItems([a]).map((i) => i.kind)).toEqual([
-      'action',
-      'separator',
-      'action',
+    expect(nodeActions.menuItems([a]).map((i) => i.id)).toEqual([
+      'test.open',
+      'separator-1',
+      'Test/Menu/other',
+      'separator-4',
+      'meridian.cut',
+      'meridian.copy',
     ]);
     expect(nodeActions.menuItems([a, b]).map((i) => i.id)).toEqual(['test.open']);
     expect(nodeActions.menuItems([new Node({ actions: [openAction] })])[0]?.id).toBe('test.open');
@@ -471,5 +483,41 @@ describe('NodeActions', () => {
       true,
     );
     expect(await nodeActions.performPreferred(new Node())).toBe(false);
+  });
+
+  it('ends every menu with the standard actions that apply, each once', async () => {
+    await setup(fruit().root);
+    const nodeActions = TestBed.inject(NodeActions);
+    const ids = (nodes: readonly Node[]) =>
+      nodeActions.menuItems(nodes).map((i) => (i.kind === 'separator' ? '|' : i.id));
+    expect(ids([new Node()])).toEqual([]);
+
+    const folder = fruit().citrus;
+    expect(ids([folder])).toEqual([
+      'meridian.cut',
+      'meridian.copy',
+      '|',
+      'meridian.rename',
+      '|',
+      'meridian.refresh',
+    ]);
+    // Rename and Refresh are for one node; Cut and Copy for any number.
+    expect(ids([folder, fruit().berries])).toEqual(['meridian.cut', 'meridian.copy']);
+
+    const described = new (class extends Node {
+      override canDestroy = () => true;
+    })({
+      actions: ['meridian.delete', null, 'test.open'],
+      propertySets: [
+        propertySet('p', 'P', [property({ id: 'x', displayName: 'X', value: () => 1 })]),
+      ],
+    });
+    expect(ids([described])).toEqual([
+      'meridian.delete',
+      '|',
+      'test.open',
+      '|',
+      openViewActionId('meridian.properties'),
+    ]);
   });
 });
