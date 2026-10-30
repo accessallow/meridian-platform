@@ -429,13 +429,22 @@ export class WindowManager implements ViewHost, ViewOpener {
     if (next) this.activate(next, true);
   }
 
-  /** Slides a minimised view in, or the slid-in view out with `null`. */
-  slide(instanceId: string | null): void {
+  /**
+   * Slides a minimised view in, activating and focusing it, or the slid-in view out with `null`.
+   * With `activate: false` it only shows the view, as when the pointer rests on its button.
+   */
+  slide(instanceId: string | null, options: { readonly activate?: boolean } = {}): void {
     if (instanceId === null) {
       this.slid.set(null);
       return;
     }
-    this.activate(instanceId, true);
+    if (options.activate ?? true) {
+      this.activate(instanceId, true);
+      return;
+    }
+    // Shown without activating, as when the pointer rests on its button.
+    const mode = modeOf(this.state(), instanceId);
+    if (mode && this.state().modes[mode]?.kind === 'sliding') this.slid.set(instanceId);
   }
 
   // -------------------------------------------------------------------------------------------

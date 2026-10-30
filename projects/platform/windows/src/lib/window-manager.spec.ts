@@ -406,6 +406,83 @@ describe('WindowManager', () => {
     });
   });
 
+  describe('minimised views', () => {
+    it('slide in while the mouse rests on their button, and out when it leaves, unless used', async () => {
+      const { windows } = await setup();
+      const { fixture, host } = await render();
+      windows.minimize('test.tree');
+      windows.activate('test.doc');
+      await settle(fixture);
+      const button = host.querySelector<HTMLElement>('.slide-button[data-view="test.tree"]');
+      if (!button) throw new Error('No button for the minimised view');
+      const pointer = (target: Element, type: string, pointerType = 'mouse') => {
+        const event = new Event(type);
+        Object.defineProperty(event, 'pointerType', { value: pointerType });
+        target.dispatchEvent(event);
+      };
+      const panel = () => host.querySelector('.slide-panel');
+      vi.useFakeTimers();
+      try {
+        // Touch has no hover.
+        pointer(button, 'pointerenter', 'touch');
+        vi.advanceTimersByTime(1000);
+        expect(windows.slidIn()).toBeNull();
+
+        // Resting slides it in without activating it; leaving slides it out.
+        pointer(button, 'pointerenter');
+        vi.advanceTimersByTime(299);
+        expect(windows.slidIn()).toBeNull();
+        vi.advanceTimersByTime(1);
+        expect(windows.slidIn()).toBe('test.tree');
+        expect(windows.active()).not.toBe('test.tree');
+        pointer(button, 'pointerleave');
+        vi.advanceTimersByTime(500);
+        expect(windows.slidIn()).toBeNull();
+
+        // Moving from the button onto the panel keeps it.
+        pointer(button, 'pointerenter');
+        vi.advanceTimersByTime(300);
+        TestBed.tick();
+        pointer(button, 'pointerleave');
+        const shown = panel();
+        if (!shown) throw new Error('No slide panel');
+        pointer(shown, 'pointerenter');
+        vi.advanceTimersByTime(1000);
+        expect(windows.slidIn()).toBe('test.tree');
+
+        // Focusing it keeps it after the pointer leaves, and activates it.
+        shown.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        expect(windows.active()).toBe('test.tree');
+        pointer(shown, 'pointerleave');
+        vi.advanceTimersByTime(1000);
+        expect(windows.slidIn()).toBe('test.tree');
+
+        // A view slid in by a click is not replaced by resting on another button; a click on a
+        // peeked view keeps and activates it.
+        windows.slide(null);
+        windows.activate('test.doc');
+        pointer(button, 'pointerenter');
+        vi.advanceTimersByTime(300);
+        button.click();
+        expect(windows.slidIn()).toBe('test.tree');
+        expect(windows.active()).toBe('test.tree');
+        pointer(button, 'pointerleave');
+        vi.advanceTimersByTime(1000);
+        expect(windows.slidIn()).toBe('test.tree');
+        button.click();
+        expect(windows.slidIn()).toBeNull();
+
+        // Leaving before the delay cancels it.
+        pointer(button, 'pointerenter');
+        pointer(button, 'pointerleave');
+        vi.advanceTimersByTime(1000);
+        expect(windows.slidIn()).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   describe('floating windows', () => {
     it('move with the arrow keys and resize with Shift, within limits, and say so', async () => {
       const { windows } = await setup();

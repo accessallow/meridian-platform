@@ -110,7 +110,7 @@ test.describe('window system', () => {
     await expect(mode(page, 'output')).toBeVisible();
   });
 
-  test('minimises to a side bar, slides in on click and docks back', async ({ page }) => {
+  test('minimises to a side bar, slides in on click or hover and docks back', async ({ page }) => {
     await open(page);
     await openInspector(page);
     await mode(page, 'output').getByRole('button', { name: 'Minimize' }).click();
@@ -121,6 +121,14 @@ test.describe('window system', () => {
     const panel = page.getByRole('complementary', { name: 'Contribution Inspector' });
     await expect(panel).toContainText('Windows/Views');
     await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+
+    // Resting the pointer on the button slides it in; moving away slides it out. (The pointer is
+    // still on the button after the click, so it moves away first.)
+    await page.mouse.move(400, 200);
+    await bar.getByRole('button', { name: 'Contribution Inspector' }).hover();
+    await expect(panel).toBeVisible();
+    await page.mouse.move(400, 200);
     await expect(panel).toBeHidden();
 
     await bar.getByRole('button', { name: 'Contribution Inspector' }).click();

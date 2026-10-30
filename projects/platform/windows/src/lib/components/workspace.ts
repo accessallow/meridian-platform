@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -19,9 +20,16 @@ import { FloatingWindow } from './floating-window';
 import { Mode } from './mode';
 import { ViewSlot } from './view-slot';
 
+/** How long the mouse pointer rests on a minimised view's button before the view slides in. */
+const HOVER_OPEN_MS = 300;
+/** How long after the pointer leaves a peeked view it slides out. */
+const HOVER_CLOSE_MS = 500;
+
 /**
  * The docking area: the layout tree (or the maximised mode), sliding side bars with their
- * minimised views, floating windows, and the drop indicator while a tab is dragged.
+ * minimised views, floating windows, and the drop indicator while a tab is dragged. Resting the
+ * mouse pointer on a minimised view's button slides the view in without activating it; it slides
+ * out when the pointer leaves, unless it was clicked or focused.
  */
 @Component({
   selector: 'mp-workspace',
@@ -43,6 +51,8 @@ import { ViewSlot } from './view-slot';
                 [attr.data-view]="view.instanceId"
                 [attr.aria-pressed]="windows.slidIn() === view.instanceId"
                 (click)="toggleSlide(view)"
+                (pointerenter)="onButtonEnter(view, $event)"
+                (pointerleave)="onPointerLeave($event)"
               >
                 @if (view.context.icon(); as icon) {
                   <mp-icon [name]="icon" [size]="14" />
@@ -68,7 +78,10 @@ import { ViewSlot } from './view-slot';
             role="complementary"
             [attr.aria-label]="slid.view.context.displayName()"
             (keydown.escape)="windows.slide(null)"
+            (focusin)="onSlideFocusIn(slid.view)"
             (focusout)="onSlideFocusOut($event)"
+            (pointerenter)="cancelHover()"
+            (pointerleave)="onPointerLeave($event)"
           >
             <header class="slide-header">
               <span>{{ slid.view.context.displayName() }}</span>
@@ -219,8 +232,14 @@ export class Workspace {
   private readonly docking = inject(DockingService);
   private readonly injector = inject(Injector);
   private readonly slideBody = viewChild<ElementRef<HTMLElement>>('slideBody');
+  /** The view slid in by the pointer resting on its button, until it is clicked or focused. */
+  private peeking: string | null = null;
+  private hoverTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.cancelHover();
+    });
     // A slid-in view gets the focus it was activated with.
     effect(() => {
       const pending = this.windows.pendingFocus();
@@ -269,7 +288,60 @@ export class Workspace {
   protected readonly indicator = computed(() => this.docking.target()?.rect ?? null);
 
   protected toggleSlide(view: ViewInstance): void {
-    this.windows.slide(this.windows.slidIn() === view.instanceId ? null : view.instanceId);
+    this.cancelHover();
+    const peeked = this.peeking === view.instanceId;
+    this.peeking = null;
+    // A click on a view the pointer slid in keeps it, active and focused.
+    const open = peeked || this.windows.slidIn() !== view.instanceId;
+    this.windows.slide(open ? view.instanceId : null);
+  }
+
+  /** Resting the mouse pointer on a button slides its view in, without activating it. */
+  protected onButtonEnter(view: ViewInstance, event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    this.schedule(HOVER_OPEN_MS, () => {
+      const current = untracked(this.windows.slidIn);
+      // A view slid in by a click or the keyboard stays until it is dismissed.
+      if (current === view.instanceId || (current !== null && current !== this.peeking)) return;
+      this.peeking = view.instanceId;
+      this.windows.slide(view.instanceId, { activate: false });
+    });
+  }
+
+  /** Leaving the button and the panel slides a peeked view out again after a moment. */
+  protected onPointerLeave(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    if (this.peeking === null) {
+      this.cancelHover();
+      return;
+    }
+    this.schedule(HOVER_CLOSE_MS, () => {
+      if (this.peeking !== null && untracked(this.windows.slidIn) === this.peeking) {
+        this.windows.slide(null);
+      }
+      this.peeking = null;
+    });
+  }
+
+  protected cancelHover(): void {
+    if (this.hoverTimer !== null) clearTimeout(this.hoverTimer);
+    this.hoverTimer = null;
+  }
+
+  /** Using a peeked view keeps it: it becomes the active view. */
+  protected onSlideFocusIn(view: ViewInstance): void {
+    if (this.peeking !== view.instanceId) return;
+    this.peeking = null;
+    this.cancelHover();
+    this.windows.activate(view.instanceId);
+  }
+
+  private schedule(delay: number, run: () => void): void {
+    this.cancelHover();
+    this.hoverTimer = setTimeout(() => {
+      this.hoverTimer = null;
+      run();
+    }, delay);
   }
 
   /** Slides the panel out when the focus moves elsewhere, except to its own side-bar button. */

@@ -57,6 +57,9 @@ trees save their expanded nodes this way (ADR 019).
 - The layout is an immutable split tree of modes. Users rearrange it by dragging tabs onto a
   mode's tab strip or an edge, with the splitter keys, or with the tab menu (Move To, Split,
   Float, Minimize).
+- Minimised views wait on a side bar. Resting the mouse on a button slides the view in without
+  activating it; a click or the focus keeps it (ADR 023). Floating windows move and resize with
+  their Move or Resize button's arrow keys too (ADR 021).
 - It is saved per role, debounced, through `StorageService`. **Window › Reset Windows** restores
   the default.
 - **Roles** are named layouts registered in `Windows/Roles`
