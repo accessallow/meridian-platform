@@ -81,14 +81,15 @@ Meridian prevents the browser default when it handles them.
 
 ## In the window system
 
-| Where            | Keys                                           | Does                                                           |
-| ---------------- | ---------------------------------------------- | -------------------------------------------------------------- |
-| A tab            | `ArrowLeft` / `ArrowRight`, `Home` / `End`     | Select the previous, next, first or last tab                   |
-| A tab            | `Enter` or `Space`                             | Move the focus into the view                                   |
-| A tab            | `Alt+Shift+ArrowLeft` / `Alt+Shift+ArrowRight` | Move the tab                                                   |
-| A tab            | `Shift+F10` or the Menu key                    | Tab menu: close, maximize, minimize, float, move, split, clone |
-| A splitter       | Arrow keys, `Home` / `End`                     | Resize the panes on either side                                |
-| A slid-in window | `Escape`                                       | Slide it out                                                   |
+| Where                                     | Keys                                           | Does                                                           |
+| ----------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------- |
+| A tab                                     | `ArrowLeft` / `ArrowRight`, `Home` / `End`     | Select the previous, next, first or last tab                   |
+| A tab                                     | `Enter` or `Space`                             | Move the focus into the view                                   |
+| A tab                                     | `Alt+Shift+ArrowLeft` / `Alt+Shift+ArrowRight` | Move the tab                                                   |
+| A tab                                     | `Shift+F10` or the Menu key                    | Tab menu: close, maximize, minimize, float, move, split, clone |
+| A splitter                                | Arrow keys, `Home` / `End`                     | Resize the panes on either side                                |
+| A floating window's Move or Resize button | Arrow keys; `Shift` + arrow keys               | Move it; resize it (10 pixels, or 1 with `Ctrl`)               |
+| A slid-in window                          | `Escape`                                       | Slide it out                                                   |
 
 ## Dialogs, wizards and status bar popups
 

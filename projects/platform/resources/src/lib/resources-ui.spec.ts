@@ -14,6 +14,7 @@ import {
   GlobalContext,
   LifecycleManager,
   mergeLayers,
+  StorageService,
 } from '@meridian/core';
 import { DialogDisplayer, dialogsModule, WizardService } from '@meridian/dialogs';
 import { explorerModule } from '@meridian/explorer';
@@ -224,6 +225,36 @@ describe('resources', () => {
     });
   });
 
+  it('is unmodified again when the text gets back to what was saved, as after Undo', async () => {
+    const data = await find('/docs/readme.txt');
+    const savables = test.inject(SavableRegistry);
+    await data.load();
+    data.setText('hello there');
+    expect(data.modified()).toBe(true);
+    data.setText('hello');
+    expect(data.modified()).toBe(false);
+    expect(data.lookup.lookup(Savable)).toBeNull();
+    expect(savables.hasChanges()).toBe(false);
+
+    // After a save, the saved text is the clean one.
+    data.setText('hello there');
+    await data.save();
+    data.setText('hello');
+    expect(data.modified()).toBe(true);
+    data.setText('hello there');
+    expect(data.modified()).toBe(false);
+
+    // A change made while the file is being written stays unsaved.
+    data.setText('one');
+    const saving = data.save();
+    data.setText('two');
+    await saving;
+    expect(await provider.read('/docs/readme.txt')).toBe('one');
+    expect(data.modified()).toBe(true);
+    data.setText('one');
+    expect(data.modified()).toBe(false);
+  });
+
   it('handles Save and Save All, and asks before exiting', async () => {
     const a = await find('/docs/readme.txt');
     const b = await find('/docs/data.json');
@@ -386,7 +417,7 @@ describe('resources', () => {
         windows.instances().find((i) => i.context.key === '/docs/readme.txt')?.instanceId ?? '',
       )
     )?.instance as MultiViewEditor;
-    expect(component.serializeState()).toEqual({ element: 'source' });
+    expect(component.serializeState()).toEqual({ element: 'source', path: '/docs/readme.txt' });
     component.restoreState({ element: 'source' });
     component.restoreState(null);
     expect(await component.canClose()).toBe(true);
@@ -408,6 +439,68 @@ describe('resources', () => {
     await readme.delete();
     await settle(fixture);
     expect(windows.instances().some((i) => i.context.key === '/docs/readme.txt')).toBe(false);
+  });
+
+  it('reopens the editor of a renamed file after a reload, and gives the old name its own', async () => {
+    const readme = await find('/docs/readme.txt');
+    await readme.open();
+    await until(fixture, () => document.querySelector('mp-multiview-editor textarea'));
+    await readme.rename('intro.txt');
+    await settle(fixture);
+    await windows.flush();
+    const storage = test.inject(StorageService);
+    fixture.destroy();
+
+    // A new session over the same files and storage, as after a reload.
+    TestBed.resetTestingModule();
+    const next = await createTestPlatform({
+      storage,
+      modules: [
+        coreModule,
+        uiModule,
+        actionsModule,
+        nodesModule,
+        windowsModule,
+        dialogsModule,
+        explorerModule,
+        resourcesModule,
+        testModule,
+      ],
+      providers: [
+        provideMeridianActions({ isMac: false }),
+        provideMeridianWindows(),
+        { provide: RESOURCE_PROVIDER, useValue: provider },
+      ],
+    });
+    const nextWindows = next.inject(WindowManager);
+    await nextWindows.restore();
+    const nextFixture = TestBed.createComponent(Workspace);
+    document.body.appendChild(nextFixture.nativeElement as HTMLElement);
+    const textarea = await until(nextFixture, () =>
+      document.querySelector<HTMLTextAreaElement>('mp-multiview-editor textarea'),
+    );
+    expect(textarea.value).toBe('hello');
+    expect(document.querySelector('mp-multiview-editor [role="alert"]')).toBeNull();
+    const nextData = next.inject(DataObjects);
+    const intro = await nextData.findPath('/docs/intro.txt');
+    expect(intro?.modified()).toBe(false);
+
+    // Opening the renamed file uses its restored editor; a new file under the old name gets its own.
+    await intro?.open();
+    expect(
+      nextWindows.instances().filter((i) => i.context.viewId === DOCUMENT_VIEW_ID),
+    ).toHaveLength(1);
+    const docs = await nextData.findPath('/docs');
+    await docs?.resource.createFile('readme.txt', 'new');
+    const fresh = await nextData.findPath('/docs/readme.txt');
+    await fresh?.open();
+    await settle(nextFixture);
+    const keys = nextWindows
+      .instances()
+      .filter((i) => i.context.viewId === DOCUMENT_VIEW_ID)
+      .map((i) => i.context.key);
+    expect(keys).toEqual(['/docs/readme.txt', '/docs/readme.txt#2']);
+    nextFixture.destroy();
   });
 
   it('shows resources as live nodes that rename, delete, move and copy', async () => {

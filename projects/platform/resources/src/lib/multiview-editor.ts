@@ -231,8 +231,10 @@ export class MultiViewEditor implements ViewLifecycle {
     ),
   );
 
+  /** The file's path when the layout was saved; it changes when the file is renamed or moved. */
+  private restoredPath: string | null = null;
+
   constructor() {
-    void this.findDataObject();
     effect(() => {
       const data = this.dataObject();
       if (!data) return;
@@ -270,13 +272,23 @@ export class MultiViewEditor implements ViewLifecycle {
     return this.savables.prompt([data.savable]).then((choice) => choice !== 'cancel');
   }
 
+  /** Runs after `restoreState`, so that a restored path wins over the view's key. */
+  onViewOpened(): void {
+    void this.findDataObject();
+  }
+
   serializeState(): unknown {
-    return { element: untracked(this.current)?.id ?? null };
+    const data = untracked(this.dataObject);
+    return {
+      element: untracked(this.current)?.id ?? null,
+      path: data ? untracked(data.resource.path) : this.restoredPath,
+    };
   }
 
   restoreState(state: unknown): void {
-    const element = (state as { element?: unknown } | null)?.element;
+    const { element, path } = (state ?? {}) as { element?: unknown; path?: unknown };
     if (typeof element === 'string') this.requested.set(element);
+    if (typeof path === 'string') this.restoredPath = path;
   }
 
   protected label(element: ResolvedEntry): string {
@@ -316,16 +328,11 @@ export class MultiViewEditor implements ViewLifecycle {
   private async findDataObject(): Promise<void> {
     try {
       const input = this.view.input;
+      const path = this.restoredPath ?? this.view.key;
       const data =
-        input instanceof DataObject
-          ? input
-          : this.view.key
-            ? await this.dataObjects.findPath(this.view.key)
-            : null;
+        input instanceof DataObject ? input : path ? await this.dataObjects.findPath(path) : null;
       if (!data) {
-        this.failure.set(
-          this.i18n.format(msg('meridian.resources.missing', { path: this.view.key ?? '' })),
-        );
+        this.failure.set(this.i18n.format(msg('meridian.resources.missing', { path: path ?? '' })));
         return;
       }
       data.attachEditor(this.view.instanceId);

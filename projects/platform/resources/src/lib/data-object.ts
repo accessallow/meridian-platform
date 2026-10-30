@@ -41,6 +41,12 @@ import { SavableRegistry } from './savable-registry';
 /** The view that shows DataObjects: one MultiView editor per file, keyed by its path. */
 export const DOCUMENT_VIEW_ID = 'meridian.document';
 
+/** Which DataObject each document editor shows, by view instance id. */
+@Injectable({ providedIn: 'root' })
+class DocumentEditors {
+  readonly owners = new Map<string, DataObject>();
+}
+
 /** The id of the Open action that node delegates offer. */
 export const OPEN_ACTION_ID = 'meridian.resources.open';
 
@@ -97,11 +103,14 @@ export class DataObject implements LookupProvider {
   protected readonly savables = inject(SavableRegistry);
   protected readonly system = inject(ResourceSystem);
   protected readonly injector = inject(EnvironmentInjector);
+  private readonly editors = inject(DocumentEditors);
   /** The lookup's content. */
   readonly content = new InstanceContent();
   readonly lookup: Lookup = new AbstractLookup(this.content);
   private readonly loaded = signal<string | null>(null);
   private readonly dirty = signal(false);
+  /** The text as last loaded or saved: getting back to it, for example by undoing, is clean. */
+  private savedText: string | null = null;
   private loading: Promise<string> | null = null;
   private editor: string | null = null;
 
@@ -152,18 +161,26 @@ export class DataObject implements LookupProvider {
   /** Loads the text once and returns it. */
   load(): Promise<string> {
     this.loading ??= this.resource.read().then((text) => {
-      if (untracked(this.loaded) === null) this.loaded.set(text);
+      if (untracked(this.loaded) === null) {
+        this.loaded.set(text);
+        this.savedText = text;
+      }
       return untracked(this.loaded) ?? text;
     });
     return this.loading;
   }
 
-  /** Replaces the text and marks the DataObject modified. */
+  /**
+   * Replaces the text and marks the DataObject modified, or unmodified when the text is back to
+   * what was last saved (after Undo, for example).
+   */
   setText(text: string): void {
     untracked(() => {
       if (this.loaded() === text) return;
       this.loaded.set(text);
-      if (!this.dirty()) {
+      if (text === this.savedText) {
+        this.markClean();
+      } else if (!this.dirty()) {
         this.dirty.set(true);
         this.content.add(this.savable, Savable);
         this.savables.register(this.savable);
@@ -176,7 +193,9 @@ export class DataObject implements LookupProvider {
     const text = untracked(this.loaded);
     if (!untracked(this.dirty) || text === null) return;
     await this.resource.write(text);
-    this.markClean();
+    this.savedText = text;
+    // Edits made while writing stay unsaved.
+    if (untracked(this.loaded) === text) this.markClean();
   }
 
   /** Throws the unsaved changes away and reloads the text. */
@@ -193,7 +212,7 @@ export class DataObject implements LookupProvider {
       return;
     }
     this.editor = await this.windows.open(DOCUMENT_VIEW_ID, {
-      key: untracked(this.resource.path),
+      key: this.editorKey(),
       input: this,
     });
   }
@@ -201,6 +220,7 @@ export class DataObject implements LookupProvider {
   /** Remembers the editor showing this DataObject; the MultiView editor calls it. */
   attachEditor(instanceId: string): void {
     this.editor = instanceId;
+    this.editors.owners.set(instanceId, this);
   }
 
   /** Closes the editor, asking to save first. Resolves with whether it is closed. */
@@ -217,6 +237,23 @@ export class DataObject implements LookupProvider {
     this.markClean();
     await this.closeEditor(true);
     await this.resource.delete();
+  }
+
+  /**
+   * The key of a new editor: the path, unless an editor opened under that path is still open for
+   * a file that was renamed or moved away from it since.
+   */
+  private editorKey(): string {
+    const path = untracked(this.resource.path);
+    const windows = this.windows;
+    if (!windows) return path;
+    for (let n = 1; ; n++) {
+      const key = n === 1 ? path : `${path}#${String(n)}`;
+      const instanceId = `${DOCUMENT_VIEW_ID}:${key}`;
+      const owner = this.editors.owners.get(instanceId);
+      // An editor not created yet (a background tab after a reload) is taken to be this file's.
+      if (!owner || owner === this || !windows.isOpen(instanceId)) return key;
+    }
   }
 
   /** The name shown for the DataObject: the file name. Override for another name; read signals. */
@@ -239,7 +276,9 @@ export class DataObject implements LookupProvider {
   }
 
   private async reload(): Promise<void> {
-    this.loaded.set(await this.resource.read());
+    const text = await this.resource.read();
+    this.savedText = text;
+    this.loaded.set(text);
   }
 
   private async closeEditor(force: boolean): Promise<boolean> {

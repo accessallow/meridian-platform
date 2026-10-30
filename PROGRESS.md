@@ -169,7 +169,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 **Known limitations**
 
 - Floating windows resize with the mouse only (native CSS resize); keyboard users can Dock them
-  from the tab menu.
+  from the tab menu (keyboard move and resize came in a follow-up, ADR 021).
 - Minimised views slide in on click, not on hover.
 - There is no real pop-out window (Window Management API) yet.
 - Splitter accessible names use node ids ("Resize editor"). Friendlier mode names come with
@@ -315,8 +315,10 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 **Known limitations**
 
-- Undo history lives with the editor. Undo after Save does not return to "unmodified".
-- A layout restored after a file was renamed cannot find the old path.
+- Undo history lives with the editor. Undo after Save does not return to "unmodified" (fixed in
+  a follow-up, ADR 021).
+- A layout restored after a file was renamed cannot find the old path (fixed in a follow-up,
+  ADR 021).
 - Files are text only. The storage-backed provider loads the whole tree at first use.
 - The Source element is a plain text area (no syntax highlighting).
 
@@ -497,6 +499,21 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Icon view labels show two lines at most; the full name is in the DOM and the accessible name.
 - Notifications from an earlier session have no action buttons.
 - OK and Cancel have no letters: Enter and Escape press them.
+
+## Follow-up: undo to saved, renamed files in layouts, keyboard floating windows ✅
+
+- [x] A DataObject is unmodified again when its text gets back to the last saved text (Undo,
+      or typing it back); edits made while saving stay unsaved
+- [x] Document editors save their file's current path, so a reload after a rename or move
+      reopens the right file; a new file under the old name gets an editor of its own
+- [x] Floating windows have a Move or Resize button: arrow keys move, Shift and arrow keys
+      resize, Ctrl for single pixels, within the docking area, announced to screen readers
+
+**Known limitations**
+
+- A DataObject keeps a copy of its saved text to compare with.
+- After a reload, a background editor tab that was never shown is taken to belong to the file
+  at its old path until it is first shown.
 
 ## Suggested next steps
 

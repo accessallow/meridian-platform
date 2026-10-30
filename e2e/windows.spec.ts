@@ -141,11 +141,26 @@ test.describe('window system', () => {
     await expect(floating).toBeVisible();
     const before = await floating.boundingBox();
     const title = floating.locator('.cdk-drag-handle');
-    // Grab the title bar near its left end (away from the Dock button) and move it right and down.
-    const start = await center(title, 0.2, 0.5);
-    await drag(page, title.locator('span').first(), { x: start.x + 200, y: start.y + 120 });
+    // Grab the title text (away from the buttons) and move it right and down.
+    const name = title.locator('.name');
+    const start = await center(name);
+    await drag(page, name, { x: start.x + 200, y: start.y + 120 });
     const after = await floating.boundingBox();
     expect((after?.x ?? 0) - (before?.x ?? 0)).toBeGreaterThan(100);
+
+    // With the keyboard: arrow keys move it, Shift and arrow keys resize it.
+    const handle = title.getByRole('button', { name: 'Move or Resize' });
+    await handle.focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('Shift+ArrowDown');
+    const keyed = await floating.boundingBox();
+    expect(Math.round((after?.x ?? 0) - (keyed?.x ?? 0))).toBe(20);
+    expect(Math.round((keyed?.width ?? 0) - (after?.width ?? 0))).toBe(10);
+    expect(Math.round((keyed?.height ?? 0) - (after?.height ?? 0))).toBe(10);
+    await expect(handle).toBeFocused();
+    await expect(floating.locator('[aria-live]')).toHaveText(/^Size \d+ by \d+$/);
 
     await title.getByRole('button', { name: 'Dock' }).click();
     await expect(floating).toBeHidden();

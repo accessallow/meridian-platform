@@ -1,12 +1,28 @@
 import { CdkDrag, CdkDragEnd, CdkDragHandle } from '@angular/cdk/drag-drop';
-import { Component, computed, DestroyRef, ElementRef, inject, input, OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { IconButton } from '@meridian/ui';
+import { Bounds } from '../layout/layout';
 import { WindowManager } from '../window-manager';
 import { Mode } from './mode';
 
+/** Pixels a key press moves or resizes by; with Ctrl, one pixel. */
+const STEP = 10;
+const MIN_WIDTH = 160;
+const MIN_HEIGHT = 100;
+
 /**
  * A floating window: an in-page panel holding a mode, dragged by its title bar and resized from
- * its corner. Its bounds persist with the layout.
+ * its corner. With the keyboard, the arrow keys on its Move or Resize button move it, and Shift
+ * with the arrow keys resizes it. Its bounds persist with the layout.
  */
 @Component({
   selector: 'mp-floating-window',
@@ -27,7 +43,16 @@ import { Mode } from './mode';
         (cdkDragEnded)="onMoved($event)"
       >
         <div class="title" cdkDragHandle>
-          <span>{{ title() }}</span>
+          <span class="name">{{ title() }}</span>
+          <button
+            type="button"
+            mpIconButton
+            icon="move"
+            label="Move or Resize"
+            tooltip="Move or Resize: arrow keys move, Shift and arrow keys resize"
+            aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
+            (keydown)="onMoveKey($event)"
+          ></button>
           @if (selected(); as id) {
             <button
               type="button"
@@ -37,6 +62,7 @@ import { Mode } from './mode';
               (click)="windows.dock(id)"
             ></button>
           }
+          <span class="cdk-visually-hidden" aria-live="polite">{{ announcement() }}</span>
         </div>
         <div class="body">
           <mp-mode [modeId]="modeId()" />
@@ -64,11 +90,16 @@ import { Mode } from './mode';
     .title {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       padding-inline-start: var(--mp-space-3);
       font-size: var(--mp-font-size-small);
       background: var(--mp-color-chrome);
       cursor: move;
+    }
+    .name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .body {
       flex: 1;
@@ -90,6 +121,8 @@ export class FloatingWindow implements OnInit {
     const id = this.selected();
     return (id ? this.windows.contextOf(id)?.displayName() : null) ?? 'Floating window';
   });
+  /** Tells screen readers the new position or size after a key press. */
+  protected readonly announcement = signal('');
 
   ngOnInit(): void {
     // The window is resized natively (CSS resize); remember its new size.
@@ -116,10 +149,69 @@ export class FloatingWindow implements OnInit {
     });
   }
 
+  /** Arrow keys move the window, Shift and arrow keys resize it; Ctrl makes the step 1 pixel. */
+  protected onMoveKey(event: KeyboardEvent): void {
+    const bounds = this.bounds();
+    const direction = ARROWS[event.key];
+    if (!bounds || !direction || event.altKey || event.metaKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const step = event.ctrlKey ? 1 : STEP;
+    const [dx, dy] = [direction[0] * step, direction[1] * step];
+    const area = this.element.nativeElement.parentElement;
+    const next = event.shiftKey ? resized(bounds, dx, dy, area) : moved(bounds, dx, dy, area);
+    this.windows.setBounds(this.modeId(), next);
+    this.announcement.set(
+      event.shiftKey
+        ? `Size ${String(next.width)} by ${String(next.height)}`
+        : `Position ${String(next.x)}, ${String(next.y)}`,
+    );
+  }
+
   protected onMoved(event: CdkDragEnd): void {
     const bounds = this.bounds();
     if (!bounds) return;
     const { x, y } = event.source.getFreeDragPosition();
     this.windows.setBounds(this.modeId(), { ...bounds, x: Math.round(x), y: Math.round(y) });
   }
+}
+
+const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/**
+ * The size of the docking area the window floats in, or `null` where there is no layout (then
+ * only the minimum size and the top left corner limit it).
+ */
+function areaSize(area: HTMLElement | null): { width: number; height: number } | null {
+  if (!area?.clientWidth || !area.clientHeight) return null;
+  return { width: area.clientWidth, height: area.clientHeight };
+}
+
+/** Moves `bounds`, keeping the window inside the docking area. */
+function moved(bounds: Bounds, dx: number, dy: number, area: HTMLElement | null): Bounds {
+  const size = areaSize(area);
+  const maxX = size ? Math.max(0, size.width - bounds.width) : Number.POSITIVE_INFINITY;
+  const maxY = size ? Math.max(0, size.height - bounds.height) : Number.POSITIVE_INFINITY;
+  return {
+    ...bounds,
+    x: Math.min(maxX, Math.max(0, bounds.x + dx)),
+    y: Math.min(maxY, Math.max(0, bounds.y + dy)),
+  };
+}
+
+/** Resizes `bounds` from its bottom right corner, within the minimum size and the docking area. */
+function resized(bounds: Bounds, dx: number, dy: number, area: HTMLElement | null): Bounds {
+  const size = areaSize(area);
+  const maxWidth = size ? Math.max(MIN_WIDTH, size.width - bounds.x) : Number.POSITIVE_INFINITY;
+  const maxHeight = size ? Math.max(MIN_HEIGHT, size.height - bounds.y) : Number.POSITIVE_INFINITY;
+  return {
+    ...bounds,
+    width: Math.min(maxWidth, Math.max(MIN_WIDTH, bounds.width + dx)),
+    height: Math.min(maxHeight, Math.max(MIN_HEIGHT, bounds.height + dy)),
+  };
 }

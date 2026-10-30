@@ -32,6 +32,16 @@ export const BUILTIN_ICONS: Readonly<Record<string, IconDefinition>> = {
   info: { paths: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 11v5', 'M12 8h.01'] },
   maximize: { paths: ['M4 4h16v16H4z', 'M4 8h16'] },
   minimize: { paths: ['M5 19h14'] },
+  move: {
+    paths: [
+      'M12 3v18',
+      'M3 12h18',
+      'M9 6l3-3 3 3',
+      'M9 18l3 3 3-3',
+      'M6 9l-3 3 3 3',
+      'M18 9l3 3-3 3',
+    ],
+  },
   navigator: { paths: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M15.5 8.5l-2 5-5 2 2-5z'] },
   keyboard: { paths: ['M3 6h18v12H3z', 'M7 10h1', 'M11 10h2', 'M16 10h1', 'M7 14h10'] },
   paste: { paths: ['M9 3h6v3H9z', 'M9 5H6v16h12V5h-3'] },

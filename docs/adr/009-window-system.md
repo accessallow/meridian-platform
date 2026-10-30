@@ -92,7 +92,8 @@ float, dock, maximise and resize.
 - **Splitters** are WAI-ARIA window splitters: pointer drag, plus arrow keys and Home/End.
   `aria-valuenow` is the position between the two panes.
 - **Floating windows** are in-page panels moved by their title bar (CDK free drag) and resized
-  natively (CSS `resize`). Their bounds persist.
+  natively (CSS `resize`). Their bounds persist. From the keyboard, their Move or Resize button
+  takes the arrow keys (ADR 021).
 - **Keyboard.**
   - `Ctrl+F6` and `Ctrl+Shift+F6` cycle windows, because browsers reserve `Ctrl+Tab`.
   - `Shift+Escape` maximises.

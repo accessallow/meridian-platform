@@ -324,6 +324,9 @@ await data?.open();
   `text/plain`), so text types get the built-in Source element.
 - `Savable` is in a DataObject's lookup only while it is modified. Save and Save All, the close
   prompt and the exit prompt come from `SavableRegistry`.
+- A DataObject is unmodified whenever its text equals the last loaded or saved text, so Undo
+  back to it clears the modified marker. Document editors restore from their saved path, not
+  their key, so layouts survive renames (ADR 021).
 - Record undo edits with `UndoRedoManager.addEdit`. Applying an undo through the code that
   records edits is safe: edits are ignored while undoing.
 - Tests: provide `{ provide: RESOURCE_PROVIDER, useValue: new MemoryResourceProvider({...}) }`

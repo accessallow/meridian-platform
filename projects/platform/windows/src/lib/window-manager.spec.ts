@@ -406,6 +406,67 @@ describe('WindowManager', () => {
     });
   });
 
+  describe('floating windows', () => {
+    it('move with the arrow keys and resize with Shift, within limits, and say so', async () => {
+      const { windows } = await setup();
+      const { fixture, host } = await render();
+      windows.float('test.tree', { x: 15, y: 20, width: 300, height: 200 });
+      await settle(fixture);
+      const mode = modeOf(windows.layout(), 'test.tree') ?? '';
+      const bounds = () => windows.layout().modes[mode]?.bounds;
+      const button = host.querySelector<HTMLButtonElement>(
+        `[data-floating="${mode}"] button[aria-label="Move or Resize"]`,
+      );
+      if (!button) throw new Error('No Move or Resize button');
+      const press = (key: string, init: KeyboardEventInit = {}) => {
+        const event = new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true,
+          ...init,
+        });
+        button.dispatchEvent(event);
+        return event;
+      };
+
+      expect(press('ArrowRight').defaultPrevented).toBe(true);
+      expect(bounds()).toEqual({ x: 25, y: 20, width: 300, height: 200 });
+      press('ArrowDown', { ctrlKey: true });
+      expect(bounds()).toEqual({ x: 25, y: 21, width: 300, height: 200 });
+      press('ArrowLeft');
+      press('ArrowLeft');
+      press('ArrowLeft');
+      press('ArrowUp');
+      press('ArrowUp');
+      press('ArrowUp');
+      expect(bounds()).toEqual({ x: 0, y: 0, width: 300, height: 200 });
+      press('ArrowRight', { shiftKey: true });
+      press('ArrowDown', { shiftKey: true });
+      expect(bounds()).toEqual({ x: 0, y: 0, width: 310, height: 210 });
+      for (let i = 0; i < 30; i++) press('ArrowLeft', { shiftKey: true });
+      for (let i = 0; i < 30; i++) press('ArrowUp', { shiftKey: true });
+      expect(bounds()).toEqual({ x: 0, y: 0, width: 160, height: 100 });
+      await settle(fixture);
+      expect(host.querySelector(`[data-floating="${mode}"] [aria-live]`)?.textContent).toBe(
+        'Size 160 by 100',
+      );
+      expect(press('Enter').defaultPrevented).toBe(false);
+      expect(press('ArrowLeft', { altKey: true }).defaultPrevented).toBe(false);
+
+      // Inside a docking area of 400 by 300, the window stays in it.
+      const area = host
+        .querySelector<HTMLElement>(`[data-floating="${mode}"]`)
+        ?.closest('mp-floating-window')?.parentElement;
+      if (!area) throw new Error('No docking area');
+      vi.spyOn(area, 'clientWidth', 'get').mockReturnValue(400);
+      vi.spyOn(area, 'clientHeight', 'get').mockReturnValue(300);
+      for (let i = 0; i < 40; i++) press('ArrowRight');
+      expect(bounds()?.x).toBe(240);
+      for (let i = 0; i < 40; i++) press('ArrowDown', { shiftKey: true });
+      expect(bounds()?.height).toBe(300);
+    });
+  });
+
   describe('views and their components', () => {
     it('creates components lazily, runs lifecycle hooks in order, and keeps components when moved', async () => {
       const { windows } = await setup();
