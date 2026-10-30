@@ -53,6 +53,22 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
     });
   }
 
+  for (const theme of ['light', 'dark'] as const) {
+    test(`the Contribution Inspector, used with the keyboard (${theme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await open(page);
+      await menu(page, 'Tools', /^Contribution Inspector/);
+      const folders = page.getByRole('listbox', { name: 'Folders' });
+      await folders.focus();
+      await page.keyboard.press('End');
+      await expect(folders.getByRole('option').last()).toHaveAttribute('aria-selected', 'true');
+      await page.getByRole('searchbox', { name: 'Filter folders and entries' }).fill('Menu/Edit');
+      await expect(page.locator('mp-contribution-inspector h3')).toContainText('Menu/Edit');
+      await expect(page.locator('mp-contribution-inspector tbody tr').first()).toBeVisible();
+      await expectAccessible(page, 'mp-contribution-inspector');
+    });
+  }
+
   test('dialogs: the New wizard, Options and About', async ({ page }) => {
     await open(page);
     await page.keyboard.press('Control+Alt+N');

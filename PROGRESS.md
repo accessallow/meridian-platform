@@ -515,6 +515,16 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - After a reload, a background editor tab that was never shown is taken to belong to the file
   at its old path until it is first shown.
 
+## Follow-up: a two-pane Contribution Inspector ✅
+
+- [x] Folders on the left with counts and keyboard navigation; the selected folder's entries on
+      the right with a sticky header, contributor chips and readable attributes (ADR 022)
+- [x] Themed with the design tokens (light, dark, high contrast); an axe check in both themes
+
+**Known limitations**
+
+- `checkContrast` does not check muted text on the selection colour.
+
 ## Suggested next steps
 
 - A real pop-out window using the Window Management API.

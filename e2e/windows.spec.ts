@@ -160,7 +160,7 @@ test.describe('window system', () => {
     expect(Math.round((keyed?.width ?? 0) - (after?.width ?? 0))).toBe(10);
     expect(Math.round((keyed?.height ?? 0) - (after?.height ?? 0))).toBe(10);
     await expect(handle).toBeFocused();
-    await expect(floating.locator('[aria-live]')).toHaveText(/^Size \d+ by \d+$/);
+    await expect(title.locator('[aria-live]')).toHaveText(/^Size \d+ by \d+$/);
 
     await title.getByRole('button', { name: 'Dock' }).click();
     await expect(floating).toBeHidden();
