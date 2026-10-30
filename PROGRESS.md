@@ -171,7 +171,8 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Floating windows resize with the mouse only (native CSS resize); keyboard users can Dock them
   from the tab menu (keyboard move and resize came in a follow-up, ADR 021).
 - Minimised views slide in on click, not on hover (hover came in a follow-up, ADR 023).
-- There is no real pop-out window (Window Management API) yet.
+- There is no real pop-out window (Window Management API) yet. Deferred on purpose: see
+  ADR 026.
 - Splitter accessible names use node ids ("Resize editor"). Friendlier mode names come with
   Phase 7's i18n pass.
 
@@ -550,7 +551,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 ## Suggested next steps
 
-- A real pop-out window using the Window Management API.
+- A real pop-out window, once overlays, observers and key bindings work per window (ADR 026).
 - Collaborative editing of documents (CRDTs over the `ResourceProvider` interface).
 - A visual graph library like the NetBeans Visual Library.
 - Signed plugin catalogues, and a code editor component for the Source element.
