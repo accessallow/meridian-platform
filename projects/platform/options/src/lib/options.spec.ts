@@ -321,6 +321,69 @@ describe('options', () => {
     expect(keys.shortcutFor('meridian.copy')).toBe('Ctrl+C');
   });
 
+  it('records two-step shortcuts and shows overlapping ones', async () => {
+    const keys = test.inject(KeybindingService);
+    await service.show('keymap');
+    const panel = await until(() => dialog()?.querySelector('mp-keymap-options'));
+    await settle();
+    const field = (name: string) =>
+      must(panel.querySelector<HTMLInputElement>(`input[aria-label="Shortcut for ${name}"]`));
+    const press = (target: HTMLElement, key: string, init: KeyboardEventInit = {}) => {
+      const code = /^[a-z]$/.test(key) ? `Key${key.toUpperCase()}` : key;
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, ...init }));
+    };
+    const hint = () => panel.querySelector('.hint[aria-live]')?.textContent.trim() ?? '';
+    await until(() => panel.querySelector('input[aria-label="Shortcut for Copy"]'));
+
+    // A second key right after the first makes a chord.
+    press(field('Copy'), 'k', { ctrlKey: true });
+    await settle();
+    expect(field('Copy').value).toBe('Ctrl+K');
+    expect(field('Copy').classList).toContain('pending');
+    expect(hint()).toContain('Ctrl+K: press a second key');
+    press(field('Copy'), 's', { ctrlKey: true });
+    await settle();
+    expect(field('Copy').value).toBe('Ctrl+K Ctrl+S');
+    expect(field('Copy').classList).not.toContain('pending');
+
+    // Enter keeps a single key; it overlaps with the chord that starts with it.
+    press(field('Cut'), 'k', { ctrlKey: true });
+    press(field('Cut'), 'Enter');
+    press(field('Cut'), 's', { ctrlKey: true });
+    await settle();
+    expect(field('Cut').value).toBe('Ctrl+S');
+    press(field('Cut'), 'Enter');
+    press(field('Cut'), 'k', { ctrlKey: true });
+    press(field('Cut'), 'Enter');
+    await settle();
+    expect(field('Cut').value).toBe('Ctrl+K');
+    expect(panel.textContent).toContain('Overlaps with Copy (Ctrl+K Ctrl+S)');
+    expect(panel.textContent).toContain('Overlaps with Cut (Ctrl+K)');
+
+    // After a pause, or leaving the field, the next key starts over.
+    vi.useFakeTimers();
+    try {
+      press(field('Paste'), 'j', { ctrlKey: true });
+      vi.advanceTimersByTime(2000);
+      press(field('Paste'), 'l', { ctrlKey: true });
+      TestBed.tick();
+      expect(field('Paste').value).toBe('Ctrl+L');
+      field('Paste').dispatchEvent(new FocusEvent('blur'));
+      press(field('Paste'), 'm', { ctrlKey: true });
+      TestBed.tick();
+      expect(field('Paste').value).toBe('Ctrl+M');
+    } finally {
+      vi.useRealTimers();
+    }
+
+    button('Apply').click();
+    await settle();
+    expect(keys.bindingsFor('meridian.copy')[0]?.keys).toEqual(['Ctrl+K', 'Ctrl+S']);
+    expect(keys.shortcutFor('meridian.copy')).toBe('Ctrl+K Ctrl+S');
+    button('Cancel').click();
+    await until(() => (dialog() ? null : true));
+  });
+
   it('edits the general options', async () => {
     const i18n = test.inject(I18nService);
     const confirm = test

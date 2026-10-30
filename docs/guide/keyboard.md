@@ -78,6 +78,9 @@ Meridian prevents the browser default when it handles them.
   Function keys and `Escape` still reach the bindings.
 - **Chords.** After the first stroke of a chord, the status bar shows "Ctrl+K was pressed. Waiting
   for the next key…". `Escape`, a non-matching stroke or three seconds without a key cancels it.
+- **Changing shortcuts.** In **Tools › Options › Keymap**, focus an action's shortcut and press
+  the keys. A second key within two seconds makes a two-step shortcut; Enter keeps the first key
+  alone, and Backspace removes the shortcut. Shortcuts that clash or overlap are flagged.
 
 ## In the window system
 

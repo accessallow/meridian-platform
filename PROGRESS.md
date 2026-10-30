@@ -351,7 +351,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 - The default themes' control borders are below 3:1 (WCAG 1.4.11); high contrast meets it
   (fixed in a follow-up, ADR 018).
-- The Keymap editor records single keystrokes, not chords.
+- The Keymap editor records single keystrokes, not chords (chords came in a follow-up, ADR 024).
 - Only English message bundles exist.
 - Branding icons are a registry layer added after startup; a plugin enabled later could override
   them.
@@ -529,6 +529,12 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 - [x] Resting the mouse on a minimised view's button slides it in without activating it; it
       slides out when the pointer leaves, unless clicked or focused (ADR 023)
+
+## Follow-up: two-step shortcuts in the Keymap editor ✅
+
+- [x] A second key within two seconds records a chord; Enter, Tab, Escape or leaving the field
+      keep one key; a live region prompts for the second key (ADR 024)
+- [x] Shortcuts that are the first step of another are flagged as overlapping
 
 ## Suggested next steps
 

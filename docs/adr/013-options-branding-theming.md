@@ -105,7 +105,7 @@ View › Customize Toolbars is a `DialogDescriptor` dialog.
 - Panels are created lazily. A panel that wants to react to another panel's unapplied edits
   cannot; each applies on its own.
 - The Keymap editor records single keystrokes. Chords are still defined in code or in
-  `Keymaps/<profile>` entries.
+  `Keymaps/<profile>` entries. (It records chords since ADR 024.)
 - Branding icons are a registry layer added after startup, so a plugin enabled later could
   override them.
 - Only English bundles exist, so the language list shows one entry until a module ships another
