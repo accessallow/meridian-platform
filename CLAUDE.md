@@ -327,6 +327,9 @@ await data?.open();
 - A DataObject is unmodified whenever its text equals the last loaded or saved text, so Undo
   back to it clears the modified marker. Document editors restore from their saved path, not
   their key, so layouts survive renames (ADR 021).
+- Syntax colours come from tokenizers registered per MIME type with `registerHighlighters`
+  (`Editors/<mime>/Highlighting`), found along the MIME chain. Colours are `--mp-color-syntax-*`
+  tokens (ADR 025).
 - Record undo edits with `UndoRedoManager.addEdit`. Applying an undo through the code that
   records edits is safe: edits are ignored while undoing.
 - Tests: provide `{ provide: RESOURCE_PROVIDER, useValue: new MemoryResourceProvider({...}) }`

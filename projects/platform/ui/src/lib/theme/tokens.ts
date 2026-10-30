@@ -36,6 +36,11 @@ export const LIGHT_TOKENS: TokenSet = {
   'color-focus': '#0b5cad',
   'color-danger': '#b3261e',
   'color-warning': '#8a5300',
+  'color-syntax-keyword': '#8a2d8a',
+  'color-syntax-string': '#1d6b22',
+  'color-syntax-number': '#9a4a00',
+  'color-syntax-comment': '#5e6b5e',
+  'color-syntax-name': '#0b5cad',
   'shadow-popup': '0 4px 16px rgba(0, 0, 0, 0.2)',
 };
 
@@ -57,6 +62,11 @@ export const DARK_TOKENS: TokenSet = {
   'color-focus': '#6aaef0',
   'color-danger': '#f2857b',
   'color-warning': '#e3b15a',
+  'color-syntax-keyword': '#df8be0',
+  'color-syntax-string': '#7fcf86',
+  'color-syntax-number': '#e8a860',
+  'color-syntax-comment': '#9aa79a',
+  'color-syntax-name': '#6aaef0',
   'shadow-popup': '0 4px 16px rgba(0, 0, 0, 0.6)',
 };
 
@@ -75,6 +85,11 @@ export const HIGH_CONTRAST_LIGHT_TOKENS: TokenSet = {
   'color-focus': '#000000',
   'color-danger': '#8c0000',
   'color-warning': '#5c3600',
+  'color-syntax-keyword': '#5c0060',
+  'color-syntax-string': '#0a4a10',
+  'color-syntax-number': '#6a3500',
+  'color-syntax-comment': '#3a3a3a',
+  'color-syntax-name': '#003f80',
 };
 
 /** High-contrast overrides of the dark theme. */
@@ -93,6 +108,11 @@ export const HIGH_CONTRAST_DARK_TOKENS: TokenSet = {
   'color-focus': '#ffff00',
   'color-danger': '#ff9c94',
   'color-warning': '#ffd27a',
+  'color-syntax-keyword': '#f0b0f0',
+  'color-syntax-string': '#a8f0a8',
+  'color-syntax-number': '#ffd27a',
+  'color-syntax-comment': '#c8c8c8',
+  'color-syntax-name': '#8cc4ff',
 };
 
 /** The compact (default) and comfortable densities. */
@@ -194,6 +214,12 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     { foreground: 'color-control-border', background, minimum: 3 },
   ]),
   { foreground: 'color-accent-text', background: 'color-accent', minimum: 4.5 },
+  // Source text is shown on the surface.
+  ...['keyword', 'string', 'number', 'comment', 'name'].map((kind) => ({
+    foreground: `color-syntax-${kind}`,
+    background: 'color-surface',
+    minimum: 4.5,
+  })),
 ];
 
 /**

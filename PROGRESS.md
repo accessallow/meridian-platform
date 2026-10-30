@@ -320,7 +320,8 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - A layout restored after a file was renamed cannot find the old path (fixed in a follow-up,
   ADR 021).
 - Files are text only. The storage-backed provider loads the whole tree at first use.
-- The Source element is a plain text area (no syntax highlighting).
+- The Source element is a plain text area (no syntax highlighting; highlighting came in a
+  follow-up, ADR 025).
 
 ## Phase 7: Options, preferences, branding and theming ✅
 
@@ -535,6 +536,17 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - [x] A second key within two seconds records a chord; Enter, Tab, Escape or leaving the field
       keep one key; a live region prompts for the second key (ADR 024)
 - [x] Shortcuts that are the first step of another are flagged as overlapping
+
+## Follow-up: syntax highlighting ✅
+
+- [x] Tokenizers registered per MIME type (`registerHighlighters`), found along the MIME chain;
+      JSON, XML and Markdown built in (ADR 025)
+- [x] A coloured copy under the text area, so editing stays native; syntax colours are theme
+      tokens checked at 4.5:1
+
+**Known limitations**
+
+- Texts over 200,000 characters are shown plain. No folding, bracket matching or completion.
 
 ## Suggested next steps
 

@@ -9,6 +9,12 @@ import { registerMimeTypes } from './mime';
 import { registerMultiViewElements } from './multiview';
 import { openAction } from './resources-actions';
 import { SavableRegistry } from './savable-registry';
+import { registerHighlighters, Tokenizer } from './syntax';
+
+/** Loads one of the built-in tokenizers. */
+function highlighter(name: 'json' | 'xml' | 'markdown'): () => Promise<Tokenizer> {
+  return () => import('./highlighters').then((m) => m[name]);
+}
 
 /** A template of the Other category whose wizard code loads on first use. */
 function fileTemplate(
@@ -30,9 +36,9 @@ function fileTemplate(
 }
 
 /**
- * The `meridian.resources` module: the text, JSON, XML and Markdown MIME types, the Source
- * element, the MultiView document view, the Files view, the Other templates of File › New…, Save
- * and Save All, and the save prompt on exit.
+ * The `meridian.resources` module: the text, JSON, XML and Markdown MIME types and their syntax
+ * colours, the Source element, the MultiView document view, the Files view, the Other templates
+ * of File › New…, Save and Save All, and the save prompt on exit.
  */
 export const resourcesModule = defineModule({
   id: 'meridian.resources',
@@ -63,6 +69,11 @@ export const resourcesModule = defineModule({
       { mimeType: 'application/json', extensions: ['json'], icon: 'file', position: 9000 },
       { mimeType: 'application/xml', extensions: ['xml'], icon: 'file', position: 9000 },
       { mimeType: 'text/markdown', extensions: ['md', 'markdown'], icon: 'file', position: 9000 },
+    ),
+    registerHighlighters(
+      { mimeType: 'application/json', tokenizer: highlighter('json') },
+      { mimeType: 'application/xml', tokenizer: highlighter('xml') },
+      { mimeType: 'text/markdown', tokenizer: highlighter('markdown') },
     ),
     registerMultiViewElements({
       id: 'source',

@@ -53,6 +53,14 @@ export {
   type UndoRedoOptions,
 } from './lib/undo-redo';
 export { TextEdit } from './lib/text-edit';
+export {
+  highlightingFolder,
+  registerHighlighters,
+  type HighlighterRegistration,
+  type Token,
+  type Tokenizer,
+  type TokenKind,
+} from './lib/syntax';
 
 /** Loads the built-in Source element, to register it for another MIME type or under another name. */
 export const textSourceElement = () =>

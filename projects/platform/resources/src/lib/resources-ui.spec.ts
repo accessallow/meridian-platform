@@ -377,6 +377,52 @@ describe('resources', () => {
     expect(state).toBe('ok');
   });
 
+  it('colours the source by the tokenizer along the MIME chain, and not when too long', async () => {
+    const json = await find('/docs/data.json');
+    await json.open();
+    const editor = await until(fixture, () => document.querySelector('mp-multiview-editor'));
+    const layer = await until(fixture, () => editor.querySelector('pre.highlight'));
+    await settle(fixture);
+    expect(layer.getAttribute('aria-hidden')).toBe('true');
+    const coloured = [...layer.querySelectorAll('span[class^="tk-"]')].map((s) => [
+      s.textContent,
+      s.className,
+    ]);
+    expect(coloured).toEqual([
+      ['{', 'tk-punctuation'],
+      ['"a"', 'tk-name'],
+      [':', 'tk-punctuation'],
+      ['1', 'tk-number'],
+      ['}', 'tk-punctuation'],
+    ]);
+    const area = el(editor, 'textarea');
+    expect(area.closest('.editor')?.classList).toContain('highlighted');
+
+    // The copy follows the text area's scrolling and its text.
+    area.scrollTop = 40;
+    area.dispatchEvent(new Event('scroll'));
+    json.setText('[false]');
+    await settle(fixture);
+    expect(layer.textContent).toBe('[false]\n ');
+    expect(layer.querySelector('.tk-keyword')?.textContent).toBe('false');
+
+    json.setText(`"${'x'.repeat(200_001)}"`);
+    await settle(fixture);
+    expect(editor.querySelector('pre.highlight')).toBeNull();
+    expect(area.closest('.editor')?.classList).not.toContain('highlighted');
+    await json.revert();
+    await json.close();
+
+    // Plain text has no tokenizer.
+    const readme = await find('/docs/readme.txt');
+    await readme.open();
+    await until(fixture, () =>
+      document.querySelector('textarea[aria-label="Source of readme.txt"]'),
+    );
+    await settle(fixture);
+    expect(document.querySelector('mp-multiview-editor pre.highlight')).toBeNull();
+  });
+
   it('formats JSON as one undoable edit and asks to save on close', async () => {
     const json = await find('/docs/data.json');
     await json.open();
