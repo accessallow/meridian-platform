@@ -76,9 +76,8 @@ persisted through `StorageService`. No new API was needed. The name stays on the
   danger, warning and accent text at 4.5:1 on every surface, text on the selection, accent text
   on the accent, and focus indicators at 3:1.
   - Unit tests run it on every theme, and the CRM app runs it on its branded tokens.
-  - The high-contrast themes also meet 3:1 for control borders. The default themes keep subtle
-    borders, as desktop IDEs do; this is a known gap against WCAG 1.4.11 for users who do not
-    choose high contrast.
+  - Control borders meet 3:1 in every theme through `color-control-border` (ADR 018).
+    Dividers keep the subtle `color-border`, as desktop IDEs do.
 
 ### Branding (`@meridian/shell`)
 

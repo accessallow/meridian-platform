@@ -44,7 +44,9 @@ expect(checkContrast({ ...LIGHT_TOKENS, ...ACME_BRANDING.tokens?.light })).toEqu
 expect(checkContrast({ ...DARK_TOKENS, ...ACME_BRANDING.tokens?.dark })).toEqual([]);
 ```
 
-It checks WCAG 2.2 AA: text at 4.5:1 on every surface, focus indicators at 3:1.
+It checks WCAG 2.2 AA: text at 4.5:1 on every surface, and focus indicators and control borders
+(`color-control-border`) at 3:1. `color-border` only divides panels and may stay subtle
+(ADR 018).
 
 ## Messages
 

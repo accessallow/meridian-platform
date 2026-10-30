@@ -28,8 +28,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 - `npm test` runs projects one after another (about 55 seconds). See ADR 005 for the options if it
   grows.
-- There is no CI provider pipeline file yet. Any provider runs
-  `npm ci && npm run e2e:install && npm run ci`.
+- The CI pipeline file came later (`.github/workflows/ci.yml`, see the follow-ups).
 
 ## Phase 1: Core ✅
 
@@ -219,7 +218,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 **Known limitations**
 
 - Delete does not ask for confirmation yet (done in Phase 5).
-- Tree expansion is not persisted across reloads.
+- Tree expansion is not persisted across reloads (done in a follow-up, ADR 019).
 - Outline view cells are read-only; values are edited in the property sheet.
 - Rows have a fixed height.
 - The icon view is not virtualised.
@@ -347,7 +346,8 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 **Known limitations**
 
-- The default themes' control borders are below 3:1 (WCAG 1.4.11); high contrast meets it.
+- The default themes' control borders are below 3:1 (WCAG 1.4.11); high contrast meets it
+  (fixed in a follow-up, ADR 018).
 - The Keymap editor records single keystrokes, not chords.
 - Only English message bundles exist.
 - Branding icons are a registry layer added after startup; a plugin enabled later could override
@@ -462,6 +462,22 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 **Known limitations**
 
 - A node that supports nothing still has no context menu.
+
+## Follow-up: control contrast, tree expansion and CI ✅
+
+- [x] `color-control-border` (3:1 in every theme) on fields, selects, buttons and the Quick
+      Search box; `color-border` stays for dividers. `checkContrast` checks it (ADR 018)
+- [x] `ViewContext.persistPart`: components inside a view keep state with the layout
+- [x] Tree and outline views remember their expanded nodes across reloads (ADR 019)
+- [x] `.github/workflows/ci.yml` runs `npm run ci` on pushes to main and pull requests, and
+      keeps the Playwright report and coverage
+
+**Known limitations**
+
+- Expanded nodes are matched by name, so a renamed node comes back collapsed.
+- Native checkboxes and radio buttons keep the browser's rendering.
+- The workflow has not run on GitHub yet (the repository has no remote). It targets
+  `ubuntu-latest` with Node 24.
 
 ## Suggested next steps
 

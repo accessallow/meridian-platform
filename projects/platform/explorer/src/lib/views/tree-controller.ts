@@ -2,6 +2,7 @@ import { computed, DestroyRef, effect, inject, Signal, signal, untracked } from 
 import { ContextMenuService } from '@meridian/actions';
 import { I18nService, msg } from '@meridian/core';
 import { Node } from '@meridian/nodes';
+import { ViewContext, ViewStatePartHandle } from '@meridian/windows';
 import { ExplorerManager, ExplorerViewHandle } from '../explorer-manager';
 import { NodeActions } from '../node-actions';
 import { dropZone, DropZone, NodeDrag } from './node-drag';
@@ -26,7 +27,15 @@ export interface TreeControllerOptions {
   readonly focus: () => void;
   /** The point at which the keyboard opens the context menu for row `index`. */
   readonly menuPoint: (index: number) => { x: number; y: number };
+  /**
+   * For `tree` views inside a window-system view: the key the expanded nodes are saved under in
+   * the view's state. An empty string does not save them.
+   */
+  readonly stateKey?: () => string;
 }
+
+/** The names from the root down to a node, without the root's own. */
+type NodePath = readonly string[];
 
 let nextView = 0;
 
@@ -41,7 +50,10 @@ export class TreeController {
   private readonly contextMenus = inject(ContextMenuService);
   private readonly drag = inject(NodeDrag);
   private readonly i18n = inject(I18nService);
+  private readonly view = inject(ViewContext, { optional: true });
   private readonly idPrefix = `mp-explorer-${String(++nextView)}-`;
+  /** Saved expanded nodes that have not loaded yet. */
+  private readonly pendingPaths = signal<readonly NodePath[]>([]);
 
   readonly expanded = signal<ReadonlySet<Node>>(new Set());
   /** The node being renamed in place. */
@@ -120,6 +132,8 @@ export class TreeController {
       });
     });
 
+    if (options.shape === 'tree') this.persistExpansion(options.stateKey ?? (() => ''));
+
     const detach = this.manager.attachView(this.handle);
     inject(DestroyRef).onDestroy(detach);
   }
@@ -169,6 +183,91 @@ export class TreeController {
       for (const child of await node.children.ensureLoaded()) await visit(child, level + 1);
     };
     await visit(root, 0);
+  }
+
+  /**
+   * The paths of the expanded nodes below the root, which the view's state keeps across
+   * reloads. Restored paths expand as their nodes load. A collapsed node keeps the expanded
+   * nodes inside it, as it does within a session.
+   */
+  private persistExpansion(stateKey: () => string): void {
+    const view = this.view;
+    if (!view) return;
+    let part: ViewStatePartHandle | null = null;
+    effect((onCleanup) => {
+      const key = stateKey();
+      if (!key) return;
+      part = untracked(() =>
+        view.persistPart(`explorer.${key}`, {
+          save: () => this.expandedPaths(),
+          restore: (state) => {
+            this.pendingPaths.set(readPaths(state));
+          },
+        }),
+      );
+      onCleanup(() => {
+        part?.dispose();
+        part = null;
+      });
+    });
+    effect(() => {
+      this.expanded();
+      untracked(() => part?.changed());
+    });
+    effect(() => {
+      const paths = this.pendingPaths();
+      const root = this.manager.rootContext();
+      if (!root || paths.length === 0) return;
+      const waiting = paths.filter((path) => !this.restorePath(root, path));
+      if (waiting.length !== paths.length) {
+        untracked(() => {
+          this.pendingPaths.set(waiting);
+        });
+      }
+    });
+  }
+
+  private expandedPaths(): NodePath[] {
+    const root = untracked(this.manager.rootContext);
+    if (!root) return [];
+    const paths: NodePath[] = [];
+    for (const node of untracked(this.expanded)) {
+      const names: string[] = [];
+      let current: Node | null = node;
+      while (current && current !== root) {
+        names.unshift(untracked(current.name));
+        current = current.parent;
+      }
+      // Nodes that left the tree have no path to the root.
+      if (current === root && names.length > 0) paths.push(names);
+    }
+    return paths;
+  }
+
+  /**
+   * Expands the node at `path` once it has loaded. Reads the children it passes, so the calling
+   * effect runs again as they load. Resolves to whether the path is done with: expanded, or
+   * no longer in the tree.
+   */
+  private restorePath(root: Node, path: NodePath): boolean {
+    let node = root;
+    for (const name of path) {
+      const children = node.children;
+      if (children.isLeaf) return true;
+      if (!children.loaded()) {
+        untracked(() => {
+          children.load();
+        });
+        return false;
+      }
+      const next = children.nodes().find((child) => untracked(child.name) === name);
+      if (!next) return !children.loading();
+      node = next;
+    }
+    untracked(() => {
+      this.expand(node);
+    });
+    return true;
   }
 
   /** Enter or double-click: the preferred action; otherwise expand, collapse or explore. */
@@ -308,4 +407,13 @@ export class TreeController {
     this.dropTarget.set(null);
     this.drag.end();
   }
+}
+
+/** The expanded paths in a saved view state, ignoring anything malformed. */
+function readPaths(state: unknown): NodePath[] {
+  if (!Array.isArray(state)) return [];
+  return state.filter(
+    (path): path is string[] =>
+      Array.isArray(path) && path.length > 0 && path.every((name) => typeof name === 'string'),
+  );
 }

@@ -382,6 +382,11 @@ export class WindowManager implements ViewHost, ViewOpener {
     return this.runtime.get(instanceId)?.context ?? null;
   }
 
+  /** @internal A part of a view's state changed ({@link ViewContext.persistPart}): save soon. */
+  stateChanged(instanceId: string): void {
+    if (this.restored && this.state().views[instanceId]) this.scheduleSave();
+  }
+
   // -------------------------------------------------------------------------------------------
   // Activation
 
@@ -622,6 +627,8 @@ export class WindowManager implements ViewHost, ViewOpener {
       parent: environmentInjector,
       name: `View ${instanceId}`,
     });
+    // Part states must be ready before the component and its children ask for them.
+    const state = runtime.context.unpackState(this.state().views[instanceId]?.state);
     const component = createComponent(type as Type<unknown>, {
       environmentInjector,
       elementInjector,
@@ -631,7 +638,6 @@ export class WindowManager implements ViewHost, ViewOpener {
     runtime.component = component;
     this.revision.update((n) => n + 1);
     const lifecycle = component.instance as ViewLifecycle;
-    const state = this.state().views[instanceId]?.state;
     this.hook(definition.id, () => {
       if (state !== undefined) lifecycle.restoreState?.(state);
       lifecycle.onViewOpened?.();
@@ -716,11 +722,11 @@ export class WindowManager implements ViewHost, ViewOpener {
   }
 
   private serialize(instanceId: string): unknown {
-    const lifecycle = this.runtime.get(instanceId)?.component?.instance as
-      ViewLifecycle | undefined;
-    if (!lifecycle?.serializeState) return undefined;
+    const runtime = this.runtime.get(instanceId);
+    const lifecycle = runtime?.component?.instance as ViewLifecycle | undefined;
+    if (!runtime || !lifecycle) return undefined;
     try {
-      return lifecycle.serializeState();
+      return runtime.context.packState(lifecycle.serializeState?.());
     } catch (error) {
       this.logger.error(`Saving the state of "${instanceId}" failed.`, error);
       return undefined;

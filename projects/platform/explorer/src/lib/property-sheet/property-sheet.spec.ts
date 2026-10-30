@@ -193,7 +193,8 @@ describe('PropertySheet', () => {
       'available',
       'rating',
     ]);
-    const name = control(host, 'name');
+    // The first test loads the editors' chunk, which can take a few more turns.
+    const name = await vi.waitFor(() => control(host, 'name'));
     const label = el(rowOf(host, 'name'), 'label') as HTMLLabelElement;
     expect(label.htmlFor).toBe(name.id);
     expect(name.value).toBe('Lamp');
@@ -282,7 +283,7 @@ describe('PropertySheet', () => {
     );
     expect(node.bean().price).toBe(10);
 
-    const name = control(host, 'name');
+    const name = await vi.waitFor(() => control(host, 'name'));
     name.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     await settle(fixture);
     expect(host.querySelector('.mp-description')?.textContent).toContain('The product name');
@@ -308,7 +309,7 @@ describe('PropertySheet', () => {
     await settle(fixture);
     expect([a.bean().price, b.bean().price]).toEqual([15, 15]);
     expect(control(host, 'price').value).toBe('15');
-    const name = control(host, 'name');
+    const name = await vi.waitFor(() => control(host, 'name'));
     change(name, '');
     expect(a.bean().name).toBe('A');
 

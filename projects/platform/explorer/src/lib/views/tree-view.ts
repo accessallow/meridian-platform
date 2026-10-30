@@ -120,6 +120,11 @@ export class TreeView {
   /** The accessible name of the tree. */
   readonly label = input('');
   readonly rowHeight = input(24);
+  /**
+   * The key its expanded nodes are saved under in the window-system view's state, so they
+   * survive a reload. Give each tree in a view its own key; an empty string does not save them.
+   */
+  readonly stateKey = input('tree');
 
   private readonly viewport = viewChild.required(VirtualViewport);
 
@@ -132,6 +137,7 @@ export class TreeView {
       this.viewport().focus();
     },
     menuPoint: (index) => this.viewport().pointFor(index),
+    stateKey: () => this.stateKey(),
   });
 
   /** Expands `node`, loading its children. */

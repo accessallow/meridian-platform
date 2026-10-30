@@ -13,7 +13,7 @@ const BUTTON_STYLES = `
     font: inherit;
     color: var(--mp-color-text);
     background: var(--mp-color-surface);
-    border: 1px solid var(--mp-color-border);
+    border: 1px solid var(--mp-color-control-border);
     border-radius: var(--mp-radius);
     cursor: default;
     user-select: none;

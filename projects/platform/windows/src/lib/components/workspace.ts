@@ -163,7 +163,7 @@ import { ViewSlot } from './view-slot';
     .slide-button:hover,
     .slide-button[aria-pressed='true'] {
       background: var(--mp-color-hover);
-      border-color: var(--mp-color-border);
+      border-color: var(--mp-color-control-border);
     }
     .slide-panel {
       position: absolute;

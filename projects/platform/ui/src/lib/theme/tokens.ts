@@ -27,6 +27,7 @@ export const LIGHT_TOKENS: TokenSet = {
   'color-text-muted': '#5a5a5a',
   'color-text-disabled': '#8c8c8c',
   'color-border': '#c4c4c8',
+  'color-control-border': '#808085',
   'color-accent': '#0b5cad',
   'color-accent-text': '#ffffff',
   'color-hover': 'rgba(0, 0, 0, 0.07)',
@@ -47,6 +48,7 @@ export const DARK_TOKENS: TokenSet = {
   'color-text-muted': '#a8a8ad',
   'color-text-disabled': '#77777c',
   'color-border': '#47474d',
+  'color-control-border': '#7c7c84',
   'color-accent': '#4c9be8',
   'color-accent-text': '#0d1b2a',
   'color-hover': 'rgba(255, 255, 255, 0.08)',
@@ -67,6 +69,7 @@ export const HIGH_CONTRAST_LIGHT_TOKENS: TokenSet = {
   'color-text-muted': '#2b2b2b',
   'color-text-disabled': '#595959',
   'color-border': '#000000',
+  'color-control-border': '#000000',
   'color-accent': '#003f80',
   'color-selected': '#bcd8ff',
   'color-focus': '#000000',
@@ -83,6 +86,7 @@ export const HIGH_CONTRAST_DARK_TOKENS: TokenSet = {
   'color-text-muted': '#e0e0e0',
   'color-text-disabled': '#a6a6a6',
   'color-border': '#ffffff',
+  'color-control-border': '#ffffff',
   'color-accent': '#8cc4ff',
   'color-accent-text': '#000000',
   'color-selected': '#1f4f80',
@@ -171,7 +175,10 @@ export interface ContrastRequirement {
   readonly minimum: number;
 }
 
-/** The pairs the themes must meet. Control borders need 3:1 only in high contrast. */
+/**
+ * The pairs the themes must meet. `color-control-border` (the edge of fields, selects and
+ * buttons) needs 3:1 in every theme; `color-border` only divides panels and may stay subtle.
+ */
 export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
   ...['color-background', 'color-surface', 'color-chrome', 'color-selected'].map((background) => ({
     foreground: 'color-text',
@@ -184,6 +191,7 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     { foreground: 'color-warning', background, minimum: 4.5 },
     { foreground: 'color-accent', background, minimum: 4.5 },
     { foreground: 'color-focus', background, minimum: 3 },
+    { foreground: 'color-control-border', background, minimum: 3 },
   ]),
   { foreground: 'color-accent-text', background: 'color-accent', minimum: 4.5 },
 ];

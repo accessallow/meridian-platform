@@ -72,6 +72,8 @@ export class CustomersExplorer {
 - Inside a window-system view, Delete, Rename, Copy, Cut, Paste, Refresh and Select All work
   with no code: the manager handles those callback actions. Delete asks first (Options ›
   General can turn that off).
+- Inside a window-system view, tree and outline views remember their expanded nodes across
+  reloads (ADR 019). Give each tree in a view its own `stateKey`, or `stateKey=""` to opt out.
 
 ## Properties and the Navigator
 

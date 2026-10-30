@@ -5,6 +5,7 @@ import { FONT_SIZE_RANGE, ThemeService } from './theme-service';
 import { ThemeStyles } from './theme-styles';
 import {
   checkContrast,
+  CONTRAST_REQUIREMENTS,
   contrastRatio,
   DARK_TOKENS,
   HIGH_CONTRAST_DARK_TOKENS,
@@ -90,6 +91,24 @@ describe('contrast', () => {
     expect(checkContrast(DARK_TOKENS)).toEqual([]);
     expect(checkContrast({ ...LIGHT_TOKENS, ...HIGH_CONTRAST_LIGHT_TOKENS })).toEqual([]);
     expect(checkContrast({ ...DARK_TOKENS, ...HIGH_CONTRAST_DARK_TOKENS })).toEqual([]);
+  });
+
+  it('control borders meet 3:1 in every theme (WCAG 1.4.11)', () => {
+    const controls = CONTRAST_REQUIREMENTS.filter((r) => r.foreground === 'color-control-border');
+    expect(controls.map((r) => r.background)).toEqual([
+      'color-background',
+      'color-surface',
+      'color-chrome',
+    ]);
+    expect(checkContrast(LIGHT_TOKENS, controls)).toEqual([]);
+    expect(checkContrast(DARK_TOKENS, controls)).toEqual([]);
+    expect(checkContrast({ ...LIGHT_TOKENS, 'color-control-border': '#c4c4c8' }, controls)).toEqual(
+      [
+        'color-control-border on color-background: 1.57 < 3',
+        'color-control-border on color-surface: 1.74 < 3',
+        'color-control-border on color-chrome: 1.43 < 3',
+      ],
+    );
   });
 
   it('high contrast borders meet 3:1, and failures are reported', () => {

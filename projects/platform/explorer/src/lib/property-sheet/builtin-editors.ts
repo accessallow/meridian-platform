@@ -25,7 +25,7 @@ const EDITOR_STYLES = `
     border-radius: var(--mp-radius);
   }
   .mp-editor:hover:not(:disabled, [readonly]) {
-    border-color: var(--mp-color-border);
+    border-color: var(--mp-color-control-border);
   }
   .mp-editor:focus-visible {
     border-color: var(--mp-color-focus);

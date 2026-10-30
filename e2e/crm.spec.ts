@@ -134,6 +134,28 @@ test.describe('CRM Studio', () => {
     await expect(properties.getByLabel('City')).toHaveValue('Springfield');
   });
 
+  test('the tree keeps its expanded nodes across a reload', async ({ page }) => {
+    await open(page);
+    const rows = await customers(page);
+    // Names repeat in the sample data; the tooltip adds the city.
+    const title = (await rows.nth(1).getAttribute('title')) ?? '';
+    await rows.nth(1).click();
+    await page.keyboard.press('ArrowRight');
+    const customer = tree(page).locator(`[role="treeitem"][title="${title}"]`);
+    await expect(customer).toHaveAttribute('aria-expanded', 'true');
+
+    // Let the debounced save run, then reload.
+    await page.waitForTimeout(600);
+    await page.reload();
+    await expect(customer).toHaveAttribute('aria-expanded', 'true');
+    await expect(tree(page).locator('[role="treeitem"][aria-level="4"]').first()).toContainText(
+      'O-',
+    );
+    await expect(
+      tree(page).locator('[role="treeitem"][aria-level="3"][aria-posinset="1"]'),
+    ).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('moves an order to another customer by drag and drop', async ({ page }) => {
     await open(page);
     const rows = await customers(page);

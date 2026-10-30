@@ -21,7 +21,14 @@ import {
 import { dialogsModule } from '@meridian/dialogs';
 import { createTestPlatform } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
-import { openViewActionId, provideMeridianWindows, windowsModule } from '@meridian/windows';
+import {
+  openViewActionId,
+  provideMeridianWindows,
+  registerViews,
+  WindowManager,
+  windowsModule,
+  Workspace,
+} from '@meridian/windows';
 import { ExplorerManager } from '../explorer-manager';
 import { explorerModule } from '../explorer-module';
 import { NodeActions } from '../node-actions';
@@ -459,6 +466,102 @@ describe('TreeView', () => {
     drag('dragend', row(host, 'citrus'));
     const after = drag('dragover', row(host, 'berries'));
     expect(after.defaultPrevented).toBe(false);
+  });
+});
+
+/** The tree a {@link FruitView} shows; each session builds a new one, as a reload would. */
+let fruitTree = fruit();
+
+@Component({
+  selector: 'mp-test-fruit-view',
+  imports: [TreeView],
+  providers: [ExplorerManager],
+  template: `<mp-tree-view label="Fruit" />`,
+})
+class FruitView {
+  constructor() {
+    inject(ExplorerManager).setRootContext(fruitTree.root);
+  }
+}
+
+const fruitViews = defineModule({
+  id: 'test.fruitViews',
+  displayName: 'Fruit views',
+  version: '1.0.0',
+  dependencies: { 'meridian.windows': '^0.1.0' },
+  layer: registerViews({
+    id: 'test.fruit',
+    component: () => Promise.resolve(FruitView),
+    mode: 'explorer',
+    displayName: 'Fruit',
+    openAtStartup: true,
+  }),
+});
+
+describe('TreeView in a window-system view', () => {
+  async function session(storage: ReturnType<typeof memoryStorage>, tree = fruit()) {
+    fruitTree = tree;
+    const test = await createTestPlatform({
+      storage,
+      modules: [
+        coreModule,
+        uiModule,
+        actionsModule,
+        nodesModule,
+        windowsModule,
+        dialogsModule,
+        explorerModule,
+        fruitViews,
+      ],
+      providers: [provideMeridianActions({ isMac: false }), provideMeridianWindows()],
+    });
+    const windows = test.inject(WindowManager);
+    await windows.restore();
+    const fixture = TestBed.createComponent(Workspace);
+    await settle(fixture);
+    return { windows, fixture, host: fixture.nativeElement as HTMLElement };
+  }
+
+  it('keeps the expanded nodes across a reload, by name', async () => {
+    const storage = memoryStorage();
+    const first = await session(storage);
+    expect(texts(first.host)).toEqual(['fruit', 'citrus', 'berries', 'apple']);
+    row(first.host, 'berries').querySelector<HTMLElement>('.mp-twisty')?.click();
+    await settle(first.fixture);
+    expect(texts(first.host)).toContain('cherry');
+    await first.windows.flush();
+    first.fixture.destroy();
+
+    TestBed.resetTestingModule();
+    const second = await session(storage);
+    expect(texts(second.host)).toEqual([
+      'fruit',
+      'citrus',
+      'berries',
+      'blueberry',
+      'banana',
+      'cherry',
+      'apple',
+    ]);
+    expect(row(second.host, 'berries').getAttribute('aria-expanded')).toBe('true');
+    expect(row(second.host, 'citrus').getAttribute('aria-expanded')).toBe('false');
+    second.fixture.destroy();
+  });
+
+  it('skips saved nodes that no longer exist', async () => {
+    const storage = memoryStorage();
+    const first = await session(storage);
+    row(first.host, 'citrus').querySelector<HTMLElement>('.mp-twisty')?.click();
+    await settle(first.fixture);
+    await first.windows.flush();
+    first.fixture.destroy();
+
+    TestBed.resetTestingModule();
+    const renamed = fruit();
+    renamed.citrus.name.set('oranges');
+    const second = await session(storage, renamed);
+    expect(texts(second.host)).toEqual(['fruit', 'citrus', 'berries', 'apple']);
+    second.fixture.destroy();
   });
 });
 

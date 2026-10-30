@@ -236,6 +236,9 @@ export class CustomersExplorer {
   `refresh` option) is what Refresh runs.
 - Children load only when `load()` is called (views do it on expand). Never call `load()` from a
   `computed`.
+- Tree and outline views inside a window-system view save their expanded nodes (by name path)
+  with the layout through `ViewContext.persistPart` (ADR 019). Two trees in one view need
+  different `stateKey`s.
 - Node presentation is signals. Change `node.displayName.set(…)` rather than rebuilding nodes.
   A `ChildFactory` refresh reuses nodes by `keyId`.
 - Property editors are components with `context = input.required<PropertyEditorContext<T>>()`,
@@ -351,6 +354,8 @@ layer: mergeLayers(
   dialog's buttons go stale.
 - Appearance lives in `ThemeService` (`@meridian/ui`). Token values live in `tokens.ts`. Change
   colours there, never in component CSS, and keep `checkContrast()` passing.
+- Borders: `--mp-color-control-border` for anything a user operates (fields, selects, buttons;
+  3:1), `--mp-color-border` for dividers and frames (ADR 018).
 - Applications brand through the `Branding` object (`bootstrapMeridian({ branding })`):
   messages, icons, tokens, favicon, splash image, version and tagline. Never edit platform
   strings for an application.

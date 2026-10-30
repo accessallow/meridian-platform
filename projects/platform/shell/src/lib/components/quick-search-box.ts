@@ -100,7 +100,7 @@ import { ShellUi } from '../shell-ui';
       padding-inline: var(--mp-space-2);
       color: var(--mp-color-text-muted);
       background: var(--mp-color-surface);
-      border: 1px solid var(--mp-color-border);
+      border: 1px solid var(--mp-color-control-border);
       border-radius: var(--mp-radius);
     }
     .box:focus-within {

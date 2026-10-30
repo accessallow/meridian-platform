@@ -545,6 +545,52 @@ describe('WindowManager', () => {
       expect(second.windows.active()).toBe('test.props');
     });
 
+    it('keeps the state of view parts next to the view state, and saves when a part changes', async () => {
+      const storage = memoryStorage();
+      const first = await setup({ storage });
+      const { fixture } = await render();
+      await first.windows.open('test.props');
+      await settle(fixture);
+      const view = findView(fixture, 'test.props');
+      view.count.set(4);
+      const part = { value: ['a'] };
+      const handle = view.context.persistPart('tree', {
+        save: () => part.value,
+        restore: () => undefined,
+      });
+      await first.windows.flush();
+      const set = vi.spyOn(storage, 'set');
+      part.value = ['a', 'b'];
+      handle.changed();
+      await vi.waitFor(() => {
+        expect(set).toHaveBeenCalledWith('meridian.windows', 'layout:default', expect.anything());
+      });
+      handle.dispose();
+      part.value = ['ignored'];
+      await first.windows.flush();
+      fixture.destroy();
+
+      TestBed.resetTestingModule();
+      const second = await setup({ storage });
+      const again = await render();
+      await settle(again.fixture);
+      const restored = findView(again.fixture, 'test.props');
+      expect(restored.count()).toBe(4);
+      const seen: { state?: unknown } = {};
+      restored.context.persistPart('tree', {
+        save: () => seen.state,
+        restore: (state) => (seen.state = state),
+      });
+      expect(seen.state).toEqual(['a', 'b']);
+      restored.context.persistPart('other', {
+        save: () => null,
+        restore: () => {
+          throw new Error('nothing was saved under this key');
+        },
+      });
+      expect(second.windows.isOpen('test.props')).toBe(true);
+    });
+
     it('saves after a short delay', async () => {
       vi.useFakeTimers();
       try {

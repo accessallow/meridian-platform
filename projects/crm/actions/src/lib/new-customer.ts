@@ -50,7 +50,7 @@ const STYLES = `
   legend { margin-block-end: var(--mp-space-2); }
   input[type='text'], input[type='email'], input[type='number'], select {
     min-block-size: var(--mp-control-height); padding-inline: var(--mp-space-2); font: inherit; color: inherit;
-    background: var(--mp-color-background); border: 1px solid var(--mp-color-border); border-radius: var(--mp-radius);
+    background: var(--mp-color-background); border: 1px solid var(--mp-color-control-border); border-radius: var(--mp-radius);
   }
 `;
 

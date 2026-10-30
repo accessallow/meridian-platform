@@ -121,7 +121,7 @@ const FIELDS: readonly Field[] = [
       font: inherit;
       color: inherit;
       background: var(--mp-color-background);
-      border: 1px solid var(--mp-color-border);
+      border: 1px solid var(--mp-color-control-border);
       border-radius: var(--mp-radius);
     }
     input[aria-invalid='true'] {

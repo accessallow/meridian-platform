@@ -18,7 +18,13 @@ export {
   type ViewPersistence,
   type ViewRegistration,
 } from './lib/view';
-export { ViewContext, type UndoRedo, type ViewLifecycle } from './lib/view-context';
+export {
+  ViewContext,
+  type UndoRedo,
+  type ViewLifecycle,
+  type ViewStatePart,
+  type ViewStatePartHandle,
+} from './lib/view-context';
 export {
   DEFAULT_ROLE,
   WindowManager,

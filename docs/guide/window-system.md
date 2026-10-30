@@ -48,6 +48,10 @@ view.undoRedo.set(undoManager); // Edit › Undo and Redo use it
 Optional lifecycle methods on the component: `canClose()` (ask to save), `serializeState()` and
 `restoreState()` (scroll positions, toggles), `onViewShowing()`, `onViewActivated()`…
 
+A reusable component inside a view keeps its own state with the layout through
+`view.persistPart(key, { save, restore })`; call the handle's `changed()` when it changes. Explorer
+trees save their expanded nodes this way (ADR 019).
+
 ## Layout and persistence
 
 - The layout is an immutable split tree of modes. Users rearrange it by dragging tabs onto a

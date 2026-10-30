@@ -46,10 +46,45 @@ export interface ViewLifecycle {
   restoreState?(state: unknown): void;
 }
 
+/** A part of a view that keeps its own state with the layout (see {@link ViewContext.persistPart}). */
+export interface ViewStatePart {
+  /** The part's state. Structured-cloneable. */
+  save(): unknown;
+  restore(state: unknown): void;
+}
+
+/** What {@link ViewContext.persistPart} returns. */
+export interface ViewStatePartHandle {
+  /** Tells the window system that the part's state changed, so the layout is saved soon. */
+  changed(): void;
+  /** Stops asking the part. Its last state is kept for a part that registers under the key again. */
+  dispose(): void;
+}
+
 /** What the window manager does for a view context. */
 export interface ViewHost {
   activate(instanceId: string, focus: boolean): void;
   close(instanceId: string): Promise<boolean>;
+  /** A part of the view's state changed. */
+  stateChanged(instanceId: string): void;
+}
+
+/** Marks a stored view state that holds part states next to the component's own. */
+const PARTS = 'meridian.viewParts';
+
+interface PackedState {
+  readonly [PARTS]: 1;
+  readonly view?: unknown;
+  readonly parts: Readonly<Record<string, unknown>>;
+}
+
+function isPacked(state: unknown): state is PackedState {
+  return (
+    typeof state === 'object' &&
+    state !== null &&
+    (state as Partial<PackedState>)[PARTS] === 1 &&
+    typeof (state as Partial<PackedState>).parts === 'object'
+  );
 }
 
 /**
@@ -99,6 +134,12 @@ export abstract class ViewContext {
   abstract requestActive(): void;
   /** Closes the view, asking `canClose` first. Resolves to whether it closed. */
   abstract close(): Promise<boolean>;
+  /**
+   * Keeps the state of a part of the view, such as a tree's expanded nodes, with the window
+   * layout, next to the component's own `serializeState()`. `restore` runs at once with the
+   * state last saved under `key`, if there is one. Keys must be unique within the view.
+   */
+  abstract persistPart(key: string, part: ViewStatePart): ViewStatePartHandle;
 }
 
 /** @internal The window manager's implementation. */
@@ -117,6 +158,9 @@ export class ViewContextImpl extends ViewContext {
   readonly showing: Signal<boolean>;
   private readonly own = new ProxyLookup();
   private readonly defaultLookup = new AbstractLookup(this.lookupContent);
+  private readonly parts = new Map<string, ViewStatePart>();
+  /** Part states from the stored layout, updated as live parts go away. */
+  private savedParts: Record<string, unknown> = {};
 
   constructor(
     readonly instanceId: string,
@@ -164,6 +208,39 @@ export class ViewContextImpl extends ViewContext {
 
   close(): Promise<boolean> {
     return this.host.close(this.instanceId);
+  }
+
+  persistPart(key: string, part: ViewStatePart): ViewStatePartHandle {
+    this.parts.set(key, part);
+    if (key in this.savedParts) part.restore(this.savedParts[key]);
+    return {
+      changed: () => {
+        if (this.parts.get(key) === part) this.host.stateChanged(this.instanceId);
+      },
+      dispose: () => {
+        if (this.parts.get(key) !== part) return;
+        this.savedParts[key] = part.save();
+        this.parts.delete(key);
+      },
+    };
+  }
+
+  /**
+   * @internal Takes a stored state apart before the component is created: keeps the part states
+   * and returns the component's own, for `restoreState()`.
+   */
+  unpackState(state: unknown): unknown {
+    if (!isPacked(state)) return state;
+    this.savedParts = { ...state.parts };
+    return state.view;
+  }
+
+  /** @internal The state to store: the component's own, with the part states if there are any. */
+  packState(view: unknown): unknown {
+    const parts: Record<string, unknown> = { ...this.savedParts };
+    for (const [key, part] of this.parts) parts[key] = part.save();
+    if (Object.keys(parts).length === 0) return view;
+    return { [PARTS]: 1, ...(view === undefined ? {} : { view }), parts };
   }
 }
 

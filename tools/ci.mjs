@@ -1,4 +1,5 @@
-// The full quality gate. CI providers run `npm ci && npm run e2e:install && npm run ci`.
+// The full quality gate. CI runs it from .github/workflows/ci.yml; other providers run
+// `npm ci && npm run e2e:install && npm run ci`.
 // A phase is done only when this passes.
 import { spawnSync } from 'node:child_process';
 
