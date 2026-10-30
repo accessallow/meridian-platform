@@ -21,6 +21,7 @@ export const plugin = defineModule({
     'meridian.core': '^0.1.0',
     'meridian.options': '^0.1.0',
     'meridian.resources': '^0.1.0',
+    'meridian.ui': '^0.1.0',
     'meridian.windows': '^0.1.0',
     'crm.model': '^0.1.0',
   },

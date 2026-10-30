@@ -25,7 +25,8 @@ registry.
   - the types and capability tokens (`Customer`, `Order`, `Product`, `CustomerRepository`,
     `CustomerOpener`);
   - validation and the deterministic seed (mulberry32, seed 2026: 200 customers, 1,500 orders
-    and 60 products);
+    and 60 products). Orders fall in the three years up to the day the data is first created,
+    never in the future, so the dashboard's recent months have data;
   - `SignalRepository`, the signal-backed base of both repositories.
 - **Repositories.** `crm.data.memory` keeps three records (customers, orders, products) through
   `StorageService`, so the first start writes only three IndexedDB records.
@@ -62,8 +63,12 @@ registry.
   logo, tokens and two string overrides), which the app boots with.
 - **The `crm.reports` plugin** exposes the Sales Dashboard, a Reports options panel (`crm.reports`
   preferences), a `reports` role and the Insights element.
-  - Its SVG charts have no dependency. Each is an image with a summary label, followed by the data
-    as a visually hidden table.
+  - Its SVG charts have no dependency. A chart is an image with a summary label, or, when its
+    bars can be clicked, a group of buttons named by label and value. The data follows as a
+    visually hidden table.
+  - The dashboard compares the chosen period with the one before it, and ignores orders dated
+    after today. Clicking a month, status or country lists its orders; clicking a customer
+    opens it through `CustomerOpener`.
   - The plugin shares `@crm/model` like the platform libraries (`sharedMappings` include
     `@crm/*`).
 - **The navigator bridge** lives in the app, which bundles it: an eager module that depends on

@@ -427,6 +427,27 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - The performance limits are checked against the development server.
 - axe checks representative screens, not every state of every view.
 
+## Follow-up: a richer Sales Dashboard ✅
+
+- [x] Charts with a value axis, month labels, values on the horizontal bars, and tooltips on
+      hover and focus
+- [x] Key-figure tiles (revenue, orders, average order, open orders) with the change from the
+      previous period
+- [x] A period picker on the dashboard (3 to 36 months), sharing the Options › Reports setting,
+      and a revenue-by-country chart
+- [x] Clicking or pressing `Enter` on a month, status or country lists its orders; a top
+      customer opens in its editor
+- [x] Seed orders fall in the three years up to today, never later
+- [x] Unit tests for the plugin (11: sales figures, the chart, the dashboard) and the e2e test
+      extended with the new interactions and an axe check of the dashboard
+
+**Known limitations**
+
+- Data stored by an earlier version still has orders dated after today. The dashboard ignores
+  them; clearing the site data reseeds the sample.
+- The current month is partial, so comparisons with the previous period lean low early in a
+  month.
+
 ## Suggested next steps
 
 - A real pop-out window using the Window Management API.

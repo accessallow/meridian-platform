@@ -2,7 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { lookupSignal } from '@meridian/core';
 import { MultiViewElementContext } from '@meridian/resources';
 import { CustomerRepository, isCustomer, money, orderTotal } from '@crm/model';
-import { BarChart, revenueByMonth } from './charts';
+import { BarChart } from './charts';
+import { period, revenueByMonth } from './sales';
 
 /**
  * The Insights element the plugin adds to the customer editor (another module's MultiView):
@@ -65,7 +66,7 @@ export class CustomerInsights {
   protected readonly last = computed(
     () => [...this.orders()].sort((a, b) => b.date.localeCompare(a.date))[0]?.date ?? '—',
   );
-  protected readonly byMonth = computed(() => revenueByMonth(this.orders(), 12));
+  protected readonly byMonth = computed(() => revenueByMonth(this.orders(), period(12)));
 
   protected format(amount: number): string {
     return money(amount);

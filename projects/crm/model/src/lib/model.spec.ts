@@ -16,6 +16,17 @@ describe('seed data', () => {
     const next = random(1);
     expect(next()).toBeGreaterThanOrEqual(0);
   });
+
+  it('dates orders in the three years up to the given day, never later', () => {
+    const { orders } = seedData(2026, undefined, new Date(2026, 9, 30));
+    const dates = orders.map((o) => o.date);
+    expect(dates.every((d) => d >= '2023-10-31' && d <= '2026-10-30')).toBe(true);
+    expect(dates.some((d) => d >= '2026-10-01')).toBe(true);
+    expect(dates.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))).toBe(true);
+    expect(seedData(2026, undefined, new Date(2026, 9, 30))).toEqual(
+      seedData(2026, undefined, new Date(2026, 9, 30)),
+    );
+  });
 });
 
 describe('model helpers', () => {

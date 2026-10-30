@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, Locator, Page, test } from '@playwright/test';
 
 async function open(page: Page) {
@@ -243,8 +244,31 @@ test.describe('CRM Studio', () => {
 
     await menu(page, 'Reports', /^Sales Dashboard/);
     const dashboard = page.locator('crm-sales-dashboard');
-    await expect(dashboard.getByRole('img', { name: /^Revenue, last 12 months/ })).toBeVisible();
-    await expect(dashboard.getByRole('img', { name: /^Top customers/ })).toBeVisible();
+    await expect(dashboard.getByRole('figure', { name: 'Revenue, last 12 months' })).toBeVisible();
+    await expect(
+      dashboard.getByRole('list', { name: 'Key figures' }).getByRole('listitem'),
+    ).toHaveCount(4);
+    const topCustomers = dashboard.getByRole('figure', { name: 'Top customers' });
+    await topCustomers.getByRole('button').first().hover();
+    await expect(dashboard.locator('.tooltip')).toBeVisible();
+    await dashboard
+      .getByRole('figure', { name: 'Orders by status' })
+      .getByRole('button', { name: /^Open \d/ })
+      .click();
+    await expect(
+      dashboard.getByRole('heading', { name: /^Open orders, last 12 months: \d+ orders?$/ }),
+    ).toBeFocused();
+    await expect(
+      dashboard
+        .getByRole('table', { name: /^Open orders/ })
+        .getByRole('row')
+        .nth(1),
+    ).toContainText('Open');
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .include('crm-sales-dashboard')
+      .analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 
     const rows = await customers(page);
     await rows.first().dblclick();
@@ -270,7 +294,17 @@ test.describe('CRM Studio', () => {
     await options.getByLabel('Months on the revenue chart:').selectOption('6');
     await options.getByRole('button', { name: 'OK' }).click();
     await page.getByRole('tab', { name: /^Sales Dashboard/ }).click();
-    await expect(dashboard.getByRole('img', { name: /^Revenue, last 6 months/ })).toBeVisible();
+    await expect(dashboard.getByRole('figure', { name: 'Revenue, last 6 months' })).toBeVisible();
+    await expect(dashboard.getByLabel('Period:')).toHaveValue('6');
+
+    const top = topCustomers.getByRole('button').first();
+    const name = (await top.locator('text.label').textContent())?.trim() ?? '';
+    await top.click();
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await expect(page.getByRole('tab', { name: new RegExp(`^${escaped}`) })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
 
     await page.getByRole('menubar').getByRole('menuitem', { name: 'Window' }).click();
     await page

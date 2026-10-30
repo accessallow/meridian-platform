@@ -80,12 +80,17 @@ and loaded with Native Federation.
 
 Without a reload, the plugin adds:
 
-- a **Reports** menu with the **Sales Dashboard**: SVG charts of revenue per month, orders per
-  status and top customers;
+- a **Reports** menu with the **Sales Dashboard**:
+  - key figures (revenue, orders, average order, open orders), each compared with the previous
+    period, and a **Period** picker (last 3 to 36 months);
+  - SVG charts of revenue per month (with an axis), orders per status, the top customers and
+    revenue per country. Hover over or focus a bar to see its value;
+  - click a month, status or country (or press `Enter` on it) to list its orders below the
+    charts, and click a top customer to open it;
 - an **Insights** element in every customer document, next to Form and JSON Source, which
   belong to another module;
-- a **Reports** panel in **Tools › Options** (`Ctrl+Alt+S`): the dashboard's months and whether
-  cancelled orders count;
+- a **Reports** panel in **Tools › Options** (`Ctrl+Alt+S`): the dashboard's period (the same
+  setting as its picker) and whether cancelled orders count;
 - a **Reports** layout under **Window › Layouts**.
 
 It also enables the eager module **crm.reports.navigatorbridge**. That module activates only

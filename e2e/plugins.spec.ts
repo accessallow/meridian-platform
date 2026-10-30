@@ -46,7 +46,7 @@ test.describe('plugins', () => {
       .getByRole('menuitem', { name: /Sales Dashboard/ })
       .click();
     await expect(page.getByRole('heading', { name: 'Sales Dashboard' })).toBeVisible();
-    await expect(page.getByRole('img', { name: /^Revenue, last/ })).toBeVisible();
+    await expect(page.getByRole('figure', { name: /^Revenue, last/ })).toBeVisible();
 
     await page.getByRole('tab', { name: /^Plugins/ }).click();
     await manager.getByRole('tab', { name: /^Installed/ }).click();

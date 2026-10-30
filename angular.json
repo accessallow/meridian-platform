@@ -750,6 +750,12 @@
           "options": {
             "port": 4311
           }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": ["projects/crm/plugin-reports/src/**/*.ts"]
+          }
         }
       }
     },

@@ -197,6 +197,9 @@
     },
     {
       "path": "./projects/crm/plugin-reports/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/crm/plugin-reports/tsconfig.spec.json"
     }
   ]
 }

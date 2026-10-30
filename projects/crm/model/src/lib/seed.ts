@@ -141,13 +141,24 @@ function isoDate(next: () => number, fromYear: number, toYear: number): string {
   return `${String(year)}-${pad(1 + Math.floor(next() * 12), 2)}-${pad(1 + Math.floor(next() * 28), 2)}`;
 }
 
+/** The local date `days` days before `until`, as `YYYY-MM-DD`. */
+function daysBefore(until: Date, days: number): string {
+  const d = new Date(until.getFullYear(), until.getMonth(), until.getDate() - days);
+  return `${String(d.getFullYear())}-${pad(d.getMonth() + 1, 2)}-${pad(d.getDate(), 2)}`;
+}
+
+/** How far back the sample orders go, in days. */
+const ORDER_HISTORY_DAYS = 3 * 365;
+
 /**
  * The CRM sample data, generated deterministically from `seed`: 200 customers, 1,500 orders and
- * 60 products by default. The same seed always gives the same data.
+ * 60 products by default. Orders fall in the three years up to `until` (today), never later.
+ * The same seed and `until` always give the same data.
  */
 export function seedData(
   seed = 2026,
   counts = { customers: 200, orders: 1500, products: 60 },
+  until = new Date(),
 ): SeedData {
   const next = random(seed);
   const products: Product[] = Array.from({ length: counts.products }, (_, i) => {
@@ -197,7 +208,7 @@ export function seedData(
     return {
       id: `O-${pad(i + 1, 5)}`,
       customerId: customer.id,
-      date: isoDate(next, 2024, 2026),
+      date: daysBefore(until, Math.floor(next() * ORDER_HISTORY_DAYS)),
       status: pick(next, STATUSES),
       lines,
     };
