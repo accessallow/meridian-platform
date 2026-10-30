@@ -549,6 +549,11 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 - Texts over 200,000 characters are shown plain. No folding, bracket matching or completion.
 
+## Follow-up: Tab indents in the Source editor ✅
+
+- [x] Tab and Shift+Tab indent and outdent the line or the selected lines, in the file's own
+      indent; Escape, then Tab, leaves the editor; the field's undo history is kept (ADR 027)
+
 ## Suggested next steps
 
 - A real pop-out window, once overlays, observers and key bindings work per window (ADR 026).

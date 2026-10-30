@@ -12,8 +12,11 @@ import {
 import { ContributionRegistry, I18nService, LogService, msg } from '@meridian/core';
 import { mimeChain } from './mime';
 import { MultiViewElementContext } from './multiview';
+import { IndentKeys } from './indent-keys';
 import { highlightingFolder, textPieces, Tokenizer } from './syntax';
 import { TextEdit } from './text-edit';
+
+let nextSource = 0;
 
 /** Texts longer than this are not coloured, so typing stays fast. */
 export const HIGHLIGHT_LIMIT = 200_000;
@@ -37,7 +40,8 @@ class ScrollSync {
 
 /**
  * The built-in Source element for text files (`text/plain`, and so every text, JSON and XML
- * type): a text editor with undo and redo of typing, Wrap Lines, and Format for JSON.
+ * type): a text editor with undo and redo of typing, Wrap Lines, and Format for JSON. Tab and
+ * Shift+Tab indent and outdent; Escape, then Tab, leaves the editor.
  *
  * Text is coloured by the tokenizer registered for the first MIME type along the file's chain
  * that has one (`registerHighlighters`). The text area stays the editor, so typing, selection,
@@ -46,7 +50,7 @@ class ScrollSync {
  */
 @Component({
   selector: 'mp-text-source-element',
-  imports: [ScrollSync],
+  imports: [ScrollSync, IndentKeys],
   template: `
     <div class="editor" [class.wrap]="wrap()" [class.highlighted]="highlighted()">
       @if (highlighted()) {
@@ -55,14 +59,17 @@ class ScrollSync {
         <pre class="layer highlight" aria-hidden="true" [mpScrollSync]="scroll()">@for (piece of pieces(); track $index) {<span [class]="piece.kind ? 'tk-' + piece.kind : ''" [textContent]="piece.text"></span>}<span [textContent]="tail"></span></pre>
       }
       <textarea
+        mpIndentKeys
         class="layer source"
         spellcheck="false"
         [class.wrap]="wrap()"
         [attr.aria-label]="label()"
+        [attr.aria-describedby]="keysId"
         [value]="text()"
         (input)="onInput($event)"
         (scroll)="onScroll($event)"
       ></textarea>
+      <span class="cdk-visually-hidden" [id]="keysId">{{ keysHint() }}</span>
     </div>
   `,
   styles: `
@@ -154,6 +161,10 @@ export class TextSourceElement {
   protected readonly text = computed(() => this.data.text() ?? '');
   protected readonly label = computed(() =>
     this.i18n.format(msg('meridian.resources.sourceOf', { name: this.data.displayName() })),
+  );
+  protected readonly keysId = `mp-source-keys-${String(++nextSource)}`;
+  protected readonly keysHint = computed(() =>
+    this.i18n.format(msg('meridian.resources.sourceKeys')),
   );
   /** Where the text area is scrolled to, for the coloured copy. */
   protected readonly scroll = signal({ top: 0, left: 0 });

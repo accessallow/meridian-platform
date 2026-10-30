@@ -52,6 +52,33 @@ test.describe('resources', () => {
     await expect(restored).toHaveValue('# Changed\n');
   });
 
+  test('Tab indents in the source, Ctrl+Z undoes it, and Escape then Tab leaves', async ({
+    page,
+  }) => {
+    await openFiles(page);
+    await file(page, 'Welcome.md').dblclick();
+    const source = page.getByRole('textbox', { name: 'Source of Welcome.md' });
+    await expect(source).toHaveAccessibleDescription(/Press Escape, then Tab/);
+    await source.fill('a\nb');
+    await source.focus();
+    await page.keyboard.press('Control+Home');
+    await page.keyboard.press('Tab');
+    await expect(source).toHaveValue('\ta\nb');
+    await expect(source).toBeFocused();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Tab');
+    await expect(source).toHaveValue('\t\ta\n\tb');
+    await page.keyboard.press('Shift+Tab');
+    await expect(source).toHaveValue('\ta\nb');
+    // The field's own undo history still works.
+    await page.keyboard.press('Control+Z');
+    await expect(source).toHaveValue('\t\ta\n\tb');
+
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Tab');
+    await expect(source).not.toBeFocused();
+  });
+
   test('asks to save when a modified editor closes', async ({ page }) => {
     await openFiles(page);
     await file(page, 'notes').click();

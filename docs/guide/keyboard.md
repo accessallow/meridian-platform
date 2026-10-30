@@ -91,6 +91,7 @@ Meridian prevents the browser default when it handles them.
 | A tab                                     | `Alt+Shift+ArrowLeft` / `Alt+Shift+ArrowRight` | Move the tab                                                   |
 | A tab                                     | `Shift+F10` or the Menu key                    | Tab menu: close, maximize, minimize, float, move, split, clone |
 | A splitter                                | Arrow keys, `Home` / `End`                     | Resize the panes on either side                                |
+| A Source editor                           | `Tab` / `Shift+Tab`; `Escape`, then `Tab`      | Indent or outdent the line or selection; leave the editor      |
 | A floating window's Move or Resize button | Arrow keys; `Shift` + arrow keys               | Move it; resize it (10 pixels, or 1 with `Ctrl`)               |
 | A slid-in window                          | `Escape`                                       | Slide it out                                                   |
 

@@ -7,6 +7,8 @@ export const messages: MessageBundle = {
   'meridian.resources.document': 'Document',
   'meridian.resources.source': 'Source',
   'meridian.resources.sourceOf': 'Source of {name}',
+  'meridian.resources.sourceKeys':
+    'Tab indents and Shift+Tab outdents. Press Escape, then Tab, to leave the editor.',
   'meridian.resources.views': 'Views of {name}',
   'meridian.resources.tools': 'Tools of {name}',
   'meridian.resources.wrap': 'Wrap lines',
