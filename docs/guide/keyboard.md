@@ -5,29 +5,30 @@ documents the substitutes Meridian uses for shortcuts that browsers keep for the
 
 ## Default shortcuts ("Meridian Default" profile)
 
-| Action                                | Shortcut                            | Notes                                           |
-| ------------------------------------- | ----------------------------------- | ----------------------------------------------- |
-| Undo / Redo                           | `Ctrl+Z` / `Ctrl+Y`, `Ctrl+Shift+Z` | Act on the active view                          |
-| Cut / Copy / Paste                    | `Ctrl+X` / `Ctrl+C` / `Ctrl+V`      | Act on the active view                          |
-| Delete                                | `Delete`                            |                                                 |
-| Rename                                | `F2`                                | `Alt+Shift+R` in the Eclipse-like profile       |
-| Select All                            | `Ctrl+A`                            |                                                 |
-| Find                                  | `Ctrl+F`                            |                                                 |
-| New… (from a template)                | `Ctrl+Alt+N`                        | Substitute for `Ctrl+N` (reserved)              |
-| Save / Save All                       | `Ctrl+S` / `Ctrl+Shift+S`           |                                                 |
-| Close                                 | `Ctrl+Alt+W`                        | Substitute for `Ctrl+W` (reserved)              |
-| Refresh                               | `F5`                                |                                                 |
-| Quick Search                          | `Ctrl+I`                            | `Ctrl+3` in the Eclipse-like profile            |
-| Options                               | `Ctrl+Alt+S`                        | Tools › Options                                 |
-| Command Palette                       | `Ctrl+Shift+P`                      | `Ctrl+Shift+L` in the Eclipse-like profile      |
-| Keyboard Shortcuts                    | `Ctrl+K Ctrl+S`                     | A chord: press `Ctrl+K`, then `Ctrl+S`          |
-| Exit                                  | `Ctrl+Q`                            |                                                 |
-| Next / previous window                | `Ctrl+F6` / `Ctrl+Shift+F6`         | Substitute for `Ctrl+Tab` (reserved)            |
-| Maximize or restore the active window | `Shift+Escape`                      | Or double-click its tab                         |
-| Close all documents                   | `Ctrl+Alt+Shift+W`                  |                                                 |
-| Open a menu                           | `Alt` + its underlined letter       | For example `Alt+E` for Edit                    |
-| Focus the menu bar                    | `F10`                               | Arrow keys move, `Enter` opens, `Escape` closes |
-| Context menu                          | `Shift+F10` or the Menu key         | On any element with a context menu              |
+| Action                                | Shortcut                            | Notes                                            |
+| ------------------------------------- | ----------------------------------- | ------------------------------------------------ |
+| Undo / Redo                           | `Ctrl+Z` / `Ctrl+Y`, `Ctrl+Shift+Z` | Act on the active view                           |
+| Cut / Copy / Paste                    | `Ctrl+X` / `Ctrl+C` / `Ctrl+V`      | Act on the active view                           |
+| Delete                                | `Delete`                            |                                                  |
+| Rename                                | `F2`                                | `Alt+Shift+R` in the Eclipse-like profile        |
+| Select All                            | `Ctrl+A`                            |                                                  |
+| Find                                  | `Ctrl+F`                            |                                                  |
+| New… (from a template)                | `Ctrl+Alt+N`                        | Substitute for `Ctrl+N` (reserved)               |
+| Save / Save All                       | `Ctrl+S` / `Ctrl+Shift+S`           |                                                  |
+| Close                                 | `Ctrl+Alt+W`                        | Substitute for `Ctrl+W` (reserved)               |
+| Refresh                               | `F5`                                |                                                  |
+| Quick Search                          | `Ctrl+I`                            | `Ctrl+3` in the Eclipse-like profile             |
+| Options                               | `Ctrl+Alt+S`                        | Tools › Options                                  |
+| Command Palette                       | `Ctrl+Shift+P`                      | `Ctrl+Shift+L` in the Eclipse-like profile       |
+| Keyboard Shortcuts                    | `Ctrl+K Ctrl+S`                     | A chord: press `Ctrl+K`, then `Ctrl+S`           |
+| Exit                                  | `Ctrl+Q`                            |                                                  |
+| Next / previous window                | `Ctrl+F6` / `Ctrl+Shift+F6`         | Substitute for `Ctrl+Tab` (reserved)             |
+| Maximize or restore the active window | `Shift+Escape`                      | Or double-click its tab                          |
+| Close all documents                   | `Ctrl+Alt+Shift+W`                  |                                                  |
+| Open a menu                           | `Alt` + its underlined letter       | For example `Alt+E` for Edit                     |
+| Focus the menu bar                    | `F10`                               | Arrow keys move, `Enter` opens, `Escape` closes  |
+| Context menu                          | `Shift+F10` or the Menu key         | On any element with a context menu               |
+| Press a dialog button                 | `Alt` + its underlined letter       | For example `Alt+N` for No; Enter and Escape too |
 
 Open **Help › Keyboard Shortcuts** (`Ctrl+K Ctrl+S`) for the complete, current list, including
 shortcuts added by modules.

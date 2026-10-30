@@ -21,6 +21,7 @@ export {
   type OptionType,
 } from './lib/notify-descriptor';
 export { DialogDisplayer } from './lib/dialog-displayer';
+export { DialogMnemonics, MnemonicButton } from './lib/mnemonics';
 export {
   WizardDescriptor,
   WizardPanelContext,

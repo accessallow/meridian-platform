@@ -315,6 +315,58 @@ describe('dialogs', () => {
     gate.release?.();
   });
 
+  it('presses buttons with Alt and their underlined letter, and keeps Alt keys in the dialog', async () => {
+    const alt = (target: Element, code: string, init: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        key: code.slice(3).toLowerCase(),
+        code,
+        altKey: true,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const reached: string[] = [];
+    const listener = (event: KeyboardEvent) => reached.push(event.code);
+    document.addEventListener('keydown', listener);
+    try {
+      const result = displayer.notify(
+        new NotifyDescriptor.Confirmation('Delete it?', { optionType: 'yesNo' }),
+      );
+      const frame = await until(() => document.querySelector('mp-dialog-frame p'));
+      expect(button('Yes').getAttribute('aria-keyshortcuts')).toBe('Alt+Y');
+      expect(button('Yes').querySelector('.mp-mnemonic')?.textContent).toBe('Y');
+      // A letter no button has stays in the dialog and does nothing.
+      expect(alt(frame, 'KeyQ').defaultPrevented).toBe(false);
+      expect(alt(frame, 'KeyN', { ctrlKey: true }).defaultPrevented).toBe(false);
+      expect(alt(frame, 'Digit1').defaultPrevented).toBe(false);
+      expect(reached).toEqual(['KeyN', 'Digit1']);
+      expect(alt(frame, 'KeyN').defaultPrevented).toBe(true);
+      await expect(result).resolves.toBe('no');
+      await settle();
+
+      // Disabled buttons are skipped: Back on the first wizard page.
+      void displayer.runWizard(textWizard((v) => v).wizard);
+      const field = await until(() =>
+        document.querySelector<HTMLInputElement>('mp-test-text-panel input'),
+      );
+      expect(button('Next').getAttribute('aria-keyshortcuts')).toBe('Alt+N');
+      expect(button('Back').disabled).toBe(true);
+      expect(alt(field, 'KeyB').defaultPrevented).toBe(false);
+      expect(current()).toBe('Kind');
+      alt(field, 'KeyN');
+      await settle();
+      expect(current()).toBe('Name');
+      alt(await until(() => document.querySelector('mp-wizard-frame')), 'KeyB');
+      await settle();
+      expect(current()).toBe('Kind');
+    } finally {
+      document.removeEventListener('keydown', listener);
+    }
+  });
+
   it('closes a wizard with Escape', async () => {
     const { wizard } = textWizard((v) => v);
     const result = displayer.runWizard(wizard);

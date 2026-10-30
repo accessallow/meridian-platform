@@ -151,6 +151,6 @@ Navigator views. NetBeans builds these on listeners, `PropertyChangeSupport`, Sw
 - Not yet done:
   - Delete does not ask for confirmation, because `DialogDisplayer` arrives in Phase 5 (done:
     ADR 011).
-  - Expansion state is not persisted across reloads.
+  - Expansion state is not persisted across reloads (done: ADR 019).
   - The outline view's cells are read-only (edit in the property sheet).
   - `htmlDisplayName` relies on Angular's sanitiser rather than a NetBeans-style tag whitelist.

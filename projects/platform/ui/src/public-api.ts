@@ -37,3 +37,4 @@ export {
 } from './lib/icons/icon-service';
 export { BUILTIN_ICONS } from './lib/icons/builtin-icons';
 export { Button, IconButton } from './lib/button/button';
+export { VirtualViewport } from './lib/virtual/virtual-viewport';

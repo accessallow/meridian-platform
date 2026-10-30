@@ -89,7 +89,7 @@ test.describe('dialogs and wizards', () => {
     await expect(tab).toBeFocused();
   });
 
-  test('asks before deleting and keeps the node on No', async ({ page }) => {
+  test('asks before deleting and keeps the node on No, pressed with Alt+N', async ({ page }) => {
     await open(page);
     await page.getByRole('menubar').getByRole('menuitem', { name: 'Window' }).click();
     await page
@@ -105,7 +105,12 @@ test.describe('dialogs and wizards', () => {
     const confirm = page.getByRole('alertdialog', { name: 'Confirm Object Deletion' });
     await expect(confirm).toContainText('Are you sure you want to delete "Globex"?');
     await expect(confirm.getByRole('button', { name: 'Yes' })).toBeFocused();
-    await confirm.getByRole('button', { name: 'No' }).click();
+    await expect(confirm.getByRole('button', { name: 'No' })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Alt+N',
+    );
+    // Alt and the underlined letter presses No (Alt+N would otherwise reach the menu bar).
+    await page.keyboard.press('Alt+N');
     await expect(confirm).toBeHidden();
     await expect(tree.getByRole('treeitem', { name: 'Globex' })).toBeVisible();
     await expect(tree).toBeFocused();

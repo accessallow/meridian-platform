@@ -11,11 +11,13 @@ import {
   Type,
   untracked,
 } from '@angular/core';
+import { MnemonicLabelText } from '@meridian/actions';
 import { I18nService, LogService } from '@meridian/core';
 import { Button, Icon } from '@meridian/ui';
 import { DIALOG_STYLES } from './dialog-styles';
 import { focusFirstField } from './focus';
 import { errorText, messageLine } from './message-line';
+import { DialogMnemonics, MnemonicButton } from './mnemonics';
 import {
   acceptsDialog,
   DialogDescriptor,
@@ -44,11 +46,13 @@ const ICONS: Readonly<Record<MessageType, string | null>> = {
 /**
  * The frame of every `DialogDisplayer.notify()` dialog: the title, the message (or the input
  * line, or the custom component), the notification line and the buttons. Enter presses the
- * default button; Escape closes with `'closed'`.
+ * default button, Escape closes with `'closed'`, and Alt with a button's underlined letter
+ * presses it (`'&Retry'` in an option's label).
  */
 @Component({
   selector: 'mp-dialog-frame',
-  imports: [NgComponentOutlet, Button, Icon],
+  imports: [NgComponentOutlet, Button, Icon, MnemonicButton, MnemonicLabelText],
+  hostDirectives: [DialogMnemonics],
   template: `
     <div class="mp-dialog-header">
       @if (icon; as name) {
@@ -91,9 +95,10 @@ const ICONS: Readonly<Record<MessageType, string | null>> = {
           type="button"
           [variant]="option === d.defaultOption ? 'primary' : 'default'"
           [disabled]="busy() || (accepts(option) && !d.canAccept())"
+          [mpMnemonic]="label(option)"
           (click)="choose(option)"
         >
-          {{ label(option) }}
+          <mp-mnemonic-label [label]="label(option)" />
         </button>
       }
     </div>

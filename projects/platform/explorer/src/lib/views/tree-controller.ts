@@ -8,7 +8,7 @@ import { NodeActions } from '../node-actions';
 import { dropZone, DropZone, NodeDrag } from './node-drag';
 import { RowNavigation } from './row-navigation';
 import { flattenTree, isExpandable, isWithin, NodeRow } from './rows';
-import { VirtualViewport } from './virtual-viewport';
+import { VirtualViewport } from '@meridian/ui';
 
 /** What a view configures its {@link TreeController} with. */
 export interface TreeControllerOptions {
@@ -21,7 +21,10 @@ export interface TreeControllerOptions {
   readonly multiple: () => boolean;
   readonly sort?: () => ((nodes: readonly Node[]) => readonly Node[]) | null;
   readonly columns?: () => number;
-  /** The virtual viewport, for views that virtualise. */
+  /**
+   * The virtual viewport, for views that virtualise. With `columns`, its rows are lines of
+   * `columns` items.
+   */
   readonly viewport?: () => VirtualViewport | undefined;
   /** Focuses the view's focusable element. */
   readonly focus: () => void;
@@ -95,14 +98,15 @@ export class TreeController {
       const viewport = options.viewport?.();
       if (!viewport) return this.rows();
       const { start, end } = viewport.range();
-      return this.rows().slice(start, end);
+      const columns = this.columns();
+      return this.rows().slice(start * columns, end * columns);
     });
     this.navigation = new RowNavigation({
       rows: this.rows,
       manager: this.manager,
       multiple: options.multiple,
       ...(options.columns ? { columns: options.columns } : {}),
-      pageSize: () => options.viewport?.()?.pageSize() ?? 10,
+      pageSize: () => (options.viewport?.()?.pageSize() ?? 10) * this.columns(),
       expand: (node) => {
         this.expand(node);
       },
@@ -112,7 +116,7 @@ export class TreeController {
       activate: (node) => {
         void this.activate(node);
       },
-      reveal: (index) => options.viewport?.()?.reveal(index),
+      reveal: (index) => options.viewport?.()?.reveal(Math.floor(index / this.columns())),
     });
     this.activeId = computed(() => {
       const index = this.navigation.focusedIndex();
@@ -136,6 +140,11 @@ export class TreeController {
 
     const detach = this.manager.attachView(this.handle);
     inject(DestroyRef).onDestroy(detach);
+  }
+
+  /** Items per line: one, or the view's `columns`. */
+  columns(): number {
+    return Math.max(1, this.options.columns?.() ?? 1);
   }
 
   /** The DOM id of a row. */

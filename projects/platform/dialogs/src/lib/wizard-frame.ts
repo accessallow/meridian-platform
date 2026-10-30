@@ -11,9 +11,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { MnemonicLabelText } from '@meridian/actions';
 import { I18nService, MessageRef, msg } from '@meridian/core';
 import { Button, Icon } from '@meridian/ui';
 import { errorText, messageLine } from './message-line';
+import { DialogMnemonics, MnemonicButton } from './mnemonics';
 import { DIALOG_STYLES } from './dialog-styles';
 import { focusFirstField } from './focus';
 import { WizardDescriptor, WizardPanel, WizardPanelContext } from './wizard';
@@ -37,7 +39,8 @@ export interface WizardOutcome {
  */
 @Component({
   selector: 'mp-wizard-frame',
-  imports: [NgComponentOutlet, Button, Icon],
+  imports: [NgComponentOutlet, Button, Icon, MnemonicButton, MnemonicLabelText],
+  hostDirectives: [DialogMnemonics],
   template: `
     <div class="mp-dialog-header">
       <h2 [id]="data.titleId">{{ title() }}</h2>
@@ -82,26 +85,34 @@ export interface WizardOutcome {
       </div>
     }
     <div class="mp-dialog-buttons">
-      <button mpButton type="button" [disabled]="busy() || index() === 0" (click)="back()">
-        {{ text('meridian.dialogs.back') }}
+      <button
+        mpButton
+        type="button"
+        [disabled]="busy() || index() === 0"
+        [mpMnemonic]="text('meridian.dialogs.back')"
+        (click)="back()"
+      >
+        <mp-mnemonic-label [label]="text('meridian.dialogs.back')" />
       </button>
       <button
         mpButton
         type="button"
         [variant]="isLast() ? 'default' : 'primary'"
         [disabled]="busy() || !canNext()"
+        [mpMnemonic]="text('meridian.dialogs.next')"
         (click)="next()"
       >
-        {{ text('meridian.dialogs.next') }}
+        <mp-mnemonic-label [label]="text('meridian.dialogs.next')" />
       </button>
       <button
         mpButton
         type="button"
         [variant]="isLast() ? 'primary' : 'default'"
         [disabled]="busy() || !canFinish()"
+        [mpMnemonic]="text('meridian.dialogs.finish')"
         (click)="finish()"
       >
-        {{ text('meridian.dialogs.finish') }}
+        <mp-mnemonic-label [label]="text('meridian.dialogs.finish')" />
       </button>
       <button mpButton type="button" (click)="cancel()">
         {{ text('meridian.dialogs.cancel') }}

@@ -296,6 +296,25 @@ test.describe('CRM Studio', () => {
     await expect(log).toContainText('Exported 3 customers.');
   });
 
+  test('the Output window renders only the lines in view of a long export', async ({ page }) => {
+    await open(page);
+    const rows = await customers(page);
+    await rows.nth(0).click();
+    await page.keyboard.press('Shift+End');
+    await menu(page, 'Customers', /^Export to CSV/);
+    const log = page.getByRole('log', { name: 'Export' });
+    // It follows the end as lines arrive.
+    await expect(log).toContainText('Exported 200 customers.', { timeout: 15_000 });
+    const lines = log.locator('.line');
+    expect(await lines.count()).toBeLessThan(100);
+    await log.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    await expect(log).toContainText('Exporting 200 customers');
+    await expect(log).not.toContainText('Exported 200 customers.');
+    expect(await lines.count()).toBeLessThan(100);
+  });
+
   test('finds customers and orders with Quick Search', async ({ page }) => {
     await open(page);
     await page.keyboard.press('Control+I');

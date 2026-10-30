@@ -270,6 +270,9 @@ const io = inject(IOProvider).getIO('Export'); io.select(); io.out.println('Open
 inject(NotificationService).notify({ title: 'Done', category: 'success', actions: [...] });
 ```
 
+- Dialog and wizard buttons press on `Alt` and the letter after `&` in their label (`'&Retry'`).
+  For buttons in a dialog of your own, use `mpMnemonic` with `<mp-mnemonic-label>` and put
+  `DialogMnemonics` on the dialog (ADR 020).
 - Wizard data lives in your signals; pass them to panels as `inputs`. The panel list is a
   function, so reading signals in it branches. Panels are matched by `id`.
 - Registered wizard and template factories run in the contributing module's injection context
@@ -278,6 +281,7 @@ inject(NotificationService).notify({ title: 'Done', category: 'success', actions
   line. `accept` throwing keeps the dialog open.
 - `runInWorker(fn, args)` sends `fn` as source text: it must not close over anything.
 - Cancellation is an `AbortError` (`isAbortError(error)`). Check it before reporting a failure.
+- The notification centre keeps its history across reloads, without actions (ADR 020).
 - Uncaught errors become "Unexpected exception" notifications through a log sink on
   `ERRORS_LOG_SOURCE`. Do not call the notifications API from error handlers.
 - Apps install `outputModule` themselves (the Output window). The shell installs dialogs,

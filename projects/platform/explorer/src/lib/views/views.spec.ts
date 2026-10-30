@@ -262,6 +262,30 @@ describe('IconView', () => {
       width.mockRestore();
     }
   });
+
+  it('renders only the visible lines of a large folder', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(328);
+    try {
+      const many = Array.from({ length: 10_000 }, (_, i) => leaf(`item ${String(i)}`));
+      const { fixture, host, manager } = await setup(folder('big', ...many));
+      await settle(fixture);
+      const grid = el(host, 'mp-icon-view [role="listbox"]');
+      const tiles = () => grid.querySelectorAll('[role="option"]');
+      expect(tiles().length).toBeGreaterThan(0);
+      expect(tiles().length).toBeLessThan(100);
+      // 3 tiles per line, 92 pixels per line.
+      expect(el(grid, '.mp-spacer').style.height).toBe(`${String(3334 * 92 + 8)}px`);
+      grid.dispatchEvent(new FocusEvent('focus'));
+      key(grid, { key: 'End' });
+      await settle(fixture);
+      expect(names(manager.selectedNodes())).toEqual(['item 9999']);
+      const active = grid.getAttribute('aria-activedescendant') ?? '';
+      expect(host.querySelector(`#${active}`)?.textContent.trim()).toBe('item 9999');
+      expect(tiles().length).toBeLessThan(100);
+    } finally {
+      width.mockRestore();
+    }
+  });
 });
 
 describe('ChoiceView', () => {

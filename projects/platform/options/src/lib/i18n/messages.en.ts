@@ -7,7 +7,7 @@ export const messages: MessageBundle = {
   'meridian.options.search': 'Search options',
   'meridian.options.categories': 'Categories',
   'meridian.options.noMatch': 'No options match "{query}".',
-  'meridian.options.apply': 'Apply',
+  'meridian.options.apply': '&Apply',
   'meridian.options.general': 'General',
   'meridian.options.appearance': 'Appearance',
   'meridian.options.theme': 'Theme',

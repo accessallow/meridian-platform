@@ -144,8 +144,8 @@ explorer's dependencies, which ADR 003's table now shows.
 - All four services work without their modules, with no UI; the modules can be disabled.
 - The status bar's popups and balloons render inside their widgets. An application without the
   shell's status bar gets no balloons, but notifications still reach `NotificationService`.
-- Output lines are not virtualised. The 10,000-line cap keeps rendering bounded; Find searches
-  only what is kept.
+- Output lines are virtualised, except with Word Wrap (ADR 020). The 10,000-line cap still
+  bounds memory; Find searches only what is kept.
 - `runInWorker` functions must be self-contained. Bigger worker code should use a bundled worker
   file (`new Worker(new URL('./x.worker', import.meta.url))`) with `TaskRunner`.
 - The "Customize Toolbars" dialog (specification section 12) can now be built on

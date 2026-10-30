@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { actionsModule, ActionService, provideMeridianActions } from '@meridian/actions';
-import { coreModule, LogService } from '@meridian/core';
+import { coreModule, LogService, memoryStorage, msg, StorageService } from '@meridian/core';
 import { createTestPlatform, TestPlatform } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import { NotificationBell } from './notification-bell';
@@ -87,6 +87,103 @@ describe('notifications', () => {
     expect(service.notifications()).toHaveLength(MAX_NOTIFICATIONS);
     expect(service.notifications().at(-1)?.title).toBe('N1');
     expect(service.balloons().some((n) => n.title === 'N0')).toBe(false);
+  });
+
+  describe('history', () => {
+    async function session(storage: StorageService) {
+      TestBed.resetTestingModule();
+      const next = await createTestPlatform({
+        storage,
+        modules: [coreModule, uiModule, actionsModule, notificationsModule],
+        providers: [provideMeridianActions({ isMac: false })],
+      });
+      return next.inject(NotificationService);
+    }
+
+    it('keeps the centre across reloads, without balloons or actions', async () => {
+      const storage = memoryStorage();
+      const first = await session(storage);
+      const failed = first.notify({
+        title: msg('test.failed', { count: 2 }),
+        detail: 'Disk full',
+        details: 'Error: Disk full\n  at save',
+        category: 'error',
+        priority: 'high',
+        actions: [{ label: 'Retry', perform: () => undefined }],
+      });
+      first.notify({ title: 'Saved', category: 'success' });
+      failed.read.set(true);
+      TestBed.tick();
+      await vi.waitFor(async () => {
+        expect(await storage.get('meridian.notifications', 'history')).toHaveLength(2);
+      });
+
+      const second = await session(storage);
+      const now = second.notify({ title: 'New' });
+      await vi.waitFor(() => {
+        expect(second.notifications()).toHaveLength(3);
+      });
+      const [newest, saved, restored] = second.notifications();
+      expect(newest).toBe(now);
+      expect(saved?.title).toBe('Saved');
+      expect(saved?.read()).toBe(false);
+      expect(restored?.title).toEqual(msg('test.failed', { count: 2 }));
+      expect(restored?.detail).toBe('Disk full');
+      expect(restored?.details).toBe('Error: Disk full\n  at save');
+      expect(restored?.category).toBe('error');
+      expect(restored?.time).toBe(failed.time);
+      expect(restored?.read()).toBe(true);
+      expect(restored?.actions).toEqual([]);
+      expect(second.balloons()).toEqual([now]);
+      expect(second.unread()).toBe(2);
+
+      second.clear();
+      TestBed.tick();
+      await vi.waitFor(async () => {
+        expect(await storage.get('meridian.notifications', 'history')).toEqual([]);
+      });
+    });
+
+    it('ignores stored entries it cannot read, and storage that fails', async () => {
+      const storage = memoryStorage();
+      const good = {
+        title: 'Kept',
+        detail: null,
+        details: null,
+        category: 'info',
+        time: 1,
+        read: true,
+      };
+      await storage.set('meridian.notifications', 'history', [
+        good,
+        { ...good, title: 42 },
+        { ...good, detail: { kind: 'other' } },
+        { ...good, details: 7 },
+        { ...good, category: 'fatal' },
+        { ...good, time: 'yesterday' },
+        { ...good, read: 'yes' },
+        { ...good, title: { kind: 'message', key: 'test.kept' } },
+        null,
+      ]);
+      const service = await session(storage);
+      await vi.waitFor(() => {
+        expect(service.notifications().map((n) => n.title)).toEqual([
+          'Kept',
+          { kind: 'message', key: 'test.kept' },
+        ]);
+      });
+
+      const broken = memoryStorage();
+      vi.spyOn(broken, 'get').mockRejectedValue(new Error('disk'));
+      const set = vi.spyOn(broken, 'set').mockRejectedValue(new Error('full'));
+      const other = await session(broken);
+      other.notify({ title: 'Still shown' });
+      TestBed.tick();
+      await vi.waitFor(() => {
+        expect(set).toHaveBeenCalled();
+      });
+      expect(other.notifications()).toHaveLength(1);
+    });
   });
 
   it('turns uncaught errors into notifications', () => {

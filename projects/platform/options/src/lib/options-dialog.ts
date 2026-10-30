@@ -15,7 +15,9 @@ import {
   untracked,
   ViewContainerRef,
 } from '@angular/core';
+import { MnemonicLabelText } from '@meridian/actions';
 import { I18nService, LogService, ModuleManager, msg } from '@meridian/core';
+import { DialogMnemonics, MnemonicButton } from '@meridian/dialogs';
 import { Button, Icon } from '@meridian/ui';
 import { isOptionsPanel, OptionsPanel } from './options-registry';
 import { OptionsDialogData, OptionsPanelInfo } from './options-types';
@@ -49,7 +51,8 @@ interface LoadedPanel {
  */
 @Component({
   selector: 'mp-options-dialog',
-  imports: [Button, Icon, OptionsPanelHost],
+  imports: [Button, Icon, OptionsPanelHost, MnemonicButton, MnemonicLabelText],
+  hostDirectives: [DialogMnemonics],
   template: `
     <div class="header">
       <h2 id="mp-options-title">{{ text('meridian.options.title') }}</h2>
@@ -144,9 +147,10 @@ interface LoadedPanel {
         mpButton
         type="button"
         [disabled]="busy() || !changed() || !valid()"
+        [mpMnemonic]="text('meridian.options.apply')"
         (click)="apply()"
       >
-        {{ text('meridian.options.apply') }}
+        <mp-mnemonic-label [label]="text('meridian.options.apply')" />
       </button>
     </div>
   `,

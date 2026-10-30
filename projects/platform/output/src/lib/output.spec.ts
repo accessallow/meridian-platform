@@ -266,4 +266,36 @@ describe('OutputView', () => {
     await fixture.whenStable();
     expect(host.querySelector('.find')).toBeNull();
   });
+
+  it('renders only the lines in view, follows the end, and renders the current match', async () => {
+    const { fixture, host } = await render();
+    const io = provider.getIO('Long');
+    for (let i = 0; i < 5000; i++) io.out.println(`line ${String(i)}`);
+    await fixture.whenStable();
+    const log = el(host, '[role="log"]');
+    const lines = () => [...log.querySelectorAll('.line')].map((l) => l.textContent);
+    // jsdom has no layout: the viewport assumes 600 pixels, 35 lines of 17.
+    expect(lines().length).toBeLessThan(60);
+    expect(el(log, '.spacer').style.height).toBe(`${String(5000 * 17)}px`);
+    expect(lines()).toContain('line 0');
+
+    // Follows the end as output arrives (jsdom reports a scroll height of 0, so set one).
+    vi.spyOn(log, 'scrollHeight', 'get').mockReturnValue(5001 * 17);
+    io.out.println('the end');
+    await fixture.whenStable();
+    expect(lines()).toContain('the end');
+    expect(lines().length).toBeLessThan(60);
+
+    await actionMap.get(CallbackKeys.find)?.perform();
+    await fixture.whenStable();
+    const input = el(host, '.find input') as HTMLInputElement;
+    input.value = 'line 2500';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el(host, '.match.current').textContent).toBe('line 2500');
+
+    el(host, 'button[aria-label="Wrap lines"]').click();
+    await fixture.whenStable();
+    expect(lines()).toHaveLength(5001);
+  });
 });

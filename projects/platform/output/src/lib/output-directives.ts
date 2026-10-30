@@ -17,7 +17,10 @@ export class StickToBottom {
     afterRenderEffect({
       write: () => {
         this.mpStickToBottom();
-        if (this.atBottom) this.element.scrollTop = this.element.scrollHeight;
+        if (!this.atBottom) return;
+        this.element.scrollTop = this.element.scrollHeight;
+        // Lets a virtual viewport on the same element follow in this frame, not the next.
+        this.element.dispatchEvent(new Event('scroll'));
       },
     });
   }

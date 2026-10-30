@@ -1,5 +1,14 @@
-import { computed, Injectable, Signal, signal, untracked, WritableSignal } from '@angular/core';
-import { MessageRef } from '@meridian/core';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  Signal,
+  signal,
+  untracked,
+  WritableSignal,
+} from '@angular/core';
+import { LocalizedMessage, MessageRef, StorageService } from '@meridian/core';
 
 /** How insistently a notification is shown. */
 export type NotificationPriority = 'low' | 'normal' | 'high';
@@ -35,12 +44,26 @@ export interface NotificationOptions {
 /** The most notifications the centre keeps. */
 export const MAX_NOTIFICATIONS = 100;
 
+/** Where the history is stored, through the `StorageService`. */
+const STORAGE_NAMESPACE = 'meridian.notifications';
+const STORAGE_KEY = 'history';
+
+/** A notification as stored for the next session. Actions are code, so they are not kept. */
+interface StoredNotification {
+  readonly title: MessageRef;
+  readonly detail: MessageRef | null;
+  readonly details: string | null;
+  readonly category: NotificationCategory;
+  readonly time: number;
+  readonly read: boolean;
+}
+
 let nextId = 0;
 
 /** One notification, in the centre and possibly as a balloon. */
 export class Notification {
   readonly id = `mp-notification-${String(++nextId)}`;
-  readonly time = Date.now();
+  readonly time: number;
   readonly title: MessageRef;
   readonly detail: MessageRef | null;
   readonly details: string | null;
@@ -56,10 +79,17 @@ export class Notification {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private held = false;
 
+  /**
+   * @param earlier For a notification from an earlier session: when it came and whether it was
+   *   read.
+   */
   constructor(
     options: NotificationOptions,
     private readonly onRemove: (notification: Notification) => void,
+    earlier?: { readonly time: number; readonly read: boolean },
   ) {
+    this.time = earlier?.time ?? Date.now();
+    this.read.set(earlier?.read ?? false);
     this.title = options.title;
     this.detail = options.detail ?? null;
     this.details = options.details ?? null;
@@ -113,7 +143,9 @@ export class Notification {
 
 /**
  * Shows notifications as balloons above the status bar and keeps them in the notification
- * centre, opened from the status bar's bell: the `NotificationDisplayer` equivalent.
+ * centre, opened from the status bar's bell: the `NotificationDisplayer` equivalent. The centre
+ * keeps its history across reloads through the `StorageService`, without the actions, which
+ * belong to the session that added them.
  *
  * @example
  * notifications.notify({
@@ -125,8 +157,11 @@ export class Notification {
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
+  private readonly storage = inject(StorageService);
   private readonly all = signal<readonly Notification[]>([]);
   private readonly open = signal(false);
+  /** Set once the stored history is loaded, so that saving cannot overwrite it before. */
+  private readonly loaded = signal(false);
 
   /** Every notification in the centre, newest first. */
   readonly notifications: Signal<readonly Notification[]> = this.all.asReadonly();
@@ -141,12 +176,28 @@ export class NotificationService {
   /** Whether the notification centre is open. */
   readonly centreOpen: Signal<boolean> = this.open.asReadonly();
 
+  constructor() {
+    void this.load();
+    effect(() => {
+      if (!this.loaded()) return;
+      const history = this.all().map((n): StoredNotification => ({
+        title: n.title,
+        detail: n.detail,
+        details: n.details,
+        category: n.category,
+        time: n.time,
+        read: n.read(),
+      }));
+      untracked(() => {
+        this.storage.set(STORAGE_NAMESPACE, STORAGE_KEY, history).catch(() => undefined);
+      });
+    });
+  }
+
   /** Shows a notification. Safe to call from inside a `computed` or a log sink. */
   notify(options: NotificationOptions): Notification {
     return untracked(() => {
-      const notification = new Notification(options, (n) => {
-        this.all.update((all) => all.filter((x) => x !== n));
-      });
+      const notification = new Notification(options, this.removeOne);
       this.all.update((all) => {
         const kept = [notification, ...all];
         for (const dropped of kept.slice(MAX_NOTIFICATIONS)) dropped.hideBalloon();
@@ -172,4 +223,65 @@ export class NotificationService {
     for (const notification of untracked(this.all)) notification.hideBalloon();
     this.all.set([]);
   }
+
+  private readonly removeOne = (notification: Notification): void => {
+    this.all.update((all) => all.filter((x) => x !== notification));
+  };
+
+  /** Adds the stored history after any notifications of this session. */
+  private async load(): Promise<void> {
+    let stored: unknown;
+    try {
+      stored = await this.storage.get(STORAGE_NAMESPACE, STORAGE_KEY);
+    } catch {
+      stored = undefined;
+    }
+    const earlier = readHistory(stored).map(
+      (n) =>
+        new Notification(
+          {
+            title: n.title,
+            ...(n.detail === null ? {} : { detail: n.detail }),
+            ...(n.details === null ? {} : { details: n.details }),
+            category: n.category,
+            priority: 'low',
+          },
+          this.removeOne,
+          { time: n.time, read: n.read },
+        ),
+    );
+    if (earlier.length) this.all.update((all) => [...all, ...earlier].slice(0, MAX_NOTIFICATIONS));
+    this.loaded.set(true);
+  }
+}
+
+const CATEGORIES: readonly NotificationCategory[] = ['info', 'success', 'warning', 'error'];
+
+/** The stored notifications that are well formed, newest first. */
+function readHistory(stored: unknown): StoredNotification[] {
+  if (!Array.isArray(stored)) return [];
+  return stored.flatMap((value: unknown): StoredNotification[] => {
+    if (typeof value !== 'object' || value === null) return [];
+    const n = value as Record<string, unknown>;
+    const title = readMessage(n['title']);
+    const detail = n['detail'] === null ? null : readMessage(n['detail']);
+    const details = n['details'];
+    const category = CATEGORIES.find((c) => c === n['category']);
+    const time = n['time'];
+    if (title === null || (detail === null && n['detail'] !== null) || !category) return [];
+    if (typeof time !== 'number' || typeof n['read'] !== 'boolean') return [];
+    if (details !== null && typeof details !== 'string') return [];
+    return [{ title, detail, details, category, time, read: n['read'] }];
+  });
+}
+
+/** A stored message reference, or `null` when it is not one. */
+function readMessage(value: unknown): MessageRef | null {
+  if (typeof value === 'string') return value;
+  const message = value as Partial<LocalizedMessage> | null;
+  return typeof message === 'object' &&
+    message?.kind === 'message' &&
+    typeof message.key === 'string'
+    ? (message as LocalizedMessage)
+    : null;
 }

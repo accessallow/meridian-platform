@@ -1,11 +1,10 @@
 import { booleanAttribute, Component, computed, inject, input, viewChild } from '@angular/core';
 import { I18nService, msg } from '@meridian/core';
-import { IconButton } from '@meridian/ui';
+import { IconButton, VirtualViewport } from '@meridian/ui';
 import { NodeLabel } from './node-label';
 import { RenameInput } from './rename-input';
 import { TreeController } from './tree-controller';
 import { ROW_STYLES } from './view-styles';
-import { VirtualViewport } from './virtual-viewport';
 
 /**
  * A list of the children of the {@link ExplorerManager}'s explored context: the `ListView`

@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   Injector,
@@ -12,7 +13,7 @@ import {
 } from '@angular/core';
 import { CallbackKeys } from '@meridian/actions';
 import { I18nService, msg } from '@meridian/core';
-import { IconButton } from '@meridian/ui';
+import { IconButton, ThemeService, VirtualViewport } from '@meridian/ui';
 import { ViewContext } from '@meridian/windows';
 import { FindMatch, findMatches, linePieces } from './find';
 import { InputOutput, IOProvider, OutputLink } from './io';
@@ -23,10 +24,13 @@ import { ScrollIntoView, StickToBottom } from './output-directives';
  * Find callback action) and Close Tab. Hyperlinks are buttons in the text, so they work with
  * the keyboard. Text is bound with `textContent` so that template whitespace never reaches the
  * preformatted output.
+ *
+ * Lines have a fixed height and only the visible ones are rendered. With Word Wrap, lines vary
+ * in height, so all are rendered and the browser skips the work for those out of view.
  */
 @Component({
   selector: 'mp-output-view',
-  imports: [IconButton, ScrollIntoView, StickToBottom],
+  imports: [IconButton, ScrollIntoView, StickToBottom, VirtualViewport],
   template: `
     <div class="bar">
       @if (ios().length > 1) {
@@ -125,6 +129,7 @@ import { ScrollIntoView, StickToBottom } from './output-directives';
     }
     <div
       #log
+      #viewport="mpVirtualViewport"
       class="log"
       role="log"
       tabindex="0"
@@ -132,35 +137,46 @@ import { ScrollIntoView, StickToBottom } from './output-directives';
       [class.wrap]="wrap()"
       [attr.aria-label]="selected()?.name ?? text('meridian.output.title')"
       [attr.aria-labelledby]="ios().length > 1 ? id + '-tab-' + selectedIndex() : null"
-      [mpStickToBottom]="rows()"
+      [mpStickToBottom]="selected()?.lines()"
+      [mpVirtualViewport]="wrap() ? 0 : rows().length"
+      [mpVirtualRowHeight]="lineHeight()"
+      [style.--mp-output-line.px]="lineHeight()"
     >
-      @for (row of rows(); track row.id) {
-        <div class="line">
-          @for (piece of row.pieces; track $index) {
-            @if (piece.link; as link) {
-              <button
-                type="button"
-                [class]="piece.classes"
-                [class.match]="piece.match !== null"
-                [class.current]="piece.match === current()"
-                [mpScrollIntoView]="piece.match === current()"
-                [textContent]="piece.text"
-                (click)="follow(link)"
-              ></button>
-            } @else {
-              <span
-                [class]="piece.classes"
-                [class.match]="piece.match !== null"
-                [class.current]="piece.match === current()"
-                [mpScrollIntoView]="piece.match === current()"
-                [textContent]="piece.text"
-              ></span>
-            }
+      <div class="spacer" role="none" [style.height.px]="wrap() ? null : viewport.totalHeight()">
+        <div
+          class="window"
+          role="none"
+          [style.transform]="wrap() ? null : 'translateY(' + viewport.offset() + 'px)'"
+        >
+          @for (row of visibleRows(); track row.id) {
+            <div class="line">
+              @for (piece of row.pieces; track $index) {
+                @if (piece.link; as link) {
+                  <button
+                    type="button"
+                    [class]="piece.classes"
+                    [class.match]="piece.match !== null"
+                    [class.current]="piece.match === current()"
+                    [mpScrollIntoView]="piece.match === current()"
+                    [textContent]="piece.text"
+                    (click)="follow(link)"
+                  ></button>
+                } @else {
+                  <span
+                    [class]="piece.classes"
+                    [class.match]="piece.match !== null"
+                    [class.current]="piece.match === current()"
+                    [mpScrollIntoView]="piece.match === current()"
+                    [textContent]="piece.text"
+                  ></span>
+                }
+              }
+            </div>
+          } @empty {
+            <div class="empty">{{ text('meridian.output.empty') }}</div>
           }
         </div>
-      } @empty {
-        <div class="empty">{{ text('meridian.output.empty') }}</div>
-      }
+      </div>
     </div>
   `,
   styles: `
@@ -235,15 +251,31 @@ import { ScrollIntoView, StickToBottom } from './output-directives';
       padding: var(--mp-space-2) var(--mp-space-3);
       font-family: var(--mp-font-family-mono);
       font-size: var(--mp-font-size-small);
-      line-height: 1.45;
+      line-height: var(--mp-output-line);
       white-space: pre;
     }
     .log.wrap {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
+    .log:not(.wrap) .spacer {
+      position: relative;
+    }
+    .log:not(.wrap) .window {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      min-inline-size: 100%;
+      inline-size: max-content;
+    }
     .line {
-      min-block-size: 1.45em;
+      block-size: var(--mp-output-line);
+    }
+    .log.wrap .line {
+      block-size: auto;
+      min-block-size: var(--mp-output-line);
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--mp-output-line);
     }
     .err {
       color: var(--mp-color-danger);
@@ -313,7 +345,9 @@ export class OutputView {
   private readonly i18n = inject(I18nService);
   private readonly view = inject(ViewContext, { optional: true });
   private readonly injector = inject(Injector);
+  private readonly theme = inject(ThemeService);
   private readonly log = viewChild.required<ElementRef<HTMLElement>>('log');
+  private readonly viewport = viewChild.required(VirtualViewport);
   private readonly findInput = viewChild<ElementRef<HTMLInputElement>>('findInput');
   private static nextId = 0;
 
@@ -367,7 +401,30 @@ export class OutputView {
     });
   });
 
+  /** The height of a line in pixels: the small font size at a line height of 1.45. */
+  protected readonly lineHeight = computed(() => Math.round((this.theme.fontSize() - 1) * 1.45));
+
+  /** The rows to render: those in view, or all of them with Word Wrap. */
+  protected readonly visibleRows = computed(() => {
+    const rows = this.rows();
+    if (this.wrap()) return rows;
+    const { start, end } = this.viewport().range();
+    return rows.slice(start, end);
+  });
+
   constructor() {
+    // Bring the current match's line into view, so that it is rendered.
+    effect(() => {
+      const match = this.matches()[this.current() ?? -1];
+      if (!match || this.wrap()) return;
+      const index = untracked(() => this.selected()?.lines() ?? []).findIndex(
+        (line) => line.id === match.lineId,
+      );
+      if (index < 0) return;
+      untracked(() => {
+        this.viewport().reveal(index);
+      });
+    });
     this.view?.actionMap.set(CallbackKeys.find, {
       enabled: () => this.selected() !== null,
       perform: () => {

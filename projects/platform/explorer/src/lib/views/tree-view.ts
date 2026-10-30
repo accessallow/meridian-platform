@@ -1,12 +1,11 @@
 import { booleanAttribute, Component, input, viewChild } from '@angular/core';
 import { Node } from '@meridian/nodes';
-import { Icon } from '@meridian/ui';
+import { Icon, VirtualViewport } from '@meridian/ui';
 import { NodeLabel } from './node-label';
 import { RenameInput } from './rename-input';
 import { NodeRow } from './rows';
 import { TreeController } from './tree-controller';
 import { ROW_STYLES } from './view-styles';
-import { VirtualViewport } from './virtual-viewport';
 
 /**
  * A tree of nodes from the {@link ExplorerManager}'s root context: the `BeanTreeView`

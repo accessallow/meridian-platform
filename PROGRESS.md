@@ -221,7 +221,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Tree expansion is not persisted across reloads (done in a follow-up, ADR 019).
 - Outline view cells are read-only; values are edited in the property sheet.
 - Rows have a fixed height.
-- The icon view is not virtualised.
+- The icon view is not virtualised (done in a follow-up, ADR 020).
 
 ## Phase 5: Dialogs, wizards, progress, output and notifications ✅
 
@@ -277,13 +277,14 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 **Known limitations**
 
-- The Output window does not virtualise lines. It keeps the last 10,000 lines.
+- The Output window does not virtualise lines (done in a follow-up, ADR 020). It keeps the last
+  10,000 lines.
 - `runInWorker` functions must be self-contained, and a CSP must allow `worker-src blob:`.
 - Balloons and popups render inside the status bar widgets, so an application without the
   shell's status bar gets no balloons (notifications are still recorded).
-- The notification history is not persisted across reloads.
+- The notification history is not persisted across reloads (done in a follow-up, ADR 020).
 - The "Customize Toolbars" dialog is still to come (done in Phase 7).
-- Dialog buttons have no mnemonics.
+- Dialog buttons have no mnemonics (done in a follow-up, ADR 020).
 
 ## Phase 6: Resources ✅
 
@@ -478,6 +479,24 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - Native checkboxes and radio buttons keep the browser's rendering.
 - The workflow has not run on GitHub yet (the repository has no remote). It targets
   `ubuntu-latest` with Node 24.
+
+## Follow-up: large lists, notification history and dialog mnemonics ✅
+
+- [x] `VirtualViewport` moved to `@meridian/ui`; it can count lines of several items
+- [x] The icon view renders only the visible lines of fixed-size tiles (10,000 nodes tested)
+- [x] The Output window renders only the visible lines; with Word Wrap, all lines stay in the
+      DOM with `content-visibility: auto`
+- [x] The notification centre keeps its history across reloads, without balloons or actions
+- [x] Dialog, wizard and Options buttons press on `Alt` and their underlined letter (Yes, No,
+      Back, Next, Finish, Save, Discard, Apply); Alt keys stay in the modal dialog
+
+**Known limitations**
+
+- With Word Wrap, the Output window still creates every line's elements; the browser only
+  skips laying out and painting those out of view.
+- Icon view labels show two lines at most; the full name is in the DOM and the accessible name.
+- Notifications from an earlier session have no action buttons.
+- OK and Cancel have no letters: Enter and Escape press them.
 
 ## Suggested next steps
 
