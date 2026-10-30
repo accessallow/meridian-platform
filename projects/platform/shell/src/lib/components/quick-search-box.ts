@@ -1,8 +1,9 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import {
+  afterNextRender,
   Component,
   computed,
-  effect,
+  DestroyRef,
   ElementRef,
   inject,
   linkedSignal,
@@ -160,15 +161,20 @@ export class QuickSearchBox {
   });
 
   constructor() {
-    let handled = this.ui.quickSearchRequests();
-    effect(() => {
-      const requests = this.ui.quickSearchRequests();
-      if (requests === handled) return;
-      handled = requests;
-      untracked(() => {
-        this.input().nativeElement.focus();
-        this.input().nativeElement.select();
-      });
+    // Focus at once when asked, so that keys typed right after the shortcut reach the box. An
+    // effect would wait for the next change detection.
+    let rendered = false;
+    const focus = () => {
+      if (!rendered) return;
+      this.input().nativeElement.focus();
+      this.input().nativeElement.select();
+    };
+    inject(DestroyRef).onDestroy(this.ui.attachQuickSearch(focus));
+    const before = this.ui.quickSearchRequests();
+    afterNextRender(() => {
+      rendered = true;
+      // A request made after the box was created but before it rendered.
+      if (untracked(this.ui.quickSearchRequests) !== before) focus();
     });
   }
 

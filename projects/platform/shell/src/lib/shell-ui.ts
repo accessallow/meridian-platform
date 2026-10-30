@@ -11,12 +11,27 @@ export class ShellUi {
   private readonly requests = signal(0);
   private palette: DialogRef<unknown, CommandPalette> | null = null;
 
+  /** The Quick Search box's focus, while one is shown. */
+  private quickSearch: (() => void) | null = null;
+
   /** Increments whenever an action asks for the Quick Search box to take focus. */
   readonly quickSearchRequests: Signal<number> = this.requests.asReadonly();
 
-  /** Moves the focus to the Quick Search box. */
+  /**
+   * Moves the focus to the Quick Search box. It happens at once, so keys typed right after the
+   * shortcut reach the box; the request also counts for a box that is not shown yet.
+   */
   focusQuickSearch(): void {
+    this.quickSearch?.();
     this.requests.update((n) => n + 1);
+  }
+
+  /** @internal The Quick Search box registers how to focus it; the returned function undoes it. */
+  attachQuickSearch(focus: () => void): () => void {
+    this.quickSearch = focus;
+    return () => {
+      if (this.quickSearch === focus) this.quickSearch = null;
+    };
   }
 
   /** Opens the command palette, listing actions or, in `shortcuts` mode, key bindings. */

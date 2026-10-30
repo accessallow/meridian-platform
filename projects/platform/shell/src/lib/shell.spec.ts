@@ -248,6 +248,11 @@ describe('MainWindow', () => {
     );
     await fixture.whenStable();
     expect(document.activeElement).toBe(element(host, 'mp-quick-search input'));
+
+    // The focus moves at once, before change detection, so keys typed next reach the box.
+    (document.activeElement as HTMLElement).blur();
+    TestBed.inject(ShellUi).focusQuickSearch();
+    expect(document.activeElement).toBe(element(host, 'mp-quick-search input'));
   });
 
   it('ignores keys until started', async () => {
