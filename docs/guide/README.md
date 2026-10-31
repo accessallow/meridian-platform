@@ -1,5 +1,9 @@
 # Meridian developer guide
 
+New here? Start with [The Meridian Brain Book](../brain-book/index.html), an illustrated,
+exercise-driven tour that builds a help desk app (Lighthouse) chapter by chapter. Rebuild it with
+`node docs/brain-book/build.mjs` after editing `docs/brain-book/src/`.
+
 In the spirit of the NetBeans Platform tutorials, from a first run to publishing plugins.
 
 1. [Getting started](getting-started.md): install, run, and what an application is.

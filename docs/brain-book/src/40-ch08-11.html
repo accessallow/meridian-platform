@@ -1,0 +1,454 @@
+<!-- ===================================================================== 8 -->
+<section class="chapter" id="ch8" aria-labelledby="ch8-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 8</div>
+    <h2 id="ch8-title">Dialogs, Wizards, Progress, Output</h2>
+    <p class="tagline">Talking to humans, politely.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>Four<br>in one!</span></div>
+    <div class="kicker">The communication combo pack</div>
+    <h3>Ask. Guide. Report. Announce.</h3>
+    <p class="pitch">Four services that cover every conversation an application has with its user. All injectable from anywhere, all keyboard-friendly, all themed.</p>
+    <ul class="features">
+      <li><b>DialogDisplayer</b>: questions and forms</li>
+      <li><b>WizardDescriptor</b>: step-by-step flows with branches</li>
+      <li><b>ProgressService</b>: long work, cancellable, in the status bar</li>
+      <li><b>IOProvider</b> and <b>NotificationService</b>: logs and toasts</li>
+    </ul>
+    <p class="fine"><b>Fine print:</b> cancellation arrives as an <code>AbortError</code>; check <code>isAbortError(error)</code> before reporting a failure. Uncaught errors already become "Unexpected exception" notifications, so never call the notifications API from an error handler.</p>
+  </div>
+
+  <h3>Ask: <code>DialogDisplayer</code></h3>
+  <p>Lighthouse asks two questions. One wants text:</p>
+  <code-sample lang="ts" file="lighthouse/actions.ts (excerpt)">
+    const ask = new NotifyDescriptor.InputLine('What is the problem?', 'New Ticket', {
+      validate: (text) => (text.trim() ? null : 'Describe the problem.'),
+    });
+    if ((await dialogs.notify(ask)) !== 'ok') return;
+    store.create(ask.inputText().trim(), 'Help desk');
+  </code-sample>
+  <figure class="shot">
+    <img src="img/lighthouse-new.png" alt="The New Ticket dialog with the text 'Coffee machine speaks only French'." width="1360" height="760" loading="lazy">
+    <figcaption>OK stays disabled while <code>validate</code> returns a message.</figcaption>
+  </figure>
+  <p>The other wants a yes or no: <code>new NotifyDescriptor.Confirmation(text, { title, optionType: 'yesNo' })</code> resolves to <code>'yes'</code>, <code>'no'</code> or <code>'closed'</code> (Escape). For your own form, use a <code>DialogDescriptor</code> with a component; the component injects <code>DialogDescriptor</code> to set <code>valid</code>.</p>
+  <p class="margin-note">Dialog buttons get mnemonics too: label one <code>'&amp;Retry'</code> and <kbd>Alt+R</kbd> presses it.</p>
+
+  <h3>Guide: wizards</h3>
+  <figure class="shot">
+    <img src="img/wizard.png" alt="The New Customer wizard: steps Customer Type, Company, Contact and Credit on the left, a choice between a business and a person on the right." width="1360" height="820" loading="lazy">
+    <figcaption>CRM Studio's New Customer wizard. Choose "A person" and the Company step becomes Person.</figcaption>
+  </figure>
+  <code-sample lang="ts">
+    const name = signal('');
+    const wizard = new WizardDescriptor({
+      title: 'New Customer',
+      panels: () => [                                  // a function: reading signals here branches
+        {
+          id: 'name',
+          title: 'Name',
+          component: () => import('./name').then((m) => m.NamePanel),
+          inputs: { name },                            // wizard data lives in your signals
+          validate: () => (name() ? null : 'Enter a name.'),
+        },
+      ],
+      finish: async (progress) => {
+        progress.report('Saving…', 0.5);
+        return save(name(), progress.signal);
+      },
+    });
+    await inject(DialogDisplayer).runWizard(wizard);
+  </code-sample>
+  <p>Register it under File › New… so users find it with the other templates:</p>
+  <code-sample lang="ts" file="projects/crm/actions/src/lib/actions-module.ts (excerpt)">
+    templateCategory('crm', 'CRM', 50),
+    registerTemplates({
+      id: 'customer',
+      category: 'crm',
+      displayName: 'Customer',
+      description: 'A business or a person, added to the customer repository.',
+      icon: 'users',
+      position: 100,
+      wizard: () =>
+        wizard().then(
+          (m) => () => m.newCustomerWizard(inject(DefaultLookup), inject(NotificationService)),
+        ),
+    }),
+  </code-sample>
+
+  <h3>Report: progress and output</h3>
+  <p>CRM Studio's Export to CSV writes rows to an Output tab while a progress bar runs in the status bar:</p>
+  <figure class="shot wide">
+    <img src="img/export.png" alt="The Output window's Export tab filling with CSV rows, and an 'Export to CSV' progress bar in the status bar." width="1360" height="820" loading="lazy">
+  </figure>
+  <code-sample lang="ts" file="projects/crm/actions/src/lib/crm-tasks.ts (abridged)">
+    const io = injector.get(IOProvider).getIO('Export');
+    io.select();
+    await injector.get(ProgressService).run(
+      'Export to CSV',
+      async (handle) => {
+        for (const [i, row] of rows.entries()) {
+          handle.signal.throwIfAborted();          // the user pressed Cancel?
+          io.out.println(row);
+          handle.progress(`Row ${String(i)} of ${String(rows.length - 1)}`, i);
+        }
+      },
+      { cancellable: true, units: rows.length - 1 },
+    );
+  </code-sample>
+  <p><code>io.out.println(text, onClick)</code> makes a clickable line, and ANSI colours work. For CPU-heavy work, <code>runInWorker(fn, args)</code> runs a self-contained function in a Web Worker.</p>
+
+  <h3>Announce: notifications</h3>
+  <figure class="shot">
+    <img src="img/notifications.png" alt="The notification centre showing 'Export finished' with a Show Output button." width="1360" height="820" loading="lazy">
+  </figure>
+  <code-sample lang="ts">
+    notifications.notify({
+      title: 'Export finished',
+      detail: '200 customers written to the Output tab "Export".',
+      category: 'success',
+      actions: [{ label: 'Show Output', perform: () => io.select() }],
+    });
+  </code-sample>
+  <p>The bell keeps a history across reloads (without the buttons, since functions can't be saved).</p>
+
+  <table class="ref">
+    <thead><tr><th>You want to…</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>Ask yes/no, or for one line of text</td><td><code>DialogDisplayer.notify(NotifyDescriptor.…)</code></td></tr>
+      <tr><td>Show your own form in a dialog</td><td><code>DialogDescriptor</code> with a component</td></tr>
+      <tr><td>Walk through several steps</td><td><code>WizardDescriptor</code> + <code>runWizard</code></td></tr>
+      <tr><td>Run something long and cancellable</td><td><code>ProgressService.run</code></td></tr>
+      <tr><td>Write a log users can read and search</td><td><code>IOProvider.getIO(name)</code></td></tr>
+      <tr><td>Tell them something happened</td><td><code>NotificationService.notify</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li>Dialogs return the chosen option as a string; validation keeps OK disabled.</li>
+      <li>Wizards keep data in your signals; the panel list is a function, so it can branch.</li>
+      <li>Progress is cancellable through an <code>AbortSignal</code>; output tabs are searchable logs.</li>
+      <li>Notifications carry actions and are remembered.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch8" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 9 -->
+<section class="chapter" id="ch9" aria-labelledby="ch9-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 9</div>
+    <h2 id="ch9-title">Documents</h2>
+    <p class="tagline">Files, DataObjects and MultiView editors.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>Undo<br>incl.!</span></div>
+    <div class="kicker">For every file type you can invent</div>
+    <h3>Open. Edit. Undo. Save.</h3>
+    <p class="pitch">Declare a file type, and Meridian opens it in a tabbed editor with as many views as you like: a form, the raw source with syntax colours, a history. Save, Save All, "Save changes?" and per-view undo are already wired.</p>
+    <ul class="features">
+      <li>MIME types by file suffix</li>
+      <li>One DataObject per file, shared by every view</li>
+      <li>Undo back to the saved text clears the dot</li>
+      <li>Renames and moves follow open editors</li>
+      <li>Other modules can add views to your editor</li>
+    </ul>
+    <p class="fine"><b>Fine print:</b> views (elements) apply along the MIME chain: <code>text/x-a+json</code> → <code>application/json</code> → <code>text/plain</code>, so every text type gets the Source view for free. Install <code>resourcesModule</code> and provide a <code>RESOURCE_PROVIDER</code>.</p>
+  </div>
+
+  <h3>The document stack</h3>
+  <div class="flow">
+    <div><b>ResourceObject</b>A file or folder. One per path; follows renames.</div>
+    <div class="hot"><b>DataObject</b>One per file. Its text, its modified state, its lookup. <code>Savable</code> while modified.</div>
+    <div><b>MultiView editor</b>One tab per file, with an element bar: Form | JSON Source | History.</div>
+    <div><b>Elements</b>Components from any module, registered per MIME type.</div>
+  </div>
+
+  <figure class="shot wide">
+    <div class="pinned">
+      <img src="img/multiview.png" alt="A customer document open with Form, JSON Source and History element tabs, the City field changed to Lisbon and a modified dot on the tab." width="1360" height="820" loading="lazy">
+      <span class="pin" style="left:35.5%;top:8%">1</span>
+      <span class="pin" style="left:30%;top:11.4%">2</span>
+      <span class="pin" style="left:57%;top:31.8%">3</span>
+      <span class="pin" style="left:3.8%;top:4.3%">4</span>
+    </div>
+    <ol class="pin-notes">
+      <li><b class="n">1</b><span>The modified dot: the DataObject's text differs from the saved text.</span></li>
+      <li><b class="n">2</b><span>Elements: Form and History from <code>crm.editor</code>, JSON Source built in.</span></li>
+      <li><b class="n">3</b><span>An edit is an undoable step of this element.</span></li>
+      <li><b class="n">4</b><span>Save and Save All lit up because a <code>Savable</code> exists.</span></li>
+    </ol>
+  </figure>
+
+  <h3>Registering a file type</h3>
+  <code-sample lang="ts" file="projects/crm/editor/src/lib/editor-module.ts (abridged)">
+    layer: mergeLayers(
+      registerMimeTypes({
+        mimeType: CUSTOMER_MIME_TYPE,            // 'text/x-crm-customer+json'
+        suffixes: ['.customer.json'],
+        displayName: 'Customer',
+        icon: 'users',
+      }),
+      registerDataObjectFactory(CUSTOMER_MIME_TYPE, () =>
+        documents().then((m) => (resource: ResourceObject) => new m.CustomerDataObject(resource)),
+      ),
+      registerMultiViewElements(
+        {
+          id: 'form',
+          mimeType: CUSTOMER_MIME_TYPE,
+          displayName: 'Form',
+          position: 100,
+          component: () => elements().then((m) => m.CustomerForm),
+        },
+        { id: 'source', mimeType: CUSTOMER_MIME_TYPE, displayName: 'JSON Source', position: 1000, component: textSourceElement },
+      ),
+    ),
+  </code-sample>
+
+  <h3>Inside an element</h3>
+  <code-sample lang="ts">
+    const ctx = inject(MultiViewElementContext);
+    ctx.dataObject.text();                 // the shared text, a signal
+    ctx.dataObject.setText(next);          // every element follows
+    ctx.undoRedo.addEdit(edit);            // this element's undo stack
+    ctx.toolbar.set([...]);                // buttons in the element bar
+  </code-sample>
+  <p>A custom DataObject can parse the text and put the parsed object in its lookup, so the Navigator and Properties follow the editor too. CRM Studio's <code>CustomerDataObject</code> overrides <code>label()</code>, <code>setText()</code> and <code>save()</code>, which validates and writes to the repository before writing the file.</p>
+
+  <h3>Opening a file from code</h3>
+  <code-sample lang="ts">
+    const data = await inject(DataObjects).findPath('/notes/todo.txt');
+    await data?.open();     // activates the existing editor if there is one
+  </code-sample>
+
+  <h3>Where files live</h3>
+  <code-sample lang="ts" file="projects/crm/app/src/app/studio.ts (excerpt)">
+    providers: [
+      {
+        provide: RESOURCE_PROVIDER,
+        useFactory: () =>
+          new StorageResourceProvider(inject(StorageService), 'crm-studio.files', SAMPLE_FILES),
+      },
+    ],
+  </code-sample>
+  <p><code>StorageResourceProvider</code> keeps files in IndexedDB; <code>MemoryResourceProvider</code> is for tests. Write your own provider to edit files on a server.</p>
+
+  <div class="box teaser">
+    <span class="label"><svg aria-hidden="true"><use href="#i-brain"/></svg>Brain teaser</span>
+    <p>The <code>crm.reports</code> plugin adds an <b>Insights</b> element to customer documents. It doesn't import <code>crm.editor</code>. What does it need to know? (Answer: only the MIME type string, which lives in the shared <code>@crm/model</code>.)</p>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li>MIME type → DataObject factory → MultiView elements: three registrations make a document type.</li>
+      <li>One DataObject per file; every element edits the same text.</li>
+      <li>Save, Save All, the close prompt and undo come from the resources module.</li>
+      <li>Syntax colours come from tokenizers registered per MIME type.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch9" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 10 -->
+<section class="chapter" id="ch10" aria-labelledby="ch10-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 10</div>
+    <h2 id="ch10-title">Options, Themes and Branding</h2>
+    <p class="tagline">Make it yours.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>Your<br>logo<br>here!</span></div>
+    <div class="kicker">Rebrand in one object</div>
+    <h3>Branding</h3>
+    <p class="pitch">Your name on the title bar. Your colours on every button. Your words in every message. Without forking a single platform file.</p>
+    <ul class="features">
+      <li>Name, version, tagline, favicon and splash</li>
+      <li>Colour tokens per theme</li>
+      <li>Override any message, in any language</li>
+      <li>Replace or add icons</li>
+      <li>Contrast checked against WCAG 2.2 AA</li>
+    </ul>
+    <blockquote>"Legal asked for the bell to say 'All quiet on the help desk'. It took one line."<cite>Marco, fictional, still waiting for his VPN fix</cite></blockquote>
+    <p class="fine"><b>Fine print:</b> colours change in tokens, never in component CSS. Users still choose light, dark, high contrast, density and font size in Tools › Options › Appearance; your tokens apply on top.</p>
+  </div>
+
+  <h3>Lighthouse's branding</h3>
+  <code-file src="lighthouse/branding.ts" start="/** Lighthouse"></code-file>
+  <p>Accent, focus ring and selection: three tokens per theme turned teal CRM Studio into orange Lighthouse. Check them in a unit test, as CRM Studio does:</p>
+  <code-sample lang="ts">
+    expect(checkContrast({ ...LIGHT_TOKENS, ...LIGHTHOUSE.tokens?.light })).toEqual([]);
+    expect(checkContrast({ ...DARK_TOKENS, ...LIGHTHOUSE.tokens?.dark })).toEqual([]);
+  </code-sample>
+  <p class="margin-note">An empty array means every pair passes: text 4.5:1, focus rings and control borders 3:1.</p>
+
+  <figure class="shot wide">
+    <img src="img/dark.png" alt="CRM Studio in the dark theme with the Sales Dashboard open." width="1360" height="820" loading="lazy">
+    <figcaption>The same app in the dark theme. Nobody wrote dark-mode CSS for the dashboard; it uses the tokens.</figcaption>
+  </figure>
+
+  <h3>An options page</h3>
+  <figure class="shot">
+    <img src="img/lighthouse-options.png" alt="Tools › Options with a Help Desk category showing 'Ask before solving tickets'." width="1360" height="760" loading="lazy">
+  </figure>
+  <code-file src="lighthouse/desk-options.ts" start="export class DeskOptions"></code-file>
+  <p>A panel implements <code>OptionsPanel</code>: <code>load</code>, <code>isChanged</code>, <code>isValid</code>, <code>apply</code>, <code>cancel</code>. Keep edits in signals; the dialog's OK and Apply buttons read <code>isChanged()</code> and <code>isValid()</code>, so they must read signals only. Register it with:</p>
+  <code-file src="lighthouse/desk-module.ts" start="registerOptionsCategories" until="  ),"></code-file>
+  <p>Preferences are signals with <code>set()</code> and <code>reset()</code>, saved through <code>StorageService</code>:</p>
+  <code-sample lang="ts">
+    const confirm = inject(PreferencesService).forModule('desk.ui').get('confirmSolve', true);
+    if (confirm()) { … }
+  </code-sample>
+  <p>The options dialog has a search box, and Quick Search finds options pages by their <code>keywords</code>.</p>
+
+  <div class="box careful">
+    <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
+    <ul>
+      <li>Never touch <code>localStorage</code>, <code>sessionStorage</code> or <code>indexedDB</code> directly. Use <code>StorageService</code> or preferences; ESLint will stop you anyway.</li>
+      <li>Borders: <code>--mp-color-control-border</code> for anything a user operates, <code>--mp-color-border</code> for dividers.</li>
+      <li>Check boxes and radio buttons are styled globally from the tokens. Don't restyle them in components.</li>
+      <li>Accessible names use <code>parseMnemonic(label).text</code>, never a label with <code>&amp;</code> in it.</li>
+    </ul>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li><code>bootstrapMeridian({ branding })</code>: name, tokens, messages, icons, favicon, splash.</li>
+      <li><code>checkContrast</code> keeps your colours accessible.</li>
+      <li>Options panels are components implementing <code>OptionsPanel</code>, registered by category.</li>
+      <li><code>PreferencesService.forModule(id).get(key, default)</code> is a saved signal.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch10" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 11 -->
+<section class="chapter" id="ch11" aria-labelledby="ch11-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 11</div>
+    <h2 id="ch11-title">Plugins</h2>
+    <p class="tagline">Ship features after you ship.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>No<br>reload!</span></div>
+    <div class="kicker">Act now! Install later!</div>
+    <h3>Runtime Plugins</h3>
+    <p class="pitch">Build a module separately, list it in a catalogue, and let users install it from Tools › Plugins while the app runs. Menus, windows, options and editor views appear on the spot, and vanish on uninstall.</p>
+    <ul class="features">
+      <li>Native Federation remotes</li>
+      <li>Shared singletons: same Angular, same Lookup</li>
+      <li>Integrity hashes checked before any code runs</li>
+      <li>Licence acceptance and dependency preview</li>
+      <li>Enable, disable, update, uninstall</li>
+    </ul>
+    <div class="coupon"><span>Page reloads required</span><span class="price">0</span></div>
+    <p class="fine"><b>Fine print:</b> catalogues must be allow-listed in <code>bootstrapMeridian({ catalogs })</code>, and a plugin's <code>remoteEntry</code> must come from its catalogue's origin. Read <code>docs/guide/security.md</code> before you publish one.</p>
+  </div>
+
+  <h3>From catalogue to menu bar</h3>
+  <ol class="steps">
+    <li><b>Catalogue</b>The app fetches an allow-listed <code>catalog.json</code>.</li>
+    <li><b>Preview</b>The user picks a plugin; the wizard lists what will be installed.</li>
+    <li><b>Licence</b>The user accepts it.</li>
+    <li><b>Verify</b>The <code>remoteEntry.json</code> hash must match <code>integrity</code>.</li>
+    <li><b>Load</b>The exposed <code>./plugin</code> module's descriptor is resolved like any other.</li>
+    <li><b>Contribute</b>Its layer joins the registry. New menus appear.</li>
+  </ol>
+  <figure class="shot">
+    <img src="img/plugin-install.png" alt="The Plugins window with CRM Reports available, and the Install CRM Reports wizard listing the plugin to install." width="1360" height="820" loading="lazy">
+  </figure>
+  <figure class="shot wide">
+    <img src="img/dashboard.png" alt="The Sales Dashboard from the CRM Reports plugin: revenue, orders, average order and open orders, with bar charts." width="1360" height="820" loading="lazy">
+    <figcaption>Thirty seconds later: a Reports menu and the Sales Dashboard, from a bundle built and served separately on port 4311.</figcaption>
+  </figure>
+
+  <h3>The plugin's descriptor</h3>
+  <code-sample lang="ts" file="projects/crm/plugin-reports/src/plugin.ts (abridged)">
+    export const plugin = defineModule({
+      id: 'crm.reports',
+      displayName: 'CRM Reports',
+      version: '0.1.0',
+      dependencies: { 'meridian.core': '^0.1.0', 'meridian.windows': '^0.1.0', 'crm.model': '^0.1.0' /* … */ },
+      layer: mergeLayers(
+        { Menu: [submenu('Reports', '&Reports', 700)] },
+        registerViews({
+          id: 'crm.reports.dashboard',
+          component: () => import('./dashboard').then((m) => m.SalesDashboard),
+          mode: 'editor',
+          displayName: 'Sales Dashboard',
+          menuPath: 'Menu/Reports',
+        }),
+        registerMultiViewElements({
+          id: 'insights',
+          mimeType: CUSTOMER_MIME_TYPE,           // an element on another module's editor
+          displayName: 'Insights',
+          position: 1500,
+          component: () => import('./insights').then((m) => m.CustomerInsights),
+        }),
+      ),
+    });
+  </code-sample>
+  <p>Exactly the same <code>defineModule</code> as chapter 2. The only difference is where it is built.</p>
+
+  <h3>Build it as a remote</h3>
+  <code-sample lang="js" file="federation.config.mjs">
+    export default withNativeFederation({
+      name: 'acme-my-plugin',
+      exposes: { './plugin': './projects/acme/my-plugin/src/plugin.ts' },
+      shared: shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
+      sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@meridian/*', '@crm/*']).get(),
+      features: { ignoreUnusedDeps: true, integrityHashes: true },
+    });
+  </code-sample>
+
+  <h3>List it in a catalogue</h3>
+  <code-sample lang="json" file="catalog.json">
+    {
+      "plugins": [
+        {
+          "id": "acme.myplugin",
+          "version": "1.0.0",
+          "displayName": "My Plugin",
+          "description": "What it does.",
+          "provider": "Acme",
+          "licence": { "name": "MIT", "text": "…" },
+          "dependencies": { "meridian.core": "^0.1.0", "meridian.windows": "^0.1.0" },
+          "remoteEntry": "my-plugin/remoteEntry.json",
+          "exposedModule": "./plugin",
+          "integrity": "sha384-…"
+        }
+      ]
+    }
+  </code-sample>
+
+  <div class="box qa">
+    <span class="label"><svg aria-hidden="true"><use href="#i-q"/></svg>No silly questions</span>
+    <dl>
+      <dt>Can a plugin add a panel that needs two other modules?</dt>
+      <dd>Yes, with an <code>activation: 'eager'</code> bridge module. It switches itself on whenever all its dependencies are enabled. CRM Studio's <code>crm.reports.navigatorbridge</code> adds a Sales Trend panel to the Navigator only while both the Navigator and Reports are installed.</dd>
+      <dt>Do plugins come back after a reload?</dt>
+      <dd>Yes. Installed plugins reload at startup, before the layout is restored, through a <code>StartupTask</code>.</dd>
+      <dt>Can I call <code>loadRemoteModule</code> myself?</dt>
+      <dd>Not from platform code: shared bundles have their own copy. The app hands the federation runtime to <code>FederationPluginLoader</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li>A plugin is a module exposed as <code>./plugin</code> from a Native Federation remote.</li>
+      <li>Everything is a shared singleton, so plugins see the same Lookup and registry.</li>
+      <li>Catalogues are allow-listed; integrity is checked before code runs.</li>
+      <li>Install, enable, disable and uninstall happen without a reload.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch11" aria-pressed="false">I've got this</button>
+</section>

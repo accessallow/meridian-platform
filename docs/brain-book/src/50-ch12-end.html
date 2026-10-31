@@ -1,0 +1,346 @@
+<!-- ===================================================================== 12 -->
+<section class="chapter" id="ch12" aria-labelledby="ch12-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 12</div>
+    <h2 id="ch12-title">Testing and the Quality Gate</h2>
+    <p class="tagline">Sleep at night.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>No<br>mocks!</span></div>
+    <div class="kicker">Clinically shown to reduce 2 a.m. pages</div>
+    <h3>createTestPlatform()</h3>
+    <p class="pitch">Boot a real, headless Meridian with exactly the modules you name. Real Lookup, real registry, real actions. In-memory storage, silent logs, no browser.</p>
+    <ul class="features">
+      <li>Test behaviour through public APIs</li>
+      <li>Simulate selection with one line</li>
+      <li>Check descriptors against <code>package.json</code></li>
+      <li>Playwright with axe for everything with pixels</li>
+    </ul>
+    <p class="fine"><b>Fine print:</b> the test platform installs only the modules you pass. Include their dependencies, starting with <code>coreModule</code>. A module whose dependency is missing is refused, and you will get confusing empty results.</p>
+  </div>
+
+  <h3>Lighthouse's Solve action, tested</h3>
+  <div class="annotated wide">
+    <code-file src="lighthouse/desk.spec.ts" start="// The Solve action alone" until="describe('Lighthouse branding'"></code-file>
+    <ol class="notes">
+      <li>A tiny module holding only the action under test, so the test needs no windows.</li>
+      <li>Real modules, dependencies included.</li>
+      <li>Preferences are signals: switch the confirmation off.</li>
+      <li>Fake a selection: an <code>InstanceContent</code> behind the active lookup.</li>
+      <li>Enablement is a signal. Assert before and after.</li>
+      <li><code>perform</code> by id, then check the store.</li>
+    </ol>
+  </div>
+  <p>And the branding promise from chapter 10, kept:</p>
+  <code-file src="lighthouse/desk.spec.ts" start="describe('Lighthouse branding'"></code-file>
+  <p>Both tests pass on the sample in this repository.</p>
+
+  <h3>The one-line descriptor test</h3>
+  <code-sample lang="ts">
+    import packageJson from '../../package.json';
+
+    it('matches its package', () => {
+      expectDescriptorMatchesPackage(deskModule, packageJson);
+    });
+  </code-sample>
+  <p>It fails the build the day someone adds a dependency to the descriptor and forgets <code>package.json</code>, or the other way round.</p>
+
+  <h3>Pixels go to Playwright</h3>
+  <p>jsdom has no layout, no focus geometry and no drag and drop. Anything that needs those is an end-to-end test against the dev server. A Lighthouse one would look like this:</p>
+  <code-sample lang="ts" file="e2e/lighthouse.spec.ts (sketch)">
+    test('solves a ticket from its context menu', async ({ page }) => {
+      await page.goto('/');
+      const tree = page.getByRole('tree', { name: 'Tickets' });
+      await tree.getByRole('treeitem', { name: 'New', exact: true }).click();
+      await page.keyboard.press('ArrowRight');
+      await tree.getByRole('treeitem', { name: /haunted/ }).click({ button: 'right' });
+      await page.locator('.mp-context-menu').getByRole('menuitem', { name: /Solve/ }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Yes' }).click();
+      await expect(page.getByText('Solved 1 ticket(s)')).toBeVisible();
+    });
+  </code-sample>
+  <p class="margin-note">Query by role and name, like a screen reader would. If the test can't find it, neither can your users.</p>
+
+  <h3>The quality gate: <code>npm run ci</code></h3>
+  <div class="pipeline" role="list" aria-label="CI steps in order">
+    <span role="listitem">format:check</span><i aria-hidden="true">→</i>
+    <span role="listitem">lint</span><i aria-hidden="true">→</i>
+    <span role="listitem">typecheck</span><i aria-hidden="true">→</i>
+    <span role="listitem">boundaries:selftest</span><i aria-hidden="true">→</i>
+    <span role="listitem">boundaries</span><i aria-hidden="true">→</i>
+    <span role="listitem">test:coverage</span><i aria-hidden="true">→</i>
+    <span role="listitem">build</span><i aria-hidden="true">→</i>
+    <span role="listitem">e2e</span>
+  </div>
+  <ul>
+    <li><b>lint</b> is typescript-eslint <code>strictTypeChecked</code> plus Angular rules, zero warnings. Every <code>eslint-disable</code> needs a <code>-- reason</code>.</li>
+    <li><b>typecheck</b> runs <code>tsc</code> over every project, the e2e suite and this book's Lighthouse sample.</li>
+    <li><b>boundaries</b> enforces package-name imports, declared dependencies, no platform→app imports and no cycles. Its self-test proves every rule still fires.</li>
+    <li><b>test:coverage</b> holds core, ui and actions at 90%.</li>
+  </ul>
+
+  <div class="box qa">
+    <span class="label"><svg aria-hidden="true"><use href="#i-q"/></svg>No silly questions</span>
+    <dl>
+      <dt>How do I test a reload?</dt>
+      <dd>Boot a second platform with the same storage: call <code>TestBed.resetTestingModule()</code>, then <code>createTestPlatform</code> again with the first one's <code>storage</code>.</dd>
+      <dt>Do views need anything special?</dt>
+      <dd>Provide <code>provideMeridianWindows()</code>, install <code>windowsModule</code> and <code>actionsModule</code>, <code>await windows.restore()</code>, and render <code>Workspace</code> so components get created.</dd>
+      <dt>Dialogs in tests?</dt>
+      <dd>They render in the CDK overlay on <code>document.body</code>. Poll until they appear, and close leftovers with <code>DialogDisplayer.closeAll()</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li><code>createTestPlatform({ modules, providers })</code> boots the real thing, headless.</li>
+      <li>Simulate selection with <code>globalContext.setActiveLookup(new AbstractLookup(content))</code>.</li>
+      <li>Layout, focus and drag and drop belong in Playwright.</li>
+      <li><code>npm run ci</code> is the definition of done. Every bug fix comes with a test that fails without it.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch12" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 13 -->
+<section class="chapter" id="ch13" aria-labelledby="ch13-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 13</div>
+    <h2 id="ch13-title">Lighthouse, Assembled</h2>
+    <p class="tagline">The whole app, and your next moves.</p>
+  </div>
+
+  <h3>The module map</h3>
+  <figure class="diagram wide">
+    <div class="scroll-x">
+    <svg class="diagram-svg" viewBox="0 0 900 330" role="img" aria-labelledby="mm-t mm-d" style="min-width:620px">
+      <title id="mm-t">Lighthouse's modules and what they depend on</title>
+      <desc id="mm-d">desk.ui and desk.data.memory both depend on desk.model. desk.ui also depends on platform libraries: actions, dialogs, notifications, nodes, windows, explorer and options. Everything depends on meridian.core. A future desk.data.rest would depend only on desk.model.</desc>
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="box-y" x="40" y="30" width="230" height="64" rx="6"/>
+      <text x="155" y="58" text-anchor="middle" font-weight="700">desk.ui</text>
+      <text x="155" y="80" text-anchor="middle" font-size="13">view · nodes · actions · options</text>
+      <rect class="box-y" x="335" y="30" width="230" height="64" rx="6"/>
+      <text x="450" y="58" text-anchor="middle" font-weight="700">desk.data.memory</text>
+      <text x="450" y="80" text-anchor="middle" font-size="13">MemoryTicketStore</text>
+      <rect class="box-s" x="630" y="30" width="230" height="64" rx="6" stroke-dasharray="6 4"/>
+      <text x="745" y="58" text-anchor="middle" font-weight="700">desk.data.rest</text>
+      <text x="745" y="80" text-anchor="middle" font-size="13">your turn, exercise 2</text>
+      <rect class="box-y" x="335" y="150" width="230" height="56" rx="6"/>
+      <text x="450" y="183" text-anchor="middle" font-weight="700">desk.model</text>
+      <rect class="box-t" x="40" y="150" width="230" height="56" rx="6"/>
+      <text x="155" y="175" text-anchor="middle" font-size="13">actions · dialogs · notifications</text>
+      <text x="155" y="195" text-anchor="middle" font-size="13">nodes · windows · explorer · options</text>
+      <rect class="box-t" x="230" y="260" width="440" height="50" rx="6"/>
+      <text x="450" y="290" text-anchor="middle" font-weight="700">meridian.core</text>
+      <path class="wire" d="M155 94 V150" marker-end="url(#ah2)"/>
+      <path class="wire" d="M240 94 L380 150" marker-end="url(#ah2)"/>
+      <path class="wire" d="M450 94 V150" marker-end="url(#ah2)"/>
+      <path class="wire" d="M745 94 L520 150" marker-end="url(#ah2)"/>
+      <path class="wire" d="M450 206 V260" marker-end="url(#ah2)"/>
+      <path class="wire" d="M155 206 L300 260" marker-end="url(#ah2)"/>
+      <text class="hand-t" x="600" y="140" font-size="20">arrows point at</text>
+      <text class="hand-t" x="600" y="162" font-size="20">what you depend on</text>
+    </svg>
+    </div>
+    <figcaption>Nothing depends on <code>desk.ui</code> or on a data module. Either can be replaced without touching the rest.</figcaption>
+  </figure>
+
+  <h3>Every file</h3>
+  <table class="ref tabular">
+    <thead><tr><th>File</th><th>Lines</th><th>What's in it</th><th>Chapter</th></tr></thead>
+    <tbody>
+      <tr><td><code>model.ts</code></td><td>42</td><td><code>Ticket</code>, <code>TicketStore</code>, the folder name, <code>desk.model</code></td><td>2, 3</td></tr>
+      <tr><td><code>memory-store.ts</code></td><td>71</td><td>Seed data, <code>MemoryTicketStore</code>, <code>desk.data.memory</code></td><td>2, 3</td></tr>
+      <tr><td><code>desk-module.ts</code></td><td>52</td><td>The layer of <code>desk.ui</code></td><td>4</td></tr>
+      <tr><td><code>actions.ts</code></td><td>65</td><td>New Ticket and Solve</td><td>5, 8</td></tr>
+      <tr><td><code>tickets-view.ts</code></td><td>33</td><td>The Tickets window</td><td>6</td></tr>
+      <tr><td><code>ticket-nodes.ts</code></td><td>120</td><td>Schema, <code>TicketNode</code>, children, the tree</td><td>7</td></tr>
+      <tr><td><code>ticket-panel.ts</code></td><td>32</td><td>The Navigator panel</td><td>7</td></tr>
+      <tr><td><code>desk-options.ts</code></td><td>44</td><td>The options page</td><td>10</td></tr>
+      <tr><td><code>branding.ts</code></td><td>13</td><td>Name, colours, messages</td><td>10</td></tr>
+      <tr><td><code>main.ts</code></td><td>22</td><td><code>bootstrapMeridian</code></td><td>2</td></tr>
+      <tr><td><code>desk.spec.ts</code></td><td>71</td><td>The Solve and contrast tests</td><td>12</td></tr>
+    </tbody>
+  </table>
+  <p>They live in <code>docs/brain-book/lighthouse/</code>. <code>npm run typecheck</code> compiles them, and <code>npm run lint</code> lints them, so this book's code can't quietly rot.</p>
+
+  <figure class="shot">
+    <img src="img/lighthouse-solved.png" alt="Lighthouse after solving the new coffee machine ticket: it moved to the Solved folder and a 'Solved 1 ticket(s)' toast shows." width="1360" height="760" loading="lazy">
+    <figcaption>File a ticket, solve it, watch it move to Solved, get the toast. The bell counts it.</figcaption>
+  </figure>
+
+  <h3>Your turn</h3>
+  <div class="box pencil">
+    <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Five upgrades, easiest first</span>
+    <ol>
+      <li><b>Reopen.</b> Chapter 7's pencil exercise. Add it to <code>registerActions</code>.</li>
+      <li><b>A REST store.</b> A <code>desk.data.rest</code> module whose service <code>supersedes: ['desk.data.memory.store']</code> and is <code>enabledByDefault: false</code>. Enable it in Tools › Plugins and watch the tree switch (chapter 3).</li>
+      <li><b>Find tickets.</b> A <code>QuickSearchProvider</code> that matches titles and selects the ticket (chapter 5). CRM's <code>CustomerSearch</code> is a model.</li>
+      <li><b>Tickets as documents.</b> A <code>text/x-desk-ticket+json</code> MIME type, a <code>TicketDataObject</code> and a Form element, with the JSON Source free (chapter 9).</li>
+      <li><b>An SLA plugin.</b> A remote that adds a "Breached" Navigator panel for tickets older than two days, installed from a catalogue (chapter 11).</li>
+    </ol>
+    <details class="answer"><summary>Hint for number 2</summary><div>
+      <code-sample lang="ts">
+        export const deskRestModule = defineModule({
+          id: 'desk.data.rest',
+          displayName: 'Desk Data (REST)',
+          version: '1.0.0',
+          enabledByDefault: false,
+          dependencies: { 'meridian.core': '^0.1.0', 'desk.model': '^1.0.0' },
+          services: [
+            {
+              id: 'desk.data.rest.store',
+              token: TicketStore,
+              useClass: RestTicketStore,
+              supersedes: ['desk.data.memory.store'],
+            },
+          ],
+        });
+      </code-sample>
+      <p>The tree is built from <code>injectLookup</code> once, in the view's constructor. To follow the swap live, switch <code>TicketsView</code> to <code>lookupSignal(TicketStore)</code> and rebuild the tree in a <code>computed</code>, as CRM Studio's <code>CustomersExplorer</code> does.</p>
+    </div></details>
+  </div>
+
+  <div class="sticky">To turn Lighthouse into a real workspace app: generate one library per module (the recipe is in <code>CLAUDE.md</code>), give each a <code>package.json</code>, and an application project whose <code>main.ts</code> is the one above.</div>
+
+  <button class="done-toggle" type="button" data-ch="ch13" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== exam -->
+<section class="chapter" id="exam" aria-labelledby="exam-title">
+  <div class="chapter-head">
+    <div class="num">Final exam</div>
+    <h2 id="exam-title">Ten questions, no peeking</h2>
+    <p class="tagline">Pass mark: 7. Bragging rights: 10.</p>
+  </div>
+  <form class="quiz" id="quiz">
+    <fieldset data-answer="b"><legend>1. Module A needs module B's service. What should A import?</legend>
+      <label><input type="radio" name="q1" value="a"> B's implementation class</label>
+      <label><input type="radio" name="q1" value="b"> The capability token from the API module</label>
+      <label><input type="radio" name="q1" value="c"> Nothing; it uses <code>window.services</code></label>
+      <p class="why">Depend on the API module that defines the token, never on the module that implements it.</p>
+    </fieldset>
+    <fieldset data-answer="c"><legend>2. Where does the code of a registered view load?</legend>
+      <label><input type="radio" name="q2" value="a"> At startup, with the module</label>
+      <label><input type="radio" name="q2" value="b"> When the module is enabled</label>
+      <label><input type="radio" name="q2" value="c"> When the view is first shown</label>
+      <p class="why">The <code>component</code> is an <code>import()</code> factory. It runs on first show.</p>
+    </fieldset>
+    <fieldset data-answer="a"><legend>3. Your action is greyed out even though a ticket is selected. Which is the likeliest cause?</legend>
+      <label><input type="radio" name="q3" value="a"> The node doesn't put the ticket in its lookup (no <code>token</code>)</label>
+      <label><input type="radio" name="q3" value="b"> The action has no icon</label>
+      <label><input type="radio" name="q3" value="c"> The menu folder doesn't exist yet</label>
+      <p class="why">Context-aware actions look for their key in the global context. A <code>BeanNode</code> needs <code>token: Ticket</code> in its schema to publish it.</p>
+    </fieldset>
+    <fieldset data-answer="b"><legend>4. Which shortcut is safe to bind?</legend>
+      <label><input type="radio" name="q4" value="a"> <kbd>Ctrl+N</kbd></label>
+      <label><input type="radio" name="q4" value="b"> <kbd>Ctrl+Alt+N</kbd></label>
+      <label><input type="radio" name="q4" value="c"> <kbd>Ctrl+W</kbd></label>
+      <p class="why">Browsers keep <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd> and <kbd>Ctrl+W</kbd>. Meridian's convention for New… is <kbd>Ctrl+Alt+N</kbd>.</p>
+    </fieldset>
+    <fieldset data-answer="c"><legend>5. Copy should copy nodes in your tree and text in your editor. You…</legend>
+      <label><input type="radio" name="q5" value="a"> Write two Copy actions</label>
+      <label><input type="radio" name="q5" value="b"> Check the active view's type inside one action</label>
+      <label><input type="radio" name="q5" value="c"> Put a <code>CallbackKeys.copy</code> handler in each view's <code>actionMap</code></label>
+      <p class="why">Copy is a callback action. Each view supplies its own handler; explorer views do it for you.</p>
+    </fieldset>
+    <fieldset data-answer="a"><legend>6. You enable a module whose service <code>supersedes</code> the one your view uses. Your view…</legend>
+      <label><input type="radio" name="q6" value="a"> Switches, if it reads the service through <code>lookupSignal</code></label>
+      <label><input type="radio" name="q6" value="b"> Needs a page reload</label>
+      <label><input type="radio" name="q6" value="c"> Throws</label>
+      <p class="why">Lookup results are signals. Snapshots taken with <code>injectLookup</code> don't follow.</p>
+    </fieldset>
+    <fieldset data-answer="b"><legend>7. Where should you persist a user setting?</legend>
+      <label><input type="radio" name="q7" value="a"> <code>localStorage</code></label>
+      <label><input type="radio" name="q7" value="b"> <code>PreferencesService</code> (or <code>StorageService</code>)</label>
+      <label><input type="radio" name="q7" value="c"> A cookie</label>
+      <p class="why">Only the core storage folder touches browser storage. ESLint enforces it.</p>
+    </fieldset>
+    <fieldset data-answer="c"><legend>8. Your brand colour fails contrast on selected rows. You fix it…</legend>
+      <label><input type="radio" name="q8" value="a"> In the component's CSS</label>
+      <label><input type="radio" name="q8" value="b"> With <code>!important</code> in <code>styles.css</code></label>
+      <label><input type="radio" name="q8" value="c"> In the branding tokens, checked by <code>checkContrast</code></label>
+      <p class="why">Colours live in tokens. Components never hard-code them.</p>
+    </fieldset>
+    <fieldset data-answer="a"><legend>9. Which step happens before the window layout is restored?</legend>
+      <label><input type="radio" name="q9" value="a"> <code>StartupTask</code> services, such as reloading plugins</label>
+      <label><input type="radio" name="q9" value="b"> <code>onShowing</code> hooks</label>
+      <label><input type="radio" name="q9" value="c"> The first view's <code>onViewShowing</code></label>
+      <p class="why">Splash, settings, resolve, startup tasks, then the layout. <code>onShowing</code> runs once the window is visible.</p>
+    </fieldset>
+    <fieldset data-answer="b"><legend>10. A test of your module returns empty results for everything. First suspect?</legend>
+      <label><input type="radio" name="q10" value="a"> jsdom</label>
+      <label><input type="radio" name="q10" value="b"> A dependency module missing from <code>createTestPlatform</code>, so yours was refused</label>
+      <label><input type="radio" name="q10" value="c"> Vitest globals</label>
+      <p class="why">The test platform installs only what you pass. Start with <code>coreModule</code> and include every dependency; refusals are in <code>test.log.records()</code>.</p>
+    </fieldset>
+    <p><button type="submit" class="btn">Mark my exam</button> <button type="reset" class="btn ghost">Start again</button></p>
+    <p class="result" id="quiz-result" aria-live="polite"></p>
+  </form>
+</section>
+
+<!-- ===================================================================== cheats -->
+<section class="chapter" id="cheats" aria-labelledby="cheats-title">
+  <div class="chapter-head">
+    <div class="num">Tear-out card</div>
+    <h2 id="cheats-title">Cheat Sheet</h2>
+  </div>
+  <div class="scroll-x">
+  <table class="ref">
+    <thead><tr><th>I want to…</th><th>Write</th><th>From</th></tr></thead>
+    <tbody>
+      <tr><td>Declare a module</td><td><code>defineModule({ id, version, dependencies, … })</code></td><td>core</td></tr>
+      <tr><td>Start the app</td><td><code>bootstrapMeridian({ modules, branding })</code></td><td>shell</td></tr>
+      <tr><td>Name a capability</td><td><code>capability&lt;T&gt;('my.Thing')</code></td><td>core</td></tr>
+      <tr><td>Provide a service</td><td><code>services: [{ id, token, useClass }]</code></td><td>core</td></tr>
+      <tr><td>Use a service, live</td><td><code>lookupSignal(Token)</code></td><td>core</td></tr>
+      <tr><td>Use a service, now</td><td><code>injectLookup(Token)</code></td><td>core</td></tr>
+      <tr><td>Combine contributions</td><td><code>mergeLayers(a, b, c)</code></td><td>core</td></tr>
+      <tr><td>Add a command</td><td><code>defineAction</code> + <code>registerActions</code></td><td>actions</td></tr>
+      <tr><td>Add a top-level menu</td><td><code>{ Menu: [submenu('X', '&amp;X', 400)] }</code></td><td>actions</td></tr>
+      <tr><td>Handle Copy/Delete/Save in a view</td><td><code>view.actionMap.set(CallbackKeys.save, { perform, enabled })</code></td><td>actions</td></tr>
+      <tr><td>Add a window</td><td><code>registerViews({ id, component, mode })</code></td><td>windows</td></tr>
+      <tr><td>Open a document view</td><td><code>windows.open(id, { key, input })</code></td><td>windows</td></tr>
+      <tr><td>Show data as a tree</td><td><code>Node</code>, <code>BeanNode</code>, <code>ChildFactory</code>, <code>ExplorerManager</code>, <code>&lt;mp-tree-view&gt;</code></td><td>nodes, explorer</td></tr>
+      <tr><td>Add a Navigator panel</td><td><code>navigatorPanels({ contextType, component })</code></td><td>explorer</td></tr>
+      <tr><td>Ask the user</td><td><code>DialogDisplayer.notify(new NotifyDescriptor.Confirmation(…))</code></td><td>dialogs</td></tr>
+      <tr><td>Run a wizard</td><td><code>new WizardDescriptor({ title, panels, finish })</code></td><td>dialogs</td></tr>
+      <tr><td>Show progress</td><td><code>ProgressService.run(title, (handle) =&gt; …, { cancellable })</code></td><td>progress</td></tr>
+      <tr><td>Write a log tab</td><td><code>IOProvider.getIO('Name').out.println(…)</code></td><td>output</td></tr>
+      <tr><td>Show a toast</td><td><code>NotificationService.notify({ title, category })</code></td><td>notifications</td></tr>
+      <tr><td>Add a file type</td><td><code>registerMimeTypes</code>, <code>registerDataObjectFactory</code>, <code>registerMultiViewElements</code></td><td>resources</td></tr>
+      <tr><td>Add an options page</td><td><code>registerOptionsCategories</code>, <code>registerOptionsPanels</code></td><td>options</td></tr>
+      <tr><td>Save a setting</td><td><code>PreferencesService.forModule(id).get(key, default)</code></td><td>core</td></tr>
+      <tr><td>Test a module</td><td><code>createTestPlatform({ modules, providers })</code></td><td>testing</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Keys every Meridian user knows</h3>
+  <table class="ref">
+    <tbody>
+      <tr><td><kbd>Ctrl+I</kbd></td><td>Quick Search</td><td><kbd>Ctrl+Shift+P</kbd></td><td>Command palette</td></tr>
+      <tr><td><kbd>Alt</kbd> / <kbd>F10</kbd></td><td>Menus by keyboard</td><td><kbd>Shift+F10</kbd></td><td>Context menu</td></tr>
+      <tr><td><kbd>Ctrl+F6</kbd></td><td>Next window</td><td><kbd>Shift+Escape</kbd></td><td>Maximise</td></tr>
+      <tr><td><kbd>Ctrl+Alt+W</kbd></td><td>Close</td><td><kbd>Ctrl+Alt+S</kbd></td><td>Options</td></tr>
+      <tr><td><kbd>Ctrl+K Ctrl+S</kbd></td><td>Keyboard shortcuts</td><td><kbd>F2</kbd></td><td>Rename</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Where to read more</h3>
+  <ul>
+    <li><code>docs/guide/</code>: the reference guides, one per subsystem.</li>
+    <li><code>docs/adr/</code>: why the platform is built the way it is.</li>
+    <li><code>CLAUDE.md</code>: the house rules, recipes and gotchas.</li>
+    <li><code>projects/crm/</code>: a complete application to borrow from.</li>
+  </ul>
+</section>
+
+<footer class="colophon">
+  <p>The Meridian Brain Book, edition 0.1, for Meridian Platform 0.1. Screenshots are of Meridian CRM Studio and the Lighthouse sample, taken with Playwright. The book is built from <code>docs/brain-book/src/</code> by <code>node docs/brain-book/build.mjs</code>; code marked ✓ compiled is pulled from <code>docs/brain-book/lighthouse/</code> at build time. All testimonials are from fictional people. No printers were harmed.</p>
+</footer>
+
+</main>

@@ -1,0 +1,430 @@
+<!-- ===================================================================== 1 -->
+<section class="chapter" id="ch1" aria-labelledby="ch1-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 1</div>
+    <h2 id="ch1-title">Welcome to the Workbench</h2>
+    <p class="tagline">Desktop power, browser address.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>No<br>install!</span></div>
+    <div class="kicker">Introducing</div>
+    <h3>Meridian Platform</h3>
+    <p class="pitch">Everything a serious desktop application needs, already built, already accessible, already tested. You bring the business. We bring the workbench.</p>
+    <ul class="features">
+      <li>Docking windows that float, split, slide and remember</li>
+      <li>Menus, toolbars, mnemonics and rebindable keys</li>
+      <li>Trees, tables and a live property sheet</li>
+      <li>Documents with undo, Save All and "Save changes?"</li>
+      <li>Wizards, progress, output and notifications</li>
+      <li>Plugins your users install at runtime</li>
+      <li>Light, dark and high-contrast themes, WCAG 2.2 AA</li>
+      <li>Your brand on all of it, without forking a line</li>
+    </ul>
+    <blockquote>"We used to spend the first six months of every product building docking windows. Now we spend them on the product."<cite>Imaginary team lead, Imaginary Corp.</cite></blockquote>
+    <p class="fine"><b>Fine print:</b> Meridian is an Angular 22 library set. Standalone components, signals and zoneless change detection only. Batteries included; opinions also included.</p>
+  </div>
+
+  <h3>Take the tour: Meridian CRM Studio</h3>
+  <p>The repository ships a full sample application. Run <code>npm start</code> and open <code>http://localhost:4200</code>. Here it is with a customer selected:</p>
+
+  <figure class="shot wide">
+    <div class="pinned">
+      <img src="img/selection.png" alt="CRM Studio with the Customers tree, the Navigator showing Ada Knuth's orders, the Welcome page and the Properties sheet." width="1360" height="820" loading="lazy">
+      <span class="pin" style="left:3%;top:1.6%">1</span>
+      <span class="pin" style="left:22%;top:4.4%">2</span>
+      <span class="pin" style="left:80.5%;top:4.4%">3</span>
+      <span class="pin" style="left:15%;top:32%">4</span>
+      <span class="pin" style="left:15%;top:72%">5</span>
+      <span class="pin" style="left:50%;top:45%">6</span>
+      <span class="pin" style="left:88%;top:40%">7</span>
+      <span class="pin" style="left:97%;top:97.4%">8</span>
+    </div>
+    <ol class="pin-notes">
+      <li><b class="n">1</b><span>Menu bar. Every item is an <b>action</b> in a <b>layer</b> folder. Press <kbd>Alt</kbd> for mnemonics.</span></li>
+      <li><b class="n">2</b><span>Toolbars. Users hide and reorder buttons.</span></li>
+      <li><b class="n">3</b><span>Quick Search, <kbd>Ctrl+I</kbd>. Finds actions, windows, options and customers.</span></li>
+      <li><b class="n">4</b><span>An <b>explorer</b> view: <b>nodes</b> in a tree. Select one and watch 5 and 7.</span></li>
+      <li><b class="n">5</b><span>The <b>Navigator</b>. It never heard of the explorer, yet it follows it. (Chapter 3 explains.)</span></li>
+      <li><b class="n">6</b><span>The editor area. Documents open here as tabs.</span></li>
+      <li><b class="n">7</b><span><b>Properties</b>: edit the selection, live.</span></li>
+      <li><b class="n">8</b><span>The notification bell.</span></li>
+    </ol>
+  </figure>
+
+  <p>Every one of those features is a <mark>module contribution</mark>. The CRM code contains no docking code, no menu code and no property-sheet code. It contains customers.</p>
+
+  <h3>How the pieces stack up</h3>
+  <div class="stack" role="list" aria-label="Meridian layers, from your app at the top to the browser at the bottom">
+    <div class="layer you" role="listitem"><b>Your app</b><div class="chips"><span class="chip">desk.model</span><span class="chip">desk.data.memory</span><span class="chip">desk.ui</span><span class="chip">branding</span></div></div>
+    <div class="layer opt" role="listitem"><b>Optional libraries</b><div class="chips"><span class="chip">nodes</span><span class="chip">explorer</span><span class="chip">resources</span><span class="chip">options</span><span class="chip">output</span><span class="chip">plugins</span></div></div>
+    <div class="layer core" role="listitem"><b>Always installed</b><div class="chips"><span class="chip">core</span><span class="chip">ui</span><span class="chip">actions</span><span class="chip">windows</span><span class="chip">dialogs</span><span class="chip">progress</span><span class="chip">notifications</span><span class="chip">shell</span></div></div>
+    <div class="layer base" role="listitem"><b>Underneath</b><div class="chips"><span class="chip">Angular 22</span><span class="chip">Angular CDK</span><span class="chip">Native Federation</span><span class="chip">IndexedDB</span></div></div>
+  </div>
+  <p class="small">Each box is a library with its own <code>package.json</code>. A library imports another only by package name, and only if it declares it. <code>npm run boundaries</code> enforces that, so the picture stays true.</p>
+
+  <h3>Meet Lighthouse, the app you will build</h3>
+  <p>A help desk. Tickets come in, get worked on, get solved. It is small enough to fit in this book and big enough to use every big idea. By chapter 13 it looks like this:</p>
+  <figure class="shot">
+    <img src="img/lighthouse.png" alt="Lighthouse Help Desk: a Tickets tree with New, Open and Solved folders, the Navigator showing ticket T-001, and the Properties sheet." width="1360" height="760" loading="lazy">
+    <figcaption>Lighthouse Help Desk, running. Orange is its brand colour. Everything you see here is about 500 lines of code you will write, comments included.</figcaption>
+  </figure>
+
+  <table class="ref">
+    <thead><tr><th>Chapter</th><th>Lighthouse gets…</th></tr></thead>
+    <tbody>
+      <tr><td>2 Modules</td><td>Three modules and a <code>main.ts</code></td></tr>
+      <tr><td>3 Lookup</td><td>A <code>TicketStore</code> any module can find</td></tr>
+      <tr><td>4 The Layer</td><td>A Tickets menu, a Desk toolbar, a window, a panel and options, all as data</td></tr>
+      <tr><td>5 Actions</td><td>New Ticket and Solve</td></tr>
+      <tr><td>6–7 Windows, Nodes</td><td>The Tickets tree, Properties and a Navigator panel</td></tr>
+      <tr><td>8 Dialogs</td><td>"What is the problem?", "Solve 1 ticket?", a toast</td></tr>
+      <tr><td>10 Branding</td><td>Its own name, colours and an options page</td></tr>
+      <tr><td>12 Testing</td><td>A headless test of the Solve action</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Where it comes from</h3>
+  <p>Meridian is the NetBeans Platform, translated. NetBeans powered IDEs and mission-control software for twenty years with the same few ideas. Meridian keeps the ideas and swaps the Swing for Angular: typed descriptors instead of XML, signals instead of listeners, composition instead of inheritance.</p>
+  <table class="ref">
+    <thead><tr><th>If you know NetBeans…</th><th>…in Meridian it's</th></tr></thead>
+    <tbody>
+      <tr><td>Module + <code>manifest.mf</code></td><td><code>defineModule({ … })</code></td></tr>
+      <tr><td><code>layer.xml</code>, System FileSystem</td><td><code>layer: { 'Menu/File': [ … ] }</code></td></tr>
+      <tr><td><code>Lookup.getDefault()</code></td><td><code>DefaultLookup</code>, <code>lookupSignal(Key)</code></td></tr>
+      <tr><td><code>TopComponent</code></td><td>A view component + <code>ViewContext</code></td></tr>
+      <tr><td><code>AbstractNode</code>, <code>ChildFactory</code></td><td><code>Node</code>, <code>ChildFactory</code></td></tr>
+      <tr><td><code>DataObject</code>, <code>MultiViewElement</code></td><td>The same names</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box teaser">
+    <span class="label"><svg aria-hidden="true"><use href="#i-brain"/></svg>Brain teaser</span>
+    <p>The Navigator (pin 5) shows the selected customer's orders. Its module, <code>crm.navigator</code>, does not import the explorer module, and the explorer does not import it. So how does a click in one window change the other? Hold that thought until chapter 3.</p>
+  </div>
+
+  <div class="box qa">
+    <span class="label"><svg aria-hidden="true"><use href="#i-q"/></svg>No silly questions</span>
+    <dl>
+      <dt>Is this a component library, like a fancy data grid?</dt>
+      <dd>No. Component libraries give you widgets. Meridian gives you an application: the shell, the window system, the command system and the plumbing between modules. It does include a tree, an outline table and a property sheet, because a workbench needs them.</dd>
+      <dt>Does it work without a backend?</dt>
+      <dd>Yes. Settings, layouts and files live in IndexedDB through <code>StorageService</code>. Data comes from wherever your modules fetch it.</dd>
+      <dt>Do I have to use all of it?</dt>
+      <dd>No. The shell always installs the core eight. Nodes, explorer, resources, options, output and plugins are opt-in.</dd>
+    </dl>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li>A Meridian app is a workbench: menus, toolbars, docking windows, documents and plugins come built in.</li>
+      <li>Your code is a set of modules that contribute features. You write customers (or tickets), not window managers.</li>
+      <li>The platform is a stack of libraries with enforced boundaries.</li>
+      <li>The ideas come from NetBeans; the code is modern Angular.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch1" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 2 -->
+<section class="chapter" id="ch2" aria-labelledby="ch2-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 2</div>
+    <h2 id="ch2-title">Modules</h2>
+    <p class="tagline">Your app is a box of bricks.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>Snap<br>fit!</span></div>
+    <div class="kicker">The one function that starts it all</div>
+    <h3>defineModule()</h3>
+    <p class="pitch">Put a feature in a box. Label the box. Meridian checks the label, wires the box in, and can take it out again while the app runs.</p>
+    <ul class="features">
+      <li>Semver dependencies, checked at startup</li>
+      <li>Services other modules can find</li>
+      <li>Menus, windows and panels as plain data</li>
+      <li>Enable and disable at runtime</li>
+      <li>Lifecycle hooks: activate, onShowing, canExit, deactivate</li>
+      <li>Lazy by default: code loads on first use</li>
+    </ul>
+    <div class="coupon"><span>Price per module</span><span class="price">1 object</span></div>
+    <p class="fine"><b>Fine print:</b> module ids use dots (<code>desk.data.memory</code>), package names use hyphens (<code>@desk/data-memory</code>). The descriptor's <code>version</code> and <code>dependencies</code> must equal its <code>package.json</code>; a one-line unit test checks it. Modules whose dependencies are missing are refused, with a reason in the log.</p>
+  </div>
+
+  <h3>Your first two modules</h3>
+  <p>Lighthouse starts with an <b>API module</b>: types and lookup keys, no behaviour. Everything else depends on it, and it depends on nothing but core.</p>
+  <div class="annotated wide">
+    <code-file src="lighthouse/model.ts" start="export interface TicketStore" end="});"></code-file>
+    <ol class="notes">
+      <li>An interface plus a token with the same name. Consumers ask for the token.</li>
+      <li><code>TICKET_ACTIONS</code> is a folder name. Other modules can add to it. More in chapter 4.</li>
+      <li>A module with no services and no layer is fine. It exists so others can depend on it.</li>
+    </ol>
+  </div>
+  <p>Then a <b>data module</b> that implements the store:</p>
+  <code-file src="lighthouse/memory-store.ts" start="export const deskDataModule"></code-file>
+  <p><code>services</code> puts a <code>MemoryTicketStore</code> into the app-wide lookup under the <code>TicketStore</code> key. It is created lazily, inside the module's own injector, so it may call <code>inject()</code>.</p>
+
+  <h3>Anatomy of a descriptor</h3>
+  <table class="ref">
+    <thead><tr><th>Field</th><th>What it's for</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code>, <code>version</code>, <code>displayName</code></td><td>Identity. Shown in Tools › Plugins.</td></tr>
+      <tr><td><code>dependencies</code></td><td>Module id → semver range. A missing or wrong version refuses the module.</td></tr>
+      <tr><td><code>activation</code></td><td><code>'regular'</code> (default), <code>'autoload'</code> (only when needed) or <code>'eager'</code> (whenever its dependencies are on).</td></tr>
+      <tr><td><code>provides</code>, <code>requires</code>, <code>recommends</code></td><td>Abstract capability names, for "some module must provide X".</td></tr>
+      <tr><td><code>services</code></td><td>Objects for the default lookup (chapter 3).</td></tr>
+      <tr><td><code>providers</code></td><td>Angular providers for the module's own injector: DI inside the module.</td></tr>
+      <tr><td><code>layer</code></td><td>Contributions: menus, windows, panels… (chapter 4).</td></tr>
+      <tr><td><code>messages</code></td><td>Lazy message bundles per locale.</td></tr>
+      <tr><td><code>activate</code> · <code>onShowing</code> · <code>canExit</code> · <code>deactivate</code></td><td>Lifecycle hooks. <code>canExit</code> returning <code>false</code> vetoes File › Exit.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Booting the app</h3>
+  <p>An application is a list of modules handed to <code>bootstrapMeridian</code>. Here is Lighthouse's whole <code>main.ts</code>:</p>
+  <code-file src="lighthouse/main.ts"></code-file>
+  <p>You list the optional libraries you use (<code>nodesModule</code>, <code>explorerModule</code>, <code>optionsModule</code>) and your own. The shell adds core, ui, actions, windows, dialogs, progress, notifications and itself. Order doesn't matter: Meridian sorts by dependencies.</p>
+
+  <h3>What happens when you press Enter in the address bar</h3>
+  <ol class="steps">
+    <li><b>Splash</b>The branded splash screen appears at once.</li>
+    <li><b>Settings</b>Preferences and the module enable states load from storage.</li>
+    <li><b>Resolve</b>Dependencies and versions are checked; modules activate in order.</li>
+    <li><b>Startup tasks</b><code>StartupTask</code> services run, such as reloading installed plugins.</li>
+    <li><b>Layout</b>The window layout is restored and the workbench appears.</li>
+  </ol>
+
+  <div class="game" id="magnets-game">
+    <h4>Startup magnets</h4>
+    <p>Somebody knocked the startup sequence off the fridge. Put the magnets back in order, top to bottom. Drag them, or use the arrow buttons.</p>
+    <ul class="magnets" id="magnets">
+      <li draggable="true" data-order="4"><span>Run <code>StartupTask</code> services</span><button type="button" class="up" aria-label="Move up">↑</button><button type="button" class="down" aria-label="Move down">↓</button></li>
+      <li draggable="true" data-order="2"><span>Load preferences and enabled states</span><button type="button" class="up" aria-label="Move up">↑</button><button type="button" class="down" aria-label="Move down">↓</button></li>
+      <li draggable="true" data-order="5"><span>Restore the window layout</span><button type="button" class="up" aria-label="Move up">↑</button><button type="button" class="down" aria-label="Move down">↓</button></li>
+      <li draggable="true" data-order="1"><span>Show the splash screen</span><button type="button" class="up" aria-label="Move up">↑</button><button type="button" class="down" aria-label="Move down">↓</button></li>
+      <li draggable="true" data-order="3"><span>Resolve and activate modules</span><button type="button" class="up" aria-label="Move up">↑</button><button type="button" class="down" aria-label="Move down">↓</button></li>
+    </ul>
+    <button type="button" class="btn" id="magnets-check">Check my fridge</button>
+    <p class="result" id="magnets-result" aria-live="polite"></p>
+  </div>
+
+  <h3>One library per module</h3>
+  <p>In a real workspace each module is an Angular library with its own <code>package.json</code>. Its workspace dependencies are the only packages it may import:</p>
+  <code-sample lang="json" file="projects/desk/ui/package.json">
+    {
+      "name": "@desk/ui",
+      "version": "1.0.0",
+      "private": true,
+      "peerDependencies": {
+        "@meridian/core": "^0.1.0",
+        "@meridian/actions": "^0.1.0",
+        "@meridian/windows": "^0.1.0",
+        "@desk/model": "^1.0.0"
+      }
+    }
+  </code-sample>
+  <p><code>CLAUDE.md</code> in the repository has the ten-step recipe for generating a library. Copying a small existing one, such as <code>projects/crm/navigator</code>, works too.</p>
+
+  <div class="box careful">
+    <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
+    <ul>
+      <li>Import other projects only by package name: <code>@meridian/core</code>, never <code>../../core/src/lib/…</code>.</li>
+      <li>Platform code never imports app code. Only spec files import <code>@meridian/testing</code>. No import cycles, not even type-only ones.</li>
+      <li>Never enable modules from <code>activate</code>. Work that must finish before the layout restores is a <code>StartupTask</code>.</li>
+    </ul>
+  </div>
+
+  <div class="box pencil">
+    <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Pencil time</span>
+    <p>This descriptor has three problems. Find them before you open the answer.</p>
+    <code-sample lang="ts">
+      export const deskModule = defineModule({
+        id: 'Desk UI',
+        displayName: 'Help Desk',
+        version: '1',
+        dependencies: { 'meridian.core': '^0.1.0' },
+        layer: registerViews({ id: 'desk.tickets', mode: 'explorer', … }),
+      });
+    </code-sample>
+    <details class="answer"><summary>Show the answer</summary><div>
+      <ol>
+        <li><code>id</code> must be dot-separated words: <code>'desk.ui'</code>. <code>defineModule</code> throws on <code>'Desk UI'</code>.</li>
+        <li><code>version</code> must be semver: <code>'1.0.0'</code>. It throws on <code>'1'</code> too.</li>
+        <li>It registers a view but doesn't depend on <code>'meridian.windows'</code>. Declare every module whose API you use, in the descriptor and in <code>package.json</code>.</li>
+      </ol>
+    </div></details>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li><code>defineModule()</code> describes a feature: identity, dependencies, services, layer, lifecycle.</li>
+      <li>Split an API module (types and tokens) from the modules that implement and use it.</li>
+      <li><code>bootstrapMeridian({ modules, branding })</code> is the whole app entry point.</li>
+      <li>Startup: splash, settings, resolve, startup tasks, layout.</li>
+      <li>Boundaries between libraries are checked by CI, not by good intentions.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch2" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 3 -->
+<section class="chapter" id="ch3" aria-labelledby="ch3-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 3</div>
+    <h2 id="ch3-title">Lookup</h2>
+    <p class="tagline">The yellow pages of your app.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>Zero<br>imports!</span></div>
+    <div class="kicker">Tired of tangled imports? Try</div>
+    <h3>LOOKUP. Find anything. Depend on nothing.</h3>
+    <p class="pitch">Ask for what you need by name. Lookup hands you whoever provides it today, and tells you, through a signal, when that changes.</p>
+    <ul class="features">
+      <li>Services found by capability, not by class</li>
+      <li>Live: results are signals</li>
+      <li>Swap implementations with <code>supersedes</code></li>
+      <li>The same API for services, selections and documents</li>
+    </ul>
+    <blockquote>"We replaced the whole data layer with a REST one while the app was running. The tree just… switched. My manager thinks I'm a wizard."<cite>Dana, fictional backend developer</cite></blockquote>
+    <p class="fine"><b>Fine print:</b> tokens are matched by name. Two bundles that call <code>capability('desk.Ticket')</code> get the same token, which is what lets separately built plugins work. So pick names nobody else will: dotted, prefixed with your module.</p>
+  </div>
+
+  <h3>Step 1: name the thing</h3>
+  <p>A <b>capability token</b> is a typed name. Lighthouse made two in its model module:</p>
+  <code-sample lang="ts" file="lighthouse/model.ts (excerpt)">
+    export const Ticket = capability<Ticket>('desk.Ticket');
+    export const TicketStore = capability<TicketStore>('desk.TicketStore');
+  </code-sample>
+  <p class="margin-note">The interface and the token share a name. TypeScript keeps types and values apart, so it just works.</p>
+
+  <h3>Step 2: provide it</h3>
+  <p>A module registers a service under the token (you saw this in chapter 2):</p>
+  <code-sample lang="ts">
+    services: [{ id: 'desk.data.memory.store', token: TicketStore, useClass: MemoryTicketStore }],
+  </code-sample>
+
+  <h3>Step 3: ask for it</h3>
+  <table class="ref">
+    <thead><tr><th>You write</th><th>You get</th><th>Use it in</th></tr></thead>
+    <tbody>
+      <tr><td><code>lookupSignal(TicketStore)</code></td><td><code>Signal&lt;TicketStore | null&gt;</code>, live</td><td>Components, <code>computed</code>s, templates</td></tr>
+      <tr><td><code>injectLookup(TicketStore)</code></td><td>The store now; throws if none</td><td>Action <code>perform</code>s, constructors</td></tr>
+      <tr><td><code>inject(DefaultLookup).lookup(TicketStore)</code></td><td>The store or <code>null</code></td><td>Services that look up on demand</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="diagram wide">
+    <div class="scroll-x">
+    <svg class="diagram-svg" viewBox="0 0 900 300" role="img" aria-labelledby="yp-t yp-d" style="min-width:640px">
+      <title id="yp-t">The default lookup as a directory</title>
+      <desc id="yp-d">Two provider modules list services in the default lookup under tokens. Two consumer modules ask the lookup for a token and get whichever service is listed first.</desc>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead-p" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <rect class="box-s" x="20" y="40" width="200" height="70" rx="6"/>
+      <text x="120" y="70" text-anchor="middle" font-weight="700">desk.data.memory</text>
+      <text x="120" y="92" text-anchor="middle" font-size="13">MemoryTicketStore</text>
+      <rect class="box-s" x="20" y="180" width="200" height="70" rx="6" stroke-dasharray="6 4"/>
+      <text x="120" y="210" text-anchor="middle" font-weight="700">desk.data.rest</text>
+      <text x="120" y="232" text-anchor="middle" font-size="13">supersedes memory</text>
+      <rect class="box-y" x="330" y="30" width="240" height="235" rx="8"/>
+      <text x="450" y="62" text-anchor="middle" font-weight="700" font-size="18">DefaultLookup</text>
+      <line x1="345" y1="78" x2="555" y2="78" stroke="currentColor" style="stroke:var(--ink)"/>
+      <text x="350" y="108" font-size="14" style="font-family:var(--mono)">desk.TicketStore</text>
+      <text x="350" y="132" font-size="13">→ MemoryTicketStore</text>
+      <text x="350" y="166" font-size="14">desk.Something</text>
+      <text x="350" y="190" font-size="13">→ …</text>
+      <text x="350" y="232" font-size="12" style="fill:var(--ink-soft)">ordered by position;</text>
+      <text x="350" y="250" font-size="12" style="fill:var(--ink-soft)">lookup() returns the first</text>
+      <rect class="box-t" x="680" y="40" width="200" height="70" rx="6"/>
+      <text x="780" y="70" text-anchor="middle" font-weight="700">desk.ui</text>
+      <text x="780" y="92" text-anchor="middle" font-size="13">lookupSignal(TicketStore)</text>
+      <rect class="box-t" x="680" y="180" width="200" height="70" rx="6"/>
+      <text x="780" y="210" text-anchor="middle" font-weight="700">a plugin</text>
+      <text x="780" y="232" text-anchor="middle" font-size="13">injectLookup(TicketStore)</text>
+      <path class="wire" d="M220 75 H330" marker-end="url(#ah)"/>
+      <path class="wire-p" d="M220 215 H330" marker-end="url(#ahp)"/>
+      <path class="wire" d="M680 75 H570" marker-end="url(#ah)"/>
+      <path class="wire" d="M680 215 H570" marker-end="url(#ah)"/>
+      <text class="hand-t" x="250" y="66" font-size="20">lists</text>
+      <text class="hand-t" x="600" y="66" font-size="20">asks</text>
+      <text class="hand-t" x="226" y="284" font-size="20">enable it and every consumer switches, live</text>
+    </svg>
+    </div>
+    <figcaption>Providers list, consumers ask, and nobody imports anybody.</figcaption>
+  </figure>
+
+  <h3>Swap it live with <code>supersedes</code></h3>
+  <p>Suppose a second module provides tickets from a REST API. It declares that its service replaces the memory one while it is enabled:</p>
+  <code-sample lang="ts">
+    services: [
+      {
+        id: 'desk.data.rest.store',
+        token: TicketStore,
+        useClass: RestTicketStore,
+        supersedes: ['desk.data.memory.store'],
+      },
+    ],
+  </code-sample>
+  <p>Enable it in Tools › Plugins and every <code>lookupSignal(TicketStore)</code> in the app now returns the REST store. Disable it and they swing back. CRM Studio does exactly this with <b>CRM Data (REST API)</b>: try it.</p>
+
+  <h3>The other lookup: the global context</h3>
+  <p>Back to chapter 1's brain teaser. Lookup is not only for services. <mark>Every view has a lookup too</mark>, and the active view's lookup is the <b>global context</b>. Explorer views put their selected nodes in it; each node carries its domain object in its own lookup. So:</p>
+  <div class="flow">
+    <div><b>You click a ticket</b>The tree selects a <code>TicketNode</code>.</div>
+    <div><b>The view's lookup</b>Its activated nodes now hold the node, and the node's lookup holds the <code>Ticket</code>.</div>
+    <div class="hot"><b>GlobalContext</b>The active view's lookup is the global context.</div>
+    <div><b>Everyone reacts</b>Properties edits the node, the Navigator shows a <code>desk.Ticket</code> panel, Solve becomes enabled.</div>
+  </div>
+  <p>The Navigator listens for "a <code>crm.Customer</code> is in the context". The explorer publishes "here is a node with a <code>crm.Customer</code>". Neither knows the other exists. <b>That</b> is how pin 5 followed pin 4.</p>
+
+  <div class="talk">
+    <h4>Tonight's talk show: Lookup and Angular DI</h4>
+    <p class="sub">Two ways to get an object. One stage. No hard feelings.</p>
+    <div class="line a"><span class="who">Angular DI</span><span class="said">I've been handing out services since before you were compiled. Why does this app need you?</span></div>
+    <div class="line b"><span class="who">Lookup</span><span class="said">Because your providers are fixed when the injector is made. My modules come and go while the app runs. A plugin installs, a data source gets disabled, and I have to tell everyone. Through a signal.</span></div>
+    <div class="line a"><span class="who">Angular DI</span><span class="said">So I'm obsolete?</span></div>
+    <div class="line b"><span class="who">Lookup</span><span class="said">Not at all. Inside a module you're the best. Its components, its helpers, its own services all use <code>inject()</code>. I only do the introductions <em>between</em> modules.</span></div>
+    <div class="line a"><span class="who">Angular DI</span><span class="said">And the selection thing?</span></div>
+    <div class="line b"><span class="who">Lookup</span><span class="said">That's my party trick. Same API for "who provides tickets" and "which ticket is selected". Write <code>lookupAll(Ticket)</code> and it works on both.</span></div>
+  </div>
+
+  <div class="game" id="match-lookup">
+    <h4>Who does what?</h4>
+    <p>Match each name to its job.</p>
+    <div class="match-row" data-answer="a"><label for="ml1">capability()</label><select id="ml1"></select></div>
+    <div class="match-row" data-answer="b"><label for="ml2">DefaultLookup</label><select id="ml2"></select></div>
+    <div class="match-row" data-answer="c"><label for="ml3">GlobalContext</label><select id="ml3"></select></div>
+    <div class="match-row" data-answer="d"><label for="ml4">lookupSignal()</label><select id="ml4"></select></div>
+    <div class="match-row" data-answer="e"><label for="ml5">InstanceContent</label><select id="ml5"></select></div>
+    <div class="match-row" data-answer="f"><label for="ml6">supersedes</label><select id="ml6"></select></div>
+    <script type="application/json" class="match-options">{"a":"Makes a typed key, matched by name","b":"Holds the services of every enabled module","c":"The lookup of whichever view is active","d":"A live read of a key, for templates and computeds","e":"A bag you add objects to, behind an AbstractLookup","f":"Hides another module's service while yours is enabled"}</script>
+    <p><button type="button" class="btn match-check">Check</button></p>
+    <p class="result" aria-live="polite"></p>
+  </div>
+
+  <div class="box careful">
+    <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
+    <ul>
+      <li>Depend on the API module that defines a token, never on the module that implements it.</li>
+      <li>In views, read lookups through signals, so they follow supersedes and selection changes. A snapshot taken once goes stale.</li>
+      <li>Never inject a CRM repository class directly. Ask Lookup for the capability.</li>
+    </ul>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li>Across modules, use Lookup. Inside a module, use Angular DI.</li>
+      <li><code>capability&lt;T&gt;('name')</code> makes the key; <code>services</code> provides; <code>lookupSignal</code> and <code>injectLookup</code> consume.</li>
+      <li><code>supersedes</code> swaps an implementation while the app runs.</li>
+      <li>The active view's lookup is the global context: selection becomes data any module can read.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch3" aria-pressed="false">I've got this</button>
+</section>

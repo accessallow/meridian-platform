@@ -20,6 +20,8 @@ export default defineConfig(
     'playwright-report/',
     'test-results/',
     'tools/boundaries/fixtures/',
+    // The Brain Book is a standalone page, not an Angular template.
+    'docs/brain-book/**/*.html',
   ]),
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },

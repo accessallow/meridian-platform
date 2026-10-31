@@ -15,6 +15,8 @@ const configs = [
     ['tsconfig.lib.json', 'tsconfig.app.json', 'tsconfig.spec.json'].map((f) => join(p.root, f)),
   ),
   'e2e/tsconfig.json',
+  // The Brain Book's sample app, so the guide's code keeps compiling.
+  'docs/brain-book/lighthouse/tsconfig.json',
 ].filter((config) => existsSync(join(rootDir, config)));
 
 /** @param {string} config */

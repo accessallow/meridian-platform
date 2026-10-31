@@ -1,0 +1,153 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var STORE = 'meridian-brain-book.done';
+  var CHAPTERS = 13;
+
+  // Syntax colours. The page reads fine without them.
+  try { if (window.hljs) document.querySelectorAll('pre code').forEach(function (el) { window.hljs.highlightElement(el); }); } catch (e) { /* plain code */ }
+
+  // ---- chapter progress (this viewer's browser only) ----
+  function readDone() {
+    try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; }
+  }
+  function writeDone(list) {
+    try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (e) { /* not saved */ }
+  }
+  var done = readDone();
+  function render() {
+    document.querySelectorAll('.done-toggle').forEach(function (b) {
+      var on = done.indexOf(b.dataset.ch) >= 0;
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '✔ Got it. Nice.' : "I've got this";
+    });
+    document.querySelectorAll('#toc li').forEach(function (li) {
+      li.classList.toggle('done', done.indexOf(li.dataset.ch) >= 0);
+    });
+    var n = done.filter(function (c) { return /^ch\d+$/.test(c); }).length;
+    document.getElementById('meter-text').textContent = n + ' of ' + CHAPTERS + ' chapters';
+    document.getElementById('meter-bar').style.width = (n / CHAPTERS * 100) + '%';
+  }
+  document.querySelectorAll('.done-toggle').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = done.indexOf(b.dataset.ch);
+      if (i >= 0) done.splice(i, 1); else done.push(b.dataset.ch);
+      writeDone(done);
+      render();
+    });
+  });
+  render();
+
+  // ---- jump menu ----
+  var jump = document.getElementById('jump');
+  jump.addEventListener('change', function () {
+    var target = document.getElementById(jump.value);
+    if (target) target.scrollIntoView();
+  });
+
+  // ---- copy buttons ----
+  document.querySelectorAll('figure.code .copy').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var code = button.closest('figure').querySelector('code');
+      var text = code.textContent;
+      function selectIt() {
+        var range = document.createRange();
+        range.selectNodeContents(code);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        button.textContent = 'Selected';
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { button.textContent = 'Copied'; }, selectIt);
+      } catch (e) { selectIt(); }
+      setTimeout(function () { button.textContent = 'Copy'; }, 1800);
+    });
+  });
+
+  // ---- who does what ----
+  document.querySelectorAll('.game .match-options').forEach(function (script) {
+    var game = script.closest('.game');
+    var options = JSON.parse(script.textContent);
+    var keys = Object.keys(options).sort(function (a, b) { return options[a].localeCompare(options[b]); });
+    game.querySelectorAll('.match-row select').forEach(function (select) {
+      select.add(new Option('Choose a job…', ''));
+      keys.forEach(function (k) { select.add(new Option(options[k], k)); });
+    });
+    game.querySelector('.match-check').addEventListener('click', function () {
+      var right = 0, rows = game.querySelectorAll('.match-row');
+      rows.forEach(function (row) {
+        var ok = row.querySelector('select').value === row.dataset.answer;
+        row.classList.toggle('ok', ok);
+        row.classList.toggle('no', !ok);
+        if (ok) right++;
+      });
+      game.querySelector('.result').textContent = right === rows.length
+        ? 'All ' + right + ' right. You could teach this chapter.'
+        : right + ' of ' + rows.length + ' right. The red ones are worth another look.';
+    });
+  });
+
+  // ---- magnets ----
+  var list = document.getElementById('magnets');
+  if (list) {
+    var dragged = null;
+    list.addEventListener('click', function (event) {
+      var button = event.target.closest('button');
+      if (!button) return;
+      var item = button.closest('li');
+      if (button.classList.contains('up') && item.previousElementSibling) list.insertBefore(item, item.previousElementSibling);
+      if (button.classList.contains('down') && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
+      button.focus();
+    });
+    list.addEventListener('dragstart', function (event) { dragged = event.target.closest('li'); });
+    list.addEventListener('dragover', function (event) {
+      event.preventDefault();
+      var over = event.target.closest('li');
+      if (!dragged || !over || over === dragged) return;
+      var box = over.getBoundingClientRect();
+      list.insertBefore(dragged, event.clientY > box.top + box.height / 2 ? over.nextElementSibling : over);
+    });
+    list.addEventListener('drop', function (event) { event.preventDefault(); dragged = null; });
+    document.getElementById('magnets-check').addEventListener('click', function () {
+      var items = Array.prototype.slice.call(list.children), right = 0;
+      items.forEach(function (li, i) {
+        var ok = Number(li.dataset.order) === i + 1;
+        li.classList.toggle('ok', ok);
+        li.classList.toggle('no', !ok);
+        if (ok) right++;
+      });
+      document.getElementById('magnets-result').textContent = right === items.length
+        ? 'Perfect. The fridge is proud of you.'
+        : right + ' of ' + items.length + ' in place. Hint: the user sees something before anything loads.';
+    });
+  }
+
+  // ---- final exam ----
+  var quiz = document.getElementById('quiz');
+  quiz.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var sets = quiz.querySelectorAll('fieldset'), right = 0;
+    sets.forEach(function (set) {
+      var chosen = set.querySelector('input:checked');
+      var ok = !!chosen && chosen.value === set.dataset.answer;
+      set.classList.toggle('ok', ok);
+      set.classList.toggle('no', !ok);
+      if (ok) right++;
+    });
+    quiz.classList.add('checked');
+    var verdict = right === 10 ? 'Perfect score. Frame it.'
+      : right >= 7 ? 'You pass. Skim the chapters you missed and you are ready to build.'
+      : 'Not yet. Each answer below says why; the chapters say more.';
+    document.getElementById('quiz-result').textContent = right + ' of 10. ' + verdict;
+    var flag = done.indexOf('exam');
+    if (right >= 7 && flag < 0) { done.push('exam'); writeDone(done); }
+  });
+  quiz.addEventListener('reset', function () {
+    quiz.classList.remove('checked');
+    quiz.querySelectorAll('fieldset').forEach(function (set) { set.classList.remove('ok', 'no'); });
+    document.getElementById('quiz-result').textContent = '';
+  });
+})();
+</script>

@@ -8,3 +8,6 @@ test-results/
 package-lock.json
 # Source specifications are kept verbatim.
 docs/spec/
+# Generated (docs/brain-book/build.mjs), and its parts hold raw code samples.
+docs/brain-book/*.html
+docs/brain-book/src/

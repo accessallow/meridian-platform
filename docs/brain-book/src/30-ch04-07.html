@@ -1,0 +1,458 @@
+<!-- ===================================================================== 4 -->
+<section class="chapter" id="ch4" aria-labelledby="ch4-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 4</div>
+    <h2 id="ch4-title">The Layer</h2>
+    <p class="tagline">One filing cabinet, many hands.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>100%<br>data!</span></div>
+    <div class="kicker">As seen in every menu</div>
+    <h3>The Contribution Registry</h3>
+    <p class="pitch">A filing cabinet the whole app shares. Every module files its menus, buttons, windows and panels in labelled folders. The platform reads the folders and builds the UI. Nobody edits anybody else's code.</p>
+    <ul class="features">
+      <li>Folders like <code>Menu/File</code> and <code>Windows/Views</code></li>
+      <li>Entries sorted by <code>position</code></li>
+      <li>Plain-data attributes for instant menus</li>
+      <li>Code loads only when an entry is used</li>
+      <li>Users can hide, reorder and rebind</li>
+      <li>Inspect it live, with the Contribution Inspector</li>
+    </ul>
+    <blockquote>"My plugin added a button to another team's toolbar. I never opened their repository."<cite>Sam, fictional plugin author</cite></blockquote>
+    <p class="fine"><b>Fine print:</b> keep <code>attrs</code> plain data. Put every <code>import()</code> inside <code>instance</code>. A view, an action body or a panel that is not used is never downloaded.</p>
+  </div>
+
+  <h3>An entry, up close</h3>
+  <p>A <b>layer</b> is an object of folder paths to entries. Each entry is an <code>id</code>, an optional <code>position</code>, some <code>attrs</code> and, usually, a lazy <code>instance</code>:</p>
+  <code-sample lang="ts">
+    layer: {
+      'Menu/Tools': [
+        {
+          id: 'export',
+          position: 300,
+          attrs: { label: 'Export' },                                   // plain data, read at once
+          instance: () => import('./export').then((m) => m.ExportAction), // code, loaded on use
+        },
+      ],
+    }
+  </code-sample>
+  <p>You rarely write raw entries. Helper functions such as <code>registerViews</code>, <code>registerActions</code> and <code>navigatorPanels</code> return layer fragments, and <code>mergeLayers</code> glues them together. Here is everything Lighthouse's UI module files away:</p>
+
+  <div class="annotated wide">
+    <code-file src="lighthouse/desk-module.ts" start="export const deskModule"></code-file>
+    <ol class="notes">
+      <li>Two raw entries: a top-level <b>Tickets</b> menu and a <b>Desk</b> toolbar. <code>submenu(id, label, position)</code> makes a folder entry.</li>
+      <li>Actions file themselves under every <code>references</code> path (chapter 5).</li>
+      <li>A window: an entry in <code>Windows/Views</code> plus an item in the Window menu.</li>
+      <li>A Navigator panel, shown whenever a <code>desk.Ticket</code> is in the global context.</li>
+      <li>An Options page. Its component loads when the user opens it.</li>
+    </ol>
+  </div>
+
+  <h3>The folders you will use most</h3>
+  <div class="cabinet">
+    <div class="drawer"><div class="path">Menu/&lt;Name&gt;</div><div class="what">Items of a top-level menu</div></div>
+    <div class="drawer"><div class="path">Toolbars/&lt;Name&gt;</div><div class="what">Toolbar buttons</div></div>
+    <div class="drawer"><div class="path">Shortcuts</div><div class="what">Default key bindings</div></div>
+    <div class="drawer"><div class="path">Keymaps/&lt;profile&gt;</div><div class="what">Bindings per keymap profile</div></div>
+    <div class="drawer"><div class="path">Windows/Views</div><div class="what">Every view the window system knows</div></div>
+    <div class="drawer"><div class="path">Windows/Roles</div><div class="what">Named layouts</div></div>
+    <div class="drawer"><div class="path">Navigator/Panels</div><div class="what">Panels per context type</div></div>
+    <div class="drawer"><div class="path">Options</div><div class="what">Option categories and panels</div></div>
+    <div class="drawer"><div class="path">QuickSearch</div><div class="what">Search providers</div></div>
+    <div class="drawer"><div class="path">Templates</div><div class="what">File › New… templates</div></div>
+    <div class="drawer"><div class="path">StatusBar/Left|Right</div><div class="what">Status bar components</div></div>
+    <div class="drawer"><div class="path">Desk/Ticket/Actions</div><div class="what">Your own: a ticket's context menu</div></div>
+  </div>
+  <p>That last drawer is the trick of the trade. Lighthouse invented the folder <code>Desk/Ticket/Actions</code>. Ticket nodes show its contents in their context menu. Any module, including a plugin written next year, can add an action there.</p>
+
+  <h3>See it for yourself</h3>
+  <p>Open Quick Search (<kbd>Ctrl+I</kbd>) and type "Contribution Inspector". It lists every folder, every entry, who contributed it and whether its code has loaded:</p>
+  <figure class="shot">
+    <img src="img/inspector.png" alt="The Contribution Inspector showing the Menu/Customers folder with four entries from crm.actions, their positions, link targets and attributes." width="1360" height="820" loading="lazy">
+    <figcaption>The <code>Menu/Customers</code> folder: four actions from <code>crm.actions</code>, positions 100–500, all still lazy.</figcaption>
+  </figure>
+
+  <div class="box teaser">
+    <span class="label"><svg aria-hidden="true"><use href="#i-brain"/></svg>Brain teaser</span>
+    <p><code>registerActions(…)</code> doesn't register anything. It returns an object. Why would a platform prefer descriptions over calls? Think about what has to happen when a module is <em>disabled</em>, and about what the Contribution Inspector can show.</p>
+  </div>
+
+  <div class="box pencil">
+    <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Pencil time</span>
+    <p>Which folder (or helper) would you use for each?</p>
+    <ol>
+      <li>A "Print Ticket" item in the File menu.</li>
+      <li>A panel in the Navigator when an order is selected.</li>
+      <li>A "Ticket" entry in File › New….</li>
+      <li>A Lighthouse layout called "Triage" that shows only the Tickets window.</li>
+    </ol>
+    <details class="answer"><summary>Show the answers</summary><div>
+      <ol>
+        <li>An action whose <code>references</code> include <code>{ path: 'Menu/File', position: … }</code>.</li>
+        <li><code>navigatorPanels({ contextType: Order.name, … })</code>, which files under <code>Navigator/Panels</code>.</li>
+        <li><code>registerTemplates({ … })</code>, which files under <code>Templates</code>.</li>
+        <li>An entry in <code>Windows/Roles</code>: <code>{ id: 'triage', attrs: { displayName: 'Triage', views: ['desk.tickets'] } }</code>.</li>
+      </ol>
+    </div></details>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li>The layer is folders of entries: <code>id</code>, <code>position</code>, <code>attrs</code>, lazy <code>instance</code>.</li>
+      <li>Helpers (<code>registerViews</code>, <code>registerActions</code>…) return layer fragments; <code>mergeLayers</code> combines them.</li>
+      <li>Invent folders for extension points, like <code>Desk/Ticket/Actions</code>.</li>
+      <li>The Contribution Inspector shows the live registry.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch4" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 5 -->
+<section class="chapter" id="ch5" aria-labelledby="ch5-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 5</div>
+    <h2 id="ch5-title">Actions</h2>
+    <p class="tagline">Commands with good manners.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>Write<br>once!</span></div>
+    <div class="kicker">One definition, five places</div>
+    <h3>defineAction()</h3>
+    <p class="pitch">Write a command once. It appears in the menu, the toolbar, the context menu, the keyboard and Quick Search, greys itself out when it doesn't apply, and receives exactly the objects it should work on.</p>
+    <ul class="features">
+      <li>Context-aware: enabled by what's selected</li>
+      <li>Mnemonics: <code>'&amp;Solve'</code> underlines the S</li>
+      <li>Key bindings and chords, rebindable by users</li>
+      <li>Code loads on first click</li>
+    </ul>
+    <div class="coupon"><span>Menu items you hand-wire</span><span class="price">0</span></div>
+    <p class="fine"><b>Fine print:</b> <code>perform</code> runs in the module's injection context, so <code>inject()</code> works, but only before the first <code>await</code>. Predicates (<code>enabledWhen</code>, <code>checked</code>) must read signals to stay live. Never bind <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd> or <kbd>Ctrl+W</kbd>: the browser keeps them.</p>
+  </div>
+
+  <h3>A context-aware action: Solve</h3>
+  <div class="annotated wide">
+    <code-file src="lighthouse/actions.ts" start="/** Solve:"></code-file>
+    <ol class="notes">
+      <li><code>defineAction&lt;Ticket&gt;</code>: the type of the objects it works on.</li>
+      <li><code>context</code>: enabled while one or more <code>desk.Ticket</code> objects are in the global context. <code>'one'</code>, <code>'many'</code> or <code>'any'</code>.</li>
+      <li><code>enabledWhen</code> narrows it further: no point solving solved tickets.</li>
+      <li>Three <code>references</code>: menu, toolbar and the tickets' own context-menu folder.</li>
+      <li>Injections first, then <code>await</code>s.</li>
+    </ol>
+  </div>
+  <figure class="shot">
+    <img src="img/lighthouse-menu.png" alt="Right-clicking a ticket shows Solve, then Delete, Rename and Properties." width="1360" height="760" loading="lazy">
+    <figcaption>The ticket's context menu: <b>Solve</b> from <code>Desk/Ticket/Actions</code>, then the standard Delete, Rename and Properties that the node's capabilities allow. Note the ✓ button in the toolbar: same action.</figcaption>
+  </figure>
+
+  <h3>A plain action: New Ticket</h3>
+  <code-file src="lighthouse/actions.ts" start="/** Tickets › New Ticket" end="});"></code-file>
+  <p>No <code>context</code>, so it's always enabled. <kbd>Ctrl+Alt+J</kbd> fires it from anywhere, and <code>keywords</code> help Quick Search find it when someone types "issue".</p>
+
+  <h3>Callback actions: one key, many meanings</h3>
+  <p>Some commands mean different things in different places. Copy in a tree copies nodes; Copy in an editor copies text. These are <b>callback actions</b>: the platform owns the menu item and the key, and <mark>the active view supplies the behaviour</mark>:</p>
+  <code-sample lang="ts">
+    const view = inject(ViewContext);
+    view.actionMap.set(CallbackKeys.save, {
+      perform: () => document.save(),
+      enabled: () => document.modified(),
+    });
+  </code-sample>
+  <p>The keys are <code>cut</code>, <code>copy</code>, <code>paste</code>, <code>delete</code>, <code>rename</code>, <code>find</code>, <code>undo</code>, <code>redo</code>, <code>save</code>, <code>saveAll</code>, <code>close</code>, <code>selectAll</code> and <code>refresh</code>. Explorer views wire most of them for you, which is why Lighthouse's tree already does Delete and Rename.</p>
+
+  <div class="talk">
+    <h4>Tonight's talk show: Solve and Copy</h4>
+    <p class="sub">A context action and a callback action compare notes.</p>
+    <div class="line a"><span class="who">Solve</span><span class="said">I know exactly what I do. Give me tickets and I solve them.</span></div>
+    <div class="line b"><span class="who">Copy</span><span class="said">I have no idea what I do. I wait for the active window to tell me.</span></div>
+    <div class="line a"><span class="who">Solve</span><span class="said">That sounds stressful.</span></div>
+    <div class="line b"><span class="who">Copy</span><span class="said">It's relaxing, actually. One <kbd>Ctrl+C</kbd>, one Edit menu item, and every window gets to decide. If nobody handles me, I go grey.</span></div>
+    <div class="line a"><span class="who">Solve</span><span class="said">I go grey when nobody selects a ticket.</span></div>
+    <div class="line b"><span class="who">Copy</span><span class="said">See? We're not so different.</span></div>
+  </div>
+
+  <h3>Keys, keymaps and Quick Search</h3>
+  <ul>
+    <li><code>keybinding: 'Ctrl+Alt+J'</code> adds a <code>Shortcuts</code> entry. Chords work: <code>'Ctrl+K Ctrl+S'</code>.</li>
+    <li>A profile overrides it: <code>{ 'Keymaps/eclipse': [{ id: 'desk.ticket.new', attrs: { keys: 'Ctrl+Alt+Shift+J' } }] }</code>. Users rebind in Tools › Options › Keymap.</li>
+    <li>Use the browser-safe substitutes: <kbd>Ctrl+Alt+N</kbd> for New…, <kbd>Ctrl+Alt+W</kbd> for Close.</li>
+  </ul>
+  <figure class="shot">
+    <img src="img/quick-search.png" alt="Quick Search results for 'nor': customers, actions such as New Customer, windows and options." width="1360" height="820" loading="lazy">
+    <figcaption>Quick Search finds every action by name and keyword, for free. The Customers group comes from a provider in <code>crm.actions</code>.</figcaption>
+  </figure>
+  <p>Add your own search group with a provider class whose <code>search(query)</code> returns items:</p>
+  <code-sample lang="ts">
+    QuickSearch: [
+      quickSearchProvider('desk.tickets', {
+        category: 'Tickets',
+        position: 50,
+        provider: () => TicketSearch, // implements QuickSearchProvider
+      }),
+    ],
+  </code-sample>
+
+  <div class="box careful">
+    <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
+    <ul>
+      <li>Keep <code>perform</code> small. Import heavy work inside it: <code>perform: async (t) =&gt; (await import('./export')).run(t)</code>.</li>
+      <li>Dynamic submenus use <code>menuItems()</code>, not custom components.</li>
+      <li>List only domain actions on nodes. Cut, Copy, Paste, Delete, Rename, Refresh and Properties are added for you, once each.</li>
+    </ul>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li><code>defineAction</code> + <code>registerActions</code>: one definition, placed by <code>references</code>.</li>
+      <li><code>context: { key, cardinality }</code> makes an action follow the selection; <code>enabledWhen</code> refines it.</li>
+      <li>Callback actions let the active view decide what Copy, Delete or Save mean.</li>
+      <li>Every action is in Quick Search; key bindings are rebindable.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch5" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 6 -->
+<section class="chapter" id="ch6" aria-labelledby="ch6-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 6</div>
+    <h2 id="ch6-title">Windows</h2>
+    <p class="tagline">Real estate management.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>Never<br>forgets!</span></div>
+    <div class="kicker">Finally, windows that behave</div>
+    <h3>The Window System</h3>
+    <p class="pitch">Drag a tab anywhere. Split it, float it, minimise it to the side, maximise it with a double-click. Reload the page and everything is exactly where you left it.</p>
+    <ul class="features">
+      <li>Modes: explorer, editor, navigator, properties, output, or your own</li>
+      <li>Documents: one tab per file or record</li>
+      <li>Named layouts (roles) for different jobs</li>
+      <li>Full keyboard control and ARIA tabs</li>
+    </ul>
+    <p class="fine"><b>Fine print:</b> a view's component is created when it is first shown and lives until the view closes. Its element moves between modes, so never keep DOM references across moves.</p>
+  </div>
+
+  <h3>Modes: the neighbourhoods</h3>
+  <p>The workbench is divided into <b>modes</b>. A view registers for a mode; users can move it anywhere afterwards.</p>
+  <div class="workbench" role="img" aria-label="Workbench wireframe: explorer at top left, navigator below it, editor in the centre, output below the editor, properties on the right.">
+    <div class="wb-bar"><b>menus · toolbars · Quick Search</b></div>
+    <div class="wb-explorer"><b>explorer</b>Tickets, Files</div>
+    <div class="wb-navigator"><b>navigator</b>Navigator</div>
+    <div class="wb-editor"><b>editor</b>documents, dashboards</div>
+    <div class="wb-output"><b>output</b>Output</div>
+    <div class="wb-properties"><b>properties</b>Properties</div>
+  </div>
+
+  <h3>Registering a view</h3>
+  <code-file src="lighthouse/desk-module.ts" start="registerViews({" end="}),"></code-file>
+  <table class="ref">
+    <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>mode</code></td><td>Where it opens the first time.</td></tr>
+      <tr><td><code>openAtStartup</code></td><td>Part of the default layout.</td></tr>
+      <tr><td><code>persistence</code></td><td><code>'always'</code>, <code>'onlyOpened'</code> (default) or <code>'never'</code>: is it restored after a reload?</td></tr>
+      <tr><td><code>singleton: false</code></td><td>A document view: one instance per key.</td></tr>
+      <tr><td><code>menuPath</code>, <code>menuPosition</code></td><td>Its "open" item, in Window by default. <code>menuPath: null</code> for none.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>The view component</h3>
+  <code-file src="lighthouse/tickets-view.ts" start="/** The Tickets window"></code-file>
+  <p>It's an ordinary standalone component. The only Meridian-specific bits are the <code>ExplorerManager</code> (next chapter) and the lookup.</p>
+
+  <h3>Talking to the window system: <code>ViewContext</code></h3>
+  <p>Inject <code>ViewContext</code> in a view and you hold its tab:</p>
+  <code-sample lang="ts">
+    const view = inject(ViewContext);
+    view.displayName.set('Acme');        // the tab title
+    view.tooltip.set('/crm/acme');
+    view.dirty.set(true);                // the modified dot
+    view.setLookup(dataObject.lookup);   // what the global context sees
+    view.activatedNodes.set([node]);     // the selection, for Properties and actions
+    view.undoRedo.set(undoManager);      // Edit › Undo and Redo use it
+    view.requestActive();                // focus me
+  </code-sample>
+  <p>Optional lifecycle methods go on the component class: <code>canClose()</code> to ask "Save changes?", <code>serializeState()</code> and <code>restoreState()</code> to remember things across reloads, and <code>onViewShowing()</code>, <code>onViewActivated()</code> and friends. CRM Studio's explorer remembers its table toggle like this:</p>
+  <code-sample lang="ts" file="projects/crm/explorer/src/lib/customers-explorer.ts">
+    serializeState(): unknown {
+      return { outline: untracked(this.outline) };
+    }
+
+    restoreState(state: unknown): void {
+      if ((state as { outline?: unknown } | null)?.outline === true) this.outline.set(true);
+    }
+  </code-sample>
+
+  <h3>Documents: many tabs, one view id</h3>
+  <p>A view with <code>singleton: false</code> opens once per <b>key</b>:</p>
+  <code-sample lang="ts">
+    await inject(WindowManager).open('meridian.document', { key: '/notes/todo.txt', input: dataObject });
+  </code-sample>
+  <p>The key survives reloads; <code>input</code> doesn't. A restored document finds its data again from the key (or from state it saved). Chapter 9 shows the built-in document editor that does this for files.</p>
+
+  <h3>Roles: a layout per job</h3>
+  <code-sample lang="ts">
+    'Windows/Roles': [
+      { id: 'reports', attrs: { displayName: 'Reports', views: ['crm.reports.dashboard', 'crm.customers'] } },
+    ],
+  </code-sample>
+  <p>Users switch roles from Window › Layouts. Each role keeps its own saved layout.</p>
+
+  <div class="box careful">
+    <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
+    <ul>
+      <li><code>effect()</code>s run on the next change-detection pass. State other code reads immediately (the global context after activation) must be set directly.</li>
+      <li>A reusable part inside a view (a tree, a splitter) saves its state with <code>view.persistPart(key, { save, restore })</code> and calls the handle's <code>changed()</code>.</li>
+      <li>Keyboard: <kbd>Ctrl+F6</kbd> cycles windows, <kbd>Shift+Escape</kbd> maximises, <kbd>Ctrl+Alt+W</kbd> closes.</li>
+    </ul>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li><code>registerViews</code> declares a view: id, lazy component, mode, persistence.</li>
+      <li><code>ViewContext</code> is the view's handle: title, dirty marker, lookup, selection, undo.</li>
+      <li>Documents are non-singleton views keyed by id; roles are named layouts.</li>
+      <li>Layouts persist automatically, per role.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch6" aria-pressed="false">I've got this</button>
+</section>
+
+<!-- ===================================================================== 7 -->
+<section class="chapter" id="ch7" aria-labelledby="ch7-title">
+  <div class="chapter-head">
+    <div class="num">Chapter 7</div>
+    <h2 id="ch7-title">Nodes and Explorers</h2>
+    <p class="tagline">Your data, treed.</p>
+  </div>
+
+  <div class="ad">
+    <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><span>10,000<br>rows!</span></div>
+    <div class="kicker">One object. Every view.</div>
+    <h3>Nodes</h3>
+    <p class="pitch">Wrap your data in a node once. Get a tree, a sortable table, a list, an icon view and a property sheet, with keyboard navigation, type-ahead, rename, drag and drop and context menus. Included.</p>
+    <ul class="features">
+      <li>Presentation as signals: change a name, every view updates</li>
+      <li><code>BeanNode</code>: a property sheet from a schema</li>
+      <li><code>ChildFactory</code>: children from keys, loaded lazily</li>
+      <li>Virtual scrolling for big trees</li>
+      <li>Expanded nodes remembered across reloads</li>
+    </ul>
+    <blockquote>"I wrote a schema with seven properties and got an editable property sheet with drop-downs and validation. I had budgeted a sprint."<cite>Priya, fictional front-end developer and printer exorcist</cite></blockquote>
+    <p class="fine"><b>Fine print:</b> children load when a view expands a node. Never call <code>load()</code> from a <code>computed</code>. Nodes are reused by <code>keyId</code>, so selection and expansion survive refreshes.</p>
+  </div>
+
+  <h3>Anatomy of a node</h3>
+  <div class="flow">
+    <div><b>displayName, icon</b>The row in every view. Signals.</div>
+    <div><b>children</b><code>Children.LEAF</code>, <code>Children.array(…)</code> or <code>Children.create(factory)</code>.</div>
+    <div class="hot"><b>lookup</b>The domain object, for the global context.</div>
+    <div><b>actions</b>Ids or <code>{ folder }</code>: the context menu.</div>
+    <div><b>properties</b>What the Properties view edits.</div>
+    <div><b>can… / do…</b><code>canRename</code>, <code>setName</code>, <code>canDestroy</code>, <code>destroy</code>, <code>canDrop</code>…</div>
+  </div>
+
+  <h3>Step 1: describe a ticket with a schema</h3>
+  <code-file src="lighthouse/ticket-nodes.ts" start="const SCHEMA" end="};"></code-file>
+  <p class="margin-note"><code>token: Ticket</code> is the line that makes the Navigator and Solve work. It puts the ticket in the node's lookup.</p>
+  <p><code>options</code> become drop-downs, <code>readOnly</code> fields are greyed, and <code>icon</code> can be a function: urgent tickets get a warning sign.</p>
+
+  <h3>Step 2: the node</h3>
+  <div class="annotated wide">
+    <code-file src="lighthouse/ticket-nodes.ts" start="/** A ticket: renamable" until="/** The tickets of one status"></code-file>
+    <ol class="notes">
+      <li><code>linkedSignal</code> follows the store, so an edit anywhere shows here.</li>
+      <li><code>{ folder: TICKET_ACTIONS }</code>: the extension point from chapter 4.</li>
+      <li><code>onChange</code> runs when Properties edits the bean.</li>
+      <li>Say yes to Rename and Delete and the standard actions appear.</li>
+    </ol>
+  </div>
+
+  <h3>Step 3: children from keys</h3>
+  <code-file src="lighthouse/ticket-nodes.ts" start="/** The tickets of one status" until="const FOLDERS"></code-file>
+  <p><code>createKeys</code> may return an array, a promise or a stream. <code>keyId</code> says which key is "the same" across refreshes, so a refreshed tree reuses its nodes.</p>
+  <code-file src="lighthouse/ticket-nodes.ts" start="const FOLDERS"></code-file>
+
+  <h3>Step 4: show it</h3>
+  <p>Provide an <code>ExplorerManager</code> in the view component, set its root, and drop in a view. You already saw it in chapter 6:</p>
+  <code-sample lang="ts">
+    @Component({
+      imports: [TreeView],
+      providers: [ExplorerManager],
+      template: `<mp-tree-view label="Tickets" />`,
+    })
+  </code-sample>
+  <p>Swap <code>mp-tree-view</code> for <code>mp-outline-view</code> (a sortable tree-table with property columns), <code>mp-list-view</code>, <code>mp-icon-view</code> or <code>mp-choice-view</code>. They all share the manager's selection.</p>
+
+  <figure class="shot wide">
+    <div class="pinned">
+      <img src="img/lighthouse.png" alt="Lighthouse with T-001 selected: the Properties sheet and the Navigator show the ticket." width="1360" height="760" loading="lazy">
+      <span class="pin" style="left:19%;top:18.5%">1</span>
+      <span class="pin" style="left:20.2%;top:9%">2</span>
+      <span class="pin" style="left:93%;top:34%">3</span>
+      <span class="pin" style="left:17%;top:65%">4</span>
+    </div>
+    <ol class="pin-notes">
+      <li><b class="n">1</b><span>Select a ticket: its node becomes the view's activated node.</span></li>
+      <li><b class="n">2</b><span>The Solve button lights up: a <code>desk.Ticket</code> is in the context.</span></li>
+      <li><b class="n">3</b><span>Properties edits the node's property sets, built from the schema.</span></li>
+      <li><b class="n">4</b><span>The Navigator found a panel registered for <code>desk.Ticket</code>.</span></li>
+    </ol>
+  </figure>
+
+  <h3>The Navigator panel</h3>
+  <code-file src="lighthouse/ticket-panel.ts" start="/** The Navigator panel"></code-file>
+  <p>It receives the matching objects from the global context in its <code>context</code> input. That's the whole contract.</p>
+
+  <div class="box pencil">
+    <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Pencil time</span>
+    <p>Users want to reopen solved tickets. Write a <b>Reopen</b> action that is enabled only when every selected ticket is solved, and appears in the ticket context menu after Solve.</p>
+    <details class="answer"><summary>Show one answer</summary><div>
+      <code-sample lang="ts">
+        export const reopenTicketAction = defineAction<Ticket>({
+          id: 'desk.ticket.reopen',
+          category: 'Tickets',
+          displayName: '&Reopen',
+          icon: 'undo',
+          context: { key: Ticket, cardinality: 'many' },
+          enabledWhen: (tickets) => tickets.every((t) => t.status === 'solved'),
+          references: [{ path: TICKET_ACTIONS, position: 200 }],
+          perform: (tickets) => {
+            const store = injectLookup(TicketStore);
+            for (const ticket of tickets) store.save({ ...ticket, status: 'open' });
+          },
+        });
+        // and add it to registerActions(newTicketAction, solveTicketAction, reopenTicketAction)
+      </code-sample>
+      <p>The tree moves the ticket to Open by itself: the store changed, the factories refreshed.</p>
+    </div></details>
+  </div>
+
+  <div class="box careful">
+    <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
+    <ul>
+      <li>Change presentation with <code>node.displayName.set(…)</code>, not by rebuilding nodes.</li>
+      <li>Two trees in one view need different <code>stateKey</code>s to remember their expansion separately.</li>
+      <li>Apps install <code>nodesModule</code> and <code>explorerModule</code> themselves.</li>
+    </ul>
+  </div>
+
+  <div class="summary-points">
+    <h4>Pocket summary</h4>
+    <ul>
+      <li><code>Node</code> and <code>BeanNode</code> present objects; <code>ChildFactory</code> computes children from keys.</li>
+      <li><code>ExplorerManager</code> + a view component (tree, outline, list…) shows them, with selection, keys and menus built in.</li>
+      <li>Selection flows into the global context, which drives Properties, the Navigator and actions.</li>
+      <li>Declare capabilities (<code>canRename</code>, <code>canDestroy</code>) and the standard actions follow.</li>
+    </ul>
+  </div>
+  <button class="done-toggle" type="button" data-ch="ch7" aria-pressed="false">I've got this</button>
+</section>
