@@ -312,6 +312,7 @@ details.answer > div { margin-top: 0.6rem; padding: 0.8rem 1rem; background: var
 .flow > div { border: 2px solid var(--ink); border-radius: 6px; padding: 0.7rem 0.8rem; background: var(--paper); font-size: var(--step--1); line-height: 1.4; position: relative; }
 .flow > div b { display: block; font-size: 1rem; }
 .flow > div.hot { background: var(--marker); }
+.flow.six { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 
 .pipeline { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin: 1.4rem 0; }
 .pipeline span { font: 600 0.85rem var(--mono); padding: 0.4rem 0.7rem; background: var(--ink); color: var(--paper); border-radius: 3px; }
@@ -327,6 +328,22 @@ svg.diagram-svg .wire { fill: none; stroke: var(--ink); stroke-width: 2; }
 svg.diagram-svg .wire-p { fill: none; stroke: var(--pen); stroke-width: 2; stroke-dasharray: 6 5; }
 svg.diagram-svg .arrowhead { fill: var(--ink); }
 svg.diagram-svg .arrowhead-p { fill: var(--pen); }
+svg.diagram-svg text.soft { fill: var(--ink-soft); }
+svg.diagram-svg text.mono { font-family: var(--mono); }
+svg.diagram-svg .zone { fill: var(--paper-2); stroke: var(--rule); stroke-width: 1.5; }
+svg.diagram-svg text.zone-t { fill: var(--ink-soft); font-weight: 700; font-size: 12px; letter-spacing: 0.12em; }
+svg.diagram-svg .pill { fill: var(--ad); }
+svg.diagram-svg text.pill-t { fill: var(--ad-ink); font-weight: 700; font-size: 11px; }
+svg.diagram-svg .dot { fill: var(--ink); }
+svg.diagram-svg .dot-o { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+svg.diagram-svg .hub { fill: var(--teal); }
+svg.diagram-svg text.hub-t { fill: var(--paper); }
+svg.diagram-svg .band { fill: var(--ink); }
+svg.diagram-svg text.band-t { fill: var(--paper); }
+svg.diagram-svg .rule-line { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+svg.diagram-svg a { cursor: pointer; }
+svg.diagram-svg a:focus { outline: none; }
+svg.diagram-svg a:hover > rect:first-child, svg.diagram-svg a:focus-visible > rect:first-child { stroke: var(--pen); stroke-width: 4; }
 .scroll-x { overflow-x: auto; }
 
 /* ---- games ---- */

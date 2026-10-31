@@ -589,6 +589,14 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
       the live REST swap and the Reports options page
 - [x] Images fit the column on phones when `index.html` is opened directly
 
+## Follow-up: the Brain Book's Big Picture ✅
+
+- [x] A poster before chapter 1 (`src/15-big-picture.html`): every platform library and CRM
+      module as a tower, with the dependency rule, which modules the shell brings and which the
+      app adds, and each box linking to its chapter
+- [x] "Three wires": how CRM modules talk through Lookup, the Layer and the global context
+- [x] The six boot steps, and a "where does my code go?" table
+
 ## Suggested next steps
 
 - A real pop-out window, once overlays, observers and key bindings work per window (ADR 026).

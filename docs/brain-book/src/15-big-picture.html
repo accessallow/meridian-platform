@@ -1,0 +1,200 @@
+<!-- ============================================================ the big picture -->
+<section class="chapter" id="big-picture" aria-labelledby="bp-title">
+  <div class="chapter-head">
+    <div class="num">Before chapter 1</div>
+    <h2 id="bp-title">The Big Picture</h2>
+    <p class="tagline">One poster. Pin it above your desk.</p>
+  </div>
+
+  <p>Thirteen chapters is a lot of trees. Here is the forest. Everything you will meet in this book is on the poster below: every platform library, every CRM Studio module, and how they stack. Each box is a link to the chapter that opens it up, so when a later chapter feels like a maze, come back here and find the room you're in.</p>
+
+  <figure class="diagram wide">
+    <div class="scroll-x">
+    <svg class="diagram-svg" viewBox="0 0 1200 1000" aria-labelledby="bp-t bp-d" style="min-width:900px">
+      <title id="bp-t">The Meridian tower: CRM Studio on top of the platform</title>
+      <desc id="bp-d">Top zone, your app in projects/crm: crm.studio installs crm.explorer, crm.editor, crm.navigator, crm.actions, crm.data.memory, crm.data.rest and crm.branding. All of them except crm.branding use crm.model, the contract. The crm.reports plugin is fetched at runtime from the plugin server and also uses crm.model. Bottom zone, Meridian Platform in projects/platform, in rows where each row uses only the rows below it: meridian.shell and meridian.resources; explorer, output, options and plugins; nodes, windows, dialogs and notifications; actions and progress; ui; and meridian.core with modules, Lookup, the Layer, the global context, storage, i18n and logging. meridian.testing boots any slice of it in a unit test. Everything stands on Angular 22, the Angular CDK and Native Federation. Platform code never imports CRM code.</desc>
+      <defs><marker id="bp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker><marker id="bp-ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead-p" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="zone" x="20" y="24" width="1160" height="346" rx="10"/>
+      <text x="38" y="48" class="zone-t">YOUR APP · projects/crm · @crm/*</text>
+      <rect class="zone" x="20" y="418" width="1160" height="512" rx="10"/>
+      <text x="38" y="442" class="zone-t">MERIDIAN PLATFORM · projects/platform · @meridian/*</text>
+      <a href="#ch2" aria-label="crm.studio · the application: chapters 2 and 13"><rect class="box-y" x="40" y="62" width="910" height="60" rx="6"/><text x="495" y="89" text-anchor="middle" font-weight="700" font-size="16">crm.studio · the application</text><text class="soft" x="495" y="107" text-anchor="middle" font-size="12">main.ts → bootstrapMeridian(studioOptions): picks the modules, the branding, the Welcome page</text><rect class="pill" x="882" y="53" width="60" height="18" rx="9"/><text class="pill-t" x="912" y="66" text-anchor="middle">ch 2·13</text></a>
+      <a href="#ch11" aria-label="plugin server: chapter 11"><rect class="box-s" x="990" y="62" width="170" height="60" rx="6" stroke-dasharray="7 5"/><text x="1075" y="89" text-anchor="middle" font-weight="700" font-size="14">plugin server</text><text class="soft" x="1075" y="107" text-anchor="middle" font-size="12">:4311 · catalog.json</text><rect class="pill" x="1105" y="53" width="47" height="18" rx="9"/><text class="pill-t" x="1128.5" y="66" text-anchor="middle">ch 11</text></a>
+      <a href="#ch6" aria-label="crm.explorer: chapters 6 and 7"><rect class="box-y" x="40" y="188" width="121" height="58" rx="6"/><text x="100.5" y="214" text-anchor="middle" font-weight="700" font-size="13">crm.explorer</text><text class="soft" x="100.5" y="232" text-anchor="middle" font-size="12">Customers tree</text><rect class="pill" x="99" y="179" width="54" height="18" rx="9"/><text class="pill-t" x="126" y="192" text-anchor="middle">ch 6·7</text></a>
+      <a href="#ch9" aria-label="crm.editor: chapter 9"><rect class="box-y" x="171" y="188" width="121" height="58" rx="6"/><text x="231.5" y="214" text-anchor="middle" font-weight="700" font-size="13">crm.editor</text><text class="soft" x="231.5" y="232" text-anchor="middle" font-size="12">MultiView editor</text><rect class="pill" x="244" y="179" width="40" height="18" rx="9"/><text class="pill-t" x="264" y="192" text-anchor="middle">ch 9</text></a>
+      <a href="#ch7" aria-label="crm.navigator: chapter 7"><rect class="box-y" x="302" y="188" width="121" height="58" rx="6"/><text x="362.5" y="214" text-anchor="middle" font-weight="700" font-size="13">crm.navigator</text><text class="soft" x="362.5" y="232" text-anchor="middle" font-size="12">orders panel</text><rect class="pill" x="375" y="179" width="40" height="18" rx="9"/><text class="pill-t" x="395" y="192" text-anchor="middle">ch 7</text></a>
+      <a href="#ch4" aria-label="crm.actions: chapters 4 and 5 and 8"><rect class="box-y" x="433" y="188" width="121" height="58" rx="6"/><text x="493.5" y="214" text-anchor="middle" font-weight="700" font-size="13">crm.actions</text><text class="soft" x="493.5" y="232" text-anchor="middle" font-size="12">menus · wizard</text><rect class="pill" x="479" y="179" width="67" height="18" rx="9"/><text class="pill-t" x="512.5" y="192" text-anchor="middle">ch 4·5·8</text></a>
+      <a href="#ch2" aria-label="crm.data.memory: chapters 2 and 3"><rect class="box-y" x="564" y="188" width="121" height="58" rx="6"/><text x="624.5" y="214" text-anchor="middle" font-weight="700" font-size="13">crm.data.memory</text><text class="soft" x="624.5" y="232" text-anchor="middle" font-size="12">IndexedDB repo</text><rect class="pill" x="623" y="179" width="54" height="18" rx="9"/><text class="pill-t" x="650" y="192" text-anchor="middle">ch 2·3</text></a>
+      <a href="#ch3" aria-label="crm.data.rest: chapter 3"><rect class="box-y" x="695" y="188" width="121" height="58" rx="6" stroke-dasharray="7 5"/><text x="755.5" y="214" text-anchor="middle" font-weight="700" font-size="13">crm.data.rest</text><text class="soft" x="755.5" y="232" text-anchor="middle" font-size="12">REST, off at start</text><rect class="pill" x="768" y="179" width="40" height="18" rx="9"/><text class="pill-t" x="788" y="192" text-anchor="middle">ch 3</text></a>
+      <a href="#ch10" aria-label="crm.branding: chapter 10"><rect class="box-y" x="826" y="188" width="121" height="58" rx="6"/><text x="886.5" y="214" text-anchor="middle" font-weight="700" font-size="13">crm.branding</text><text class="soft" x="886.5" y="232" text-anchor="middle" font-size="12">icons · tokens</text><rect class="pill" x="892" y="179" width="47" height="18" rx="9"/><text class="pill-t" x="915.5" y="192" text-anchor="middle">ch 10</text></a>
+      <a href="#ch11" aria-label="crm.reports: chapter 11"><rect class="box-y" x="990" y="188" width="170" height="58" rx="6" stroke-dasharray="7 5"/><text x="1075" y="214" text-anchor="middle" font-weight="700" font-size="14">crm.reports</text><text class="soft" x="1075" y="232" text-anchor="middle" font-size="12">plugin · dashboard</text><rect class="pill" x="1105" y="179" width="47" height="18" rx="9"/><text class="pill-t" x="1128.5" y="192" text-anchor="middle">ch 11</text></a>
+      <path class="wire" d="M495 122 V156"/>
+      <path class="wire" d="M100.5 156 H886.5"/>
+      <path class="wire" d="M100.5 156 V188" marker-end="url(#bp-ah)"/>
+      <path class="wire" d="M231.5 156 V188" marker-end="url(#bp-ah)"/>
+      <path class="wire" d="M362.5 156 V188" marker-end="url(#bp-ah)"/>
+      <path class="wire" d="M493.5 156 V188" marker-end="url(#bp-ah)"/>
+      <path class="wire" d="M624.5 156 V188" marker-end="url(#bp-ah)"/>
+      <path class="wire" d="M755.5 156 V188" marker-end="url(#bp-ah)"/>
+      <path class="wire" d="M886.5 156 V188" marker-end="url(#bp-ah)"/>
+      <text x="503" y="148" font-size="12" class="soft">installs</text>
+      <path class="wire-p" d="M1018 122 V188" marker-end="url(#bp-ahp)"/>
+      <text x="1028" y="150" font-size="12" class="soft">fetched at</text>
+      <text x="1028" y="165" font-size="12" class="soft">runtime</text>
+      <a href="#ch3" aria-label="crm.model · the contract: chapter 3"><rect class="box-y" x="195" y="296" width="560" height="56" rx="6"/><text x="475" y="321" text-anchor="middle" font-weight="700" font-size="15">crm.model · the contract</text><text class="soft" x="475" y="339" text-anchor="middle" font-size="12">Customer · Order · CustomerRepository · CustomerOpener · Crm/… folder names</text><rect class="pill" x="707" y="287" width="40" height="18" rx="9"/><text class="pill-t" x="727" y="300" text-anchor="middle">ch 3</text></a>
+      <path class="wire" d="M100.5 246 V270"/>
+      <path class="wire" d="M100.5 270 H755.5"/>
+      <path class="wire" d="M231.5 246 V270"/>
+      <path class="wire" d="M362.5 246 V270"/>
+      <path class="wire" d="M493.5 246 V270"/>
+      <path class="wire" d="M624.5 246 V270"/>
+      <path class="wire" d="M755.5 246 V270"/>
+      <path class="wire" d="M475 270 V296" marker-end="url(#bp-ah)"/>
+      <text x="483" y="289" font-size="12" class="soft">uses</text>
+      <path class="wire" d="M1075 246 V330 H755" marker-end="url(#bp-ah)"/>
+      <text class="hand-t" x="40" y="314" font-size="21" text-anchor="start">the one thing</text>
+      <text class="hand-t" x="40" y="338" font-size="21" text-anchor="start">they all share →</text>
+      <text class="hand-t" x="886" y="270" font-size="17" text-anchor="middle">talks to the</text>
+      <text class="hand-t" x="886" y="287" font-size="17" text-anchor="middle">platform only</text>
+      <text class="hand-t" x="600" y="401" font-size="24" text-anchor="middle">▼  Platform code never imports CRM code. Every arrow points down.  ▼</text>
+      <a href="#ch1" aria-label="meridian.shell · the main window: chapters 1 and 5"><rect class="box-s" x="40" y="456" width="560" height="56" rx="6"/><text x="320" y="481" text-anchor="middle" font-weight="700" font-size="14">meridian.shell · the main window</text><text class="soft" x="320" y="499" text-anchor="middle" font-size="12">menu bar · toolbars · status bar · Quick Search · bootstrapMeridian()</text><circle class="dot" cx="53" cy="469" r="5"/><rect class="pill" x="538" y="447" width="54" height="18" rx="9"/><text class="pill-t" x="565" y="460" text-anchor="middle">ch 1·5</text></a>
+      <a href="#ch9" aria-label="meridian.resources: chapter 9"><rect class="box-s" x="610" y="456" width="340" height="56" rx="6"/><text x="780" y="481" text-anchor="middle" font-weight="700" font-size="14">meridian.resources</text><text class="soft" x="780" y="499" text-anchor="middle" font-size="12">files · DataObjects · MultiView · undo</text><circle class="dot-o" cx="623" cy="469" r="5"/><rect class="pill" x="902" y="447" width="40" height="18" rx="9"/><text class="pill-t" x="922" y="460" text-anchor="middle">ch 9</text></a>
+      <a href="#ch7" aria-label="meridian.explorer: chapter 7"><rect class="box-s" x="40" y="530" width="220" height="56" rx="6"/><text x="150" y="555" text-anchor="middle" font-weight="700" font-size="14">meridian.explorer</text><text class="soft" x="150" y="573" text-anchor="middle" font-size="12">trees · tables · Properties</text><circle class="dot-o" cx="53" cy="543" r="5"/><rect class="pill" x="212" y="521" width="40" height="18" rx="9"/><text class="pill-t" x="232" y="534" text-anchor="middle">ch 7</text></a>
+      <a href="#ch8" aria-label="meridian.output: chapter 8"><rect class="box-s" x="270" y="530" width="220" height="56" rx="6"/><text x="380" y="555" text-anchor="middle" font-weight="700" font-size="14">meridian.output</text><text class="soft" x="380" y="573" text-anchor="middle" font-size="12">the Output window</text><circle class="dot-o" cx="283" cy="543" r="5"/><rect class="pill" x="442" y="521" width="40" height="18" rx="9"/><text class="pill-t" x="462" y="534" text-anchor="middle">ch 8</text></a>
+      <a href="#ch10" aria-label="meridian.options: chapter 10"><rect class="box-s" x="500" y="530" width="220" height="56" rx="6"/><text x="610" y="555" text-anchor="middle" font-weight="700" font-size="14">meridian.options</text><text class="soft" x="610" y="573" text-anchor="middle" font-size="12">Options dialog · preferences</text><circle class="dot-o" cx="513" cy="543" r="5"/><rect class="pill" x="665" y="521" width="47" height="18" rx="9"/><text class="pill-t" x="688.5" y="534" text-anchor="middle">ch 10</text></a>
+      <a href="#ch11" aria-label="meridian.plugins: chapter 11"><rect class="box-s" x="730" y="530" width="220" height="56" rx="6"/><text x="840" y="555" text-anchor="middle" font-weight="700" font-size="14">meridian.plugins</text><text class="soft" x="840" y="573" text-anchor="middle" font-size="12">Plugin Manager · loader</text><circle class="dot-o" cx="743" cy="543" r="5"/><rect class="pill" x="895" y="521" width="47" height="18" rx="9"/><text class="pill-t" x="918.5" y="534" text-anchor="middle">ch 11</text></a>
+      <a href="#ch7" aria-label="meridian.nodes: chapter 7"><rect class="box-s" x="40" y="604" width="220" height="56" rx="6"/><text x="150" y="629" text-anchor="middle" font-weight="700" font-size="14">meridian.nodes</text><text class="soft" x="150" y="647" text-anchor="middle" font-size="12">Node · ChildFactory · BeanNode</text><circle class="dot-o" cx="53" cy="617" r="5"/><rect class="pill" x="212" y="595" width="40" height="18" rx="9"/><text class="pill-t" x="232" y="608" text-anchor="middle">ch 7</text></a>
+      <a href="#ch6" aria-label="meridian.windows: chapter 6"><rect class="box-s" x="270" y="604" width="220" height="56" rx="6"/><text x="380" y="629" text-anchor="middle" font-weight="700" font-size="14">meridian.windows</text><text class="soft" x="380" y="647" text-anchor="middle" font-size="12">views · modes · layouts</text><circle class="dot" cx="283" cy="617" r="5"/><rect class="pill" x="442" y="595" width="40" height="18" rx="9"/><text class="pill-t" x="462" y="608" text-anchor="middle">ch 6</text></a>
+      <a href="#ch8" aria-label="meridian.dialogs: chapter 8"><rect class="box-s" x="500" y="604" width="220" height="56" rx="6"/><text x="610" y="629" text-anchor="middle" font-weight="700" font-size="14">meridian.dialogs</text><text class="soft" x="610" y="647" text-anchor="middle" font-size="12">dialogs · wizards</text><circle class="dot" cx="513" cy="617" r="5"/><rect class="pill" x="672" y="595" width="40" height="18" rx="9"/><text class="pill-t" x="692" y="608" text-anchor="middle">ch 8</text></a>
+      <a href="#ch8" aria-label="meridian.notifications: chapter 8"><rect class="box-s" x="730" y="604" width="220" height="56" rx="6"/><text x="840" y="629" text-anchor="middle" font-weight="700" font-size="14">meridian.notifications</text><text class="soft" x="840" y="647" text-anchor="middle" font-size="12">balloons · history</text><circle class="dot" cx="743" cy="617" r="5"/><rect class="pill" x="902" y="595" width="40" height="18" rx="9"/><text class="pill-t" x="922" y="608" text-anchor="middle">ch 8</text></a>
+      <a href="#ch5" aria-label="meridian.actions: chapter 5"><rect class="box-s" x="40" y="678" width="600" height="56" rx="6"/><text x="340" y="703" text-anchor="middle" font-weight="700" font-size="14">meridian.actions</text><text class="soft" x="340" y="721" text-anchor="middle" font-size="12">actions · menus · toolbars · keymaps · Quick Search</text><circle class="dot" cx="53" cy="691" r="5"/><rect class="pill" x="592" y="669" width="40" height="18" rx="9"/><text class="pill-t" x="612" y="682" text-anchor="middle">ch 5</text></a>
+      <a href="#ch8" aria-label="meridian.progress: chapter 8"><rect class="box-s" x="650" y="678" width="300" height="56" rx="6"/><text x="800" y="703" text-anchor="middle" font-weight="700" font-size="14">meridian.progress</text><text class="soft" x="800" y="721" text-anchor="middle" font-size="12">progress bars · TaskRunner</text><circle class="dot" cx="663" cy="691" r="5"/><rect class="pill" x="902" y="669" width="40" height="18" rx="9"/><text class="pill-t" x="922" y="682" text-anchor="middle">ch 8</text></a>
+      <a href="#ch10" aria-label="meridian.ui: chapter 10"><rect class="box-s" x="40" y="752" width="910" height="56" rx="6"/><text x="495" y="777" text-anchor="middle" font-weight="700" font-size="14">meridian.ui</text><text class="soft" x="495" y="795" text-anchor="middle" font-size="12">design tokens · light and dark themes · widgets on the Angular CDK</text><circle class="dot" cx="53" cy="765" r="5"/><rect class="pill" x="895" y="743" width="47" height="18" rx="9"/><text class="pill-t" x="918.5" y="756" text-anchor="middle">ch 10</text></a>
+      <text class="hand-t" x="950" y="442" font-size="21" text-anchor="end">each row uses only the rows below it</text>
+      <rect class="box-t" x="40" y="826" width="910" height="92" rx="8"/>
+      <circle class="dot" cx="53" cy="839" r="5"/>
+      <text x="495" y="850" text-anchor="middle" font-weight="700" font-size="16">meridian.core · the heart</text>
+      <a href="#ch2" aria-label="modules: chapter 2"><rect class="box-s" x="62" y="864" width="162" height="44" rx="6"/><text x="143" y="883" text-anchor="middle" font-weight="700" font-size="13">modules</text><text class="soft" x="143" y="901" text-anchor="middle" font-size="11">defineModule()</text><rect class="pill" x="176" y="855" width="40" height="18" rx="9"/><text class="pill-t" x="196" y="868" text-anchor="middle">ch 2</text></a>
+      <a href="#ch3" aria-label="Lookup: chapter 3"><rect class="box-s" x="238" y="864" width="162" height="44" rx="6"/><text x="319" y="883" text-anchor="middle" font-weight="700" font-size="13">Lookup</text><text class="soft" x="319" y="901" text-anchor="middle" font-size="11">services by capability</text><rect class="pill" x="352" y="855" width="40" height="18" rx="9"/><text class="pill-t" x="372" y="868" text-anchor="middle">ch 3</text></a>
+      <a href="#ch4" aria-label="the Layer: chapter 4"><rect class="box-s" x="414" y="864" width="162" height="44" rx="6"/><text x="495" y="883" text-anchor="middle" font-weight="700" font-size="13">the Layer</text><text class="soft" x="495" y="901" text-anchor="middle" font-size="11">folders of contributions</text><rect class="pill" x="528" y="855" width="40" height="18" rx="9"/><text class="pill-t" x="548" y="868" text-anchor="middle">ch 4</text></a>
+      <a href="#ch5" aria-label="global context: chapters 5 and 7"><rect class="box-s" x="590" y="864" width="162" height="44" rx="6"/><text x="671" y="883" text-anchor="middle" font-weight="700" font-size="13">global context</text><text class="soft" x="671" y="901" text-anchor="middle" font-size="11">what is selected</text><rect class="pill" x="690" y="855" width="54" height="18" rx="9"/><text class="pill-t" x="717" y="868" text-anchor="middle">ch 5·7</text></a>
+      <a href="#ch10" aria-label="storage · i18n · logs: chapter 10"><rect class="box-s" x="766" y="864" width="162" height="44" rx="6"/><text x="847" y="883" text-anchor="middle" font-weight="700" font-size="13">storage · i18n · logs</text><text class="soft" x="847" y="901" text-anchor="middle" font-size="11">the plumbing</text><rect class="pill" x="873" y="855" width="47" height="18" rx="9"/><text class="pill-t" x="896.5" y="868" text-anchor="middle">ch 10</text></a>
+      <a href="#ch12" aria-label="meridian.testing: chapter 12"><rect class="box-s" x="990" y="456" width="170" height="294" rx="6"/>
+      <text x="1075" y="486" text-anchor="middle" font-weight="700" font-size="14">meridian.testing</text>
+      <text x="1075" y="518" text-anchor="middle" font-size="12" class="mono">createTestPlatform()</text>
+      <text x="1075" y="538" text-anchor="middle" font-size="12" class="soft">boots any slice of</text>
+      <text x="1075" y="558" text-anchor="middle" font-size="12" class="soft">this tower in a</text>
+      <text x="1075" y="578" text-anchor="middle" font-size="12" class="soft">unit test, with</text>
+      <text x="1075" y="598" text-anchor="middle" font-size="12" class="soft">in-memory storage</text>
+      <text x="1075" y="618" text-anchor="middle" font-size="12" class="soft"></text>
+      <text x="1075" y="638" text-anchor="middle" font-size="12" class="soft">imported by spec</text>
+      <text x="1075" y="658" text-anchor="middle" font-size="12" class="soft">files only</text>
+      <rect class="pill" x="1105" y="447" width="47" height="18" rx="9"/><text class="pill-t" x="1128.5" y="460" text-anchor="middle">ch 12</text></a>
+      <text x="996" y="790" class="zone-t">KEY</text>
+      <circle class="dot" cx="1002" cy="808" r="5"/>
+      <text x="1014" y="812" font-size="12">the shell brings it</text>
+      <circle class="dot-o" cx="1002" cy="830" r="5"/>
+      <text x="1014" y="834" font-size="12">the app adds it</text>
+      <path class="wire" d="M996 852 H1008" marker-end="url(#bp-ah)"/>
+      <text x="1014" y="856" font-size="12">depends on / installs</text>
+      <path class="wire-p" d="M996 874 H1008"/>
+      <text x="1014" y="878" font-size="12">later / optional</text>
+      <rect class="pill" x="994" y="891" width="40" height="18" rx="9"/><text class="pill-t" x="1014" y="904" text-anchor="middle">ch 7</text>
+      <text x="1042" y="904" font-size="12">click to read</text>
+      <rect class="band" x="20" y="944" width="1160" height="46" rx="8"/>
+      <text x="600" y="973" class="band-t" text-anchor="middle" font-weight="700" font-size="15">Angular 22: standalone · zoneless · signals      ·      Angular CDK      ·      Native Federation</text>
+    </svg>
+    </div>
+    <figcaption>The Meridian tower. <b>Yellow</b> is CRM Studio, your code. <b>White</b> is Meridian Platform, which you get for free. Read it top down: the app installs modules, the modules agree on one contract (<code>crm.model</code>), and all of it stands on platform libraries that each use only the ones below them. <a href="#ch13">Chapter 13</a> zooms in on the yellow part.</figcaption>
+  </figure>
+
+  <div class="sticky">The punchline of the whole book: the yellow boxes never import each other. Take any one away (chapter 2 does, live) and the rest keep working. That is what "modular" buys you.</div>
+
+  <h3>So how do they talk? Three wires.</h3>
+  <p>If modules can't import each other, how does the Customers tree get its data, how does the Customers menu get its items, and how does the Delete button know you selected someone? All three answers run through <code>meridian.core</code>, the teal box at the bottom of the tower. Each module plugs into a wire, and it never needs to know who sits at the other end.</p>
+
+  <figure class="diagram wide">
+    <div class="scroll-x">
+    <svg class="diagram-svg" viewBox="0 0 1200 600" role="img" aria-labelledby="bw-t bw-d" style="min-width:900px">
+      <title id="bw-t">How modules talk without importing each other: Lookup, the Layer and the global context</title>
+      <desc id="bw-d">Lookup: crm.data.memory registers the CustomerRepository service (crm.data.rest supersedes it when enabled), and crm.explorer and crm.reports read it with lookupSignal. The Layer: crm.actions and crm.reports file entries into folders such as Menu/Customers, and meridian.shell draws the menus and toolbars from them while crm.explorer builds right-click menus from Crm/Customer/Actions. Global context: when you click Ada in crm.explorer, her node joins the global context, so crm.actions enables Delete and Export, crm.navigator shows her orders and the Properties sheet shows her. No CRM module talks to another directly.</desc>
+      <defs><marker id="bw-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker><marker id="bw-ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead-p" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="hub" x="500" y="68" width="200" height="74" rx="37"/>
+      <text x="600" y="102" class="hub-t" text-anchor="middle" font-weight="700" font-size="19">Lookup</text>
+      <text x="600" y="123" class="hub-t" text-anchor="middle" font-size="12">who provides X?</text>
+      <rect class="pill" x="638" y="59" width="40" height="18" rx="9"/><text class="pill-t" x="658" y="72" text-anchor="middle">ch 3</text>
+      <rect class="box-y" x="40" y="42" width="220" height="52" rx="6"/><text x="150" y="65" text-anchor="middle" font-weight="700" font-size="14">crm.data.memory</text><text class="soft" x="150" y="83" text-anchor="middle" font-size="12">the IndexedDB repository</text>
+      <path class="wire" d="M260 68 C 370 68, 390 105, 500 105" marker-end="url(#bw-ah)"/>
+      <rect class="box-y" x="40" y="116" width="220" height="52" rx="6" stroke-dasharray="7 5"/><text x="150" y="139" text-anchor="middle" font-weight="700" font-size="14">crm.data.rest</text><text class="soft" x="150" y="157" text-anchor="middle" font-size="12">supersedes it when enabled</text>
+      <path class="wire-p" d="M260 142 C 370 142, 390 105, 500 105" marker-end="url(#bw-ahp)"/>
+      <rect class="box-y" x="940" y="42" width="220" height="52" rx="6"/><text x="1050" y="65" text-anchor="middle" font-weight="700" font-size="14">crm.explorer</text><text class="soft" x="1050" y="83" text-anchor="middle" font-size="12">fills the Customers tree</text>
+      <path class="wire" d="M700 105 C 810 105, 830 68, 940 68" marker-end="url(#bw-ah)"/>
+      <rect class="box-y" x="940" y="116" width="220" height="52" rx="6"/><text x="1050" y="139" text-anchor="middle" font-weight="700" font-size="14">crm.reports</text><text class="soft" x="1050" y="157" text-anchor="middle" font-size="12">charts the same data</text>
+      <path class="wire" d="M700 105 C 810 105, 830 142, 940 142" marker-end="url(#bw-ah)"/>
+      <text x="380" y="38" class="mono" text-anchor="middle" font-size="12">token: CustomerRepository</text>
+      <text x="820" y="38" class="mono" text-anchor="middle" font-size="12">lookupSignal(CustomerRepository)</text>
+      <rect class="hub" x="500" y="253" width="200" height="74" rx="37"/>
+      <text x="600" y="287" class="hub-t" text-anchor="middle" font-weight="700" font-size="19">The Layer</text>
+      <text x="600" y="308" class="hub-t" text-anchor="middle" font-size="12">folders anyone can add to</text>
+      <rect class="pill" x="638" y="244" width="40" height="18" rx="9"/><text class="pill-t" x="658" y="257" text-anchor="middle">ch 4</text>
+      <rect class="box-y" x="40" y="227" width="220" height="52" rx="6"/><text x="150" y="250" text-anchor="middle" font-weight="700" font-size="14">crm.actions</text><text class="soft" x="150" y="268" text-anchor="middle" font-size="12">Customers menu · CRM toolbar</text>
+      <path class="wire" d="M260 253 C 370 253, 390 290, 500 290" marker-end="url(#bw-ah)"/>
+      <rect class="box-y" x="40" y="301" width="220" height="52" rx="6"/><text x="150" y="324" text-anchor="middle" font-weight="700" font-size="14">crm.reports</text><text class="soft" x="150" y="342" text-anchor="middle" font-size="12">Reports menu · Options page</text>
+      <path class="wire" d="M260 327 C 370 327, 390 290, 500 290" marker-end="url(#bw-ah)"/>
+      <rect class="box-s" x="940" y="227" width="220" height="52" rx="6"/><text x="1050" y="250" text-anchor="middle" font-weight="700" font-size="14">meridian.shell</text><text class="soft" x="1050" y="268" text-anchor="middle" font-size="12">draws menus and toolbars</text>
+      <path class="wire" d="M700 290 C 810 290, 830 253, 940 253" marker-end="url(#bw-ah)"/>
+      <rect class="box-y" x="940" y="301" width="220" height="52" rx="6"/><text x="1050" y="324" text-anchor="middle" font-weight="700" font-size="14">crm.explorer</text><text class="soft" x="1050" y="342" text-anchor="middle" font-size="12">right-click menus</text>
+      <path class="wire" d="M700 290 C 810 290, 830 327, 940 327" marker-end="url(#bw-ah)"/>
+      <text x="380" y="223" class="mono" text-anchor="middle" font-size="12">'Menu/Customers': [ … ]</text>
+      <text x="820" y="223" class="mono" text-anchor="middle" font-size="12">folder('Crm/Customer/Actions')</text>
+      <rect class="hub" x="500" y="438" width="200" height="74" rx="37"/>
+      <text x="600" y="472" class="hub-t" text-anchor="middle" font-weight="700" font-size="19">Global context</text>
+      <text x="600" y="493" class="hub-t" text-anchor="middle" font-size="12">what is selected now?</text>
+      <rect class="pill" x="624" y="429" width="54" height="18" rx="9"/><text class="pill-t" x="651" y="442" text-anchor="middle">ch 5·7</text>
+      <rect class="box-y" x="40" y="449" width="220" height="52" rx="6"/><text x="150" y="472" text-anchor="middle" font-weight="700" font-size="14">crm.explorer</text><text class="soft" x="150" y="490" text-anchor="middle" font-size="12">you click Ada in the tree</text>
+      <path class="wire" d="M260 475 C 370 475, 390 475, 500 475" marker-end="url(#bw-ah)"/>
+      <rect class="box-y" x="940" y="417" width="220" height="42" rx="6"/><text x="1050" y="435" text-anchor="middle" font-weight="700" font-size="14">crm.actions</text><text class="soft" x="1050" y="453" text-anchor="middle" font-size="12">Delete and Export light up</text>
+      <path class="wire" d="M700 475 C 810 475, 830 438, 940 438" marker-end="url(#bw-ah)"/>
+      <rect class="box-y" x="940" y="467" width="220" height="42" rx="6"/><text x="1050" y="485" text-anchor="middle" font-weight="700" font-size="14">crm.navigator</text><text class="soft" x="1050" y="503" text-anchor="middle" font-size="12">shows Ada's orders</text>
+      <path class="wire" d="M700 475 C 810 475, 830 488, 940 488" marker-end="url(#bw-ah)"/>
+      <rect class="box-s" x="940" y="517" width="220" height="42" rx="6"/><text x="1050" y="535" text-anchor="middle" font-weight="700" font-size="14">meridian.explorer</text><text class="soft" x="1050" y="553" text-anchor="middle" font-size="12">Properties shows Ada</text>
+      <path class="wire" d="M700 475 C 810 475, 830 538, 940 538" marker-end="url(#bw-ah)"/>
+      <text x="380" y="408" class="mono" text-anchor="middle" font-size="12">activatedNodes = [Ada]</text>
+      <text x="820" y="408" class="mono" text-anchor="middle" font-size="12">context: { key: Customer }</text>
+      <path class="rule-line" d="M20 205 H1180 M20 390 H1180"/>
+      <text class="hand-t" x="600" y="584" font-size="23" text-anchor="middle">Look again: no arrow goes from one crm box straight to another.</text>
+    </svg>
+    </div>
+    <figcaption><b>Lookup</b> answers "who provides a CustomerRepository?" (<a href="#ch3">chapter 3</a>). <b>The Layer</b> is a filing cabinet of menus, windows and panels that any module can add to (<a href="#ch4">chapter 4</a>). <b>The global context</b> carries the current selection to everything that cares (<a href="#ch5">chapters 5</a> and <a href="#ch7">7</a>). Producers on the left, consumers on the right, and they never meet.</figcaption>
+  </figure>
+
+  <h3>From <code>npm start</code> to a window full of customers</h3>
+  <div class="flow six">
+    <div><b>1 · main.ts</b><code>initFederation()</code> sets up the shared libraries, so plugins use the same Angular and the same <code>@meridian/core</code> as the app.</div>
+    <div><b>2 · bootstrapMeridian</b>The shell takes <code>studioOptions</code>: its own modules plus the ones CRM Studio adds, the branding and the startup views.</div>
+    <div class="hot"><b>3 · resolve</b>Every module's dependencies and versions are checked. A module that is missing something is refused rather than half started.</div>
+    <div class="hot"><b>4 · activate</b>In dependency order, each module's services join Lookup, its layer joins the registry, and its <code>activate()</code> runs.</div>
+    <div><b>5 · startup tasks</b>Work that must finish before the layout comes back, such as loading the plugins you installed last time.</div>
+    <div><b>6 · restore</b>The window system brings back your layout. A view's code is downloaded only when its tab is first shown.</div>
+  </div>
+  <p class="small">Steps 3 and 4 are <a href="#ch2">chapter 2</a>. Step 6 is <a href="#ch6">chapter 6</a>.</p>
+
+  <h3>Where does my code go?</h3>
+  <p>Keep this table handy. When you want to add something to CRM Studio (or your own app), find the row, then read the chapter.</p>
+  <div class="scroll-x">
+  <table class="ref">
+    <thead><tr><th>You want to add…</th><th>You write…</th><th>CRM Studio's example</th><th>Read</th></tr></thead>
+    <tbody>
+      <tr><td>A new kind of data</td><td>Types and a <code>capability()</code> in a model module</td><td><code>crm.model</code></td><td><a href="#ch3">3</a></td></tr>
+      <tr><td>A service other modules use</td><td><code>services: [...]</code> in your module</td><td><code>crm.data.memory</code></td><td><a href="#ch3">3</a></td></tr>
+      <tr><td>A menu item, button or shortcut</td><td><code>defineAction()</code> with <code>references</code></td><td>Export to CSV</td><td><a href="#ch5">5</a></td></tr>
+      <tr><td>A panel or window</td><td><code>registerViews()</code></td><td>the Customers explorer</td><td><a href="#ch6">6</a></td></tr>
+      <tr><td>A tree or table of your objects</td><td>A <code>Node</code>, a <code>ChildFactory</code> and an explorer view</td><td><code>CustomerNode</code></td><td><a href="#ch7">7</a></td></tr>
+      <tr><td>A question, wizard or progress bar</td><td><code>DialogDisplayer</code>, <code>WizardDescriptor</code>, <code>ProgressService</code></td><td>New Customer</td><td><a href="#ch8">8</a></td></tr>
+      <tr><td>An editor for a kind of file</td><td><code>registerMultiViewElements()</code></td><td>the customer Form</td><td><a href="#ch9">9</a></td></tr>
+      <tr><td>A settings page, a name, a theme</td><td><code>registerOptionsPanels()</code>, <code>Branding</code></td><td>Reports options, <code>CRM_BRANDING</code></td><td><a href="#ch10">10</a></td></tr>
+      <tr><td>A feature you ship after release</td><td>A plugin: a module behind Native Federation</td><td><code>crm.reports</code></td><td><a href="#ch11">11</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
