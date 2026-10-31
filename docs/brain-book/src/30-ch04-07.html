@@ -37,16 +37,19 @@
       ],
     }
   </code-sample>
-  <p>You rarely write raw entries. Helper functions such as <code>registerViews</code>, <code>registerActions</code> and <code>navigatorPanels</code> return layer fragments, and <code>mergeLayers</code> glues them together. Here is everything Lighthouse's UI module files away:</p>
+  <p>You rarely write raw entries. Helper functions such as <code>registerViews</code>, <code>registerActions</code> and <code>navigatorPanels</code> return layer fragments, and <code>mergeLayers</code> glues them together.</p>
+
+  <h3>Look at the Customers menu, then at its source</h3>
+  <p>In CRM Studio, open the <b>Customers</b> menu and hover the last three toolbar buttons (＋, ↓ and ↻). Then press <kbd>Ctrl+I</kbd> and type a customer's name, and open <b>File › New…</b>. All of that comes from one module, <code>crm.actions</code>, and this is everything it files away:</p>
 
   <div class="annotated wide">
-    <code-file src="lighthouse/desk-module.ts" start="export const deskModule"></code-file>
+    <code-file src="projects/crm/actions/src/lib/actions-module.ts" start="export const crmActionsModule"></code-file>
     <ol class="notes">
-      <li>Two raw entries: a top-level <b>Tickets</b> menu and a <b>Desk</b> toolbar. <code>submenu(id, label, position)</code> makes a folder entry.</li>
-      <li>Actions file themselves under every <code>references</code> path (chapter 5).</li>
-      <li>A window: an entry in <code>Windows/Views</code> plus an item in the Window menu.</li>
-      <li>A Navigator panel, shown whenever a <code>desk.Ticket</code> is in the global context.</li>
-      <li>An Options page. Its component loads when the user opens it.</li>
+      <li>Two raw entries: a top-level <b>Customers</b> menu and a <b>CRM</b> toolbar. <code>submenu(id, label, position)</code> makes a folder entry; <code>&amp;C</code> is the mnemonic.</li>
+      <li>Four actions. Each files itself under its own <code>references</code> paths (chapter 5).</li>
+      <li>A keymap profile: Eclipse users get a different key for New Customer.</li>
+      <li>Two Quick Search groups, Customers and Orders. The provider classes load on first search.</li>
+      <li>A <b>CRM</b> category and a <b>Customer</b> template in File › New…, which runs the wizard (chapter 8).</li>
     </ol>
   </div>
 
@@ -63,37 +66,39 @@
     <div class="drawer"><div class="path">QuickSearch</div><div class="what">Search providers</div></div>
     <div class="drawer"><div class="path">Templates</div><div class="what">File › New… templates</div></div>
     <div class="drawer"><div class="path">StatusBar/Left|Right</div><div class="what">Status bar components</div></div>
-    <div class="drawer"><div class="path">Desk/Ticket/Actions</div><div class="what">Your own: a ticket's context menu</div></div>
+    <div class="drawer"><div class="path">Crm/Customer/Actions</div><div class="what">CRM Studio's own: a customer's context menu</div></div>
   </div>
-  <p>That last drawer is the trick of the trade. Lighthouse invented the folder <code>Desk/Ticket/Actions</code>. Ticket nodes show its contents in their context menu. Any module, including a plugin written next year, can add an action there.</p>
+  <p>That last drawer is the trick of the trade. <code>crm.model</code> invented three folders, <code>Crm/Customer/Actions</code>, <code>Crm/Order/Actions</code> and <code>Crm/Customers/Actions</code>, and exported their names as constants. Customer nodes show the first folder in their context menu. Then <code>crm.editor</code> filed <b>Open</b> in it and <code>crm.actions</code> filed <b>Export to CSV</b>, and neither knows the other exists. A plugin written next year can add a third.</p>
 
   <h3>See it for yourself</h3>
   <p>Open Quick Search (<kbd>Ctrl+I</kbd>) and type "Contribution Inspector". It lists every folder, every entry, who contributed it and whether its code has loaded:</p>
   <figure class="shot">
     <img src="img/inspector.png" alt="The Contribution Inspector showing the Menu/Customers folder with four entries from crm.actions, their positions, link targets and attributes." width="1360" height="820" loading="lazy">
-    <figcaption>The <code>Menu/Customers</code> folder: four actions from <code>crm.actions</code>, positions 100–500, all still lazy.</figcaption>
+    <figcaption>The <code>Menu/Customers</code> folder: the four actions you just read in <code>crm.actions</code>, positions 100–500, all still lazy. Try <code>Crm/Customer/Actions</code> next.</figcaption>
   </figure>
 
   <div class="box teaser">
     <span class="label"><svg aria-hidden="true"><use href="#i-brain"/></svg>Brain teaser</span>
-    <p><code>registerActions(…)</code> doesn't register anything. It returns an object. Why would a platform prefer descriptions over calls? Think about what has to happen when a module is <em>disabled</em>, and about what the Contribution Inspector can show.</p>
+    <p><code>registerActions(…)</code> doesn't register anything. It returns an object. Why would a platform prefer descriptions over calls? Disable <b>CRM Actions</b> in Tools › Plugins and watch the Customers menu vanish. Think about what that took, and about what the Contribution Inspector can show.</p>
   </div>
 
   <div class="box pencil">
     <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Pencil time</span>
     <p>Which folder (or helper) would you use for each?</p>
     <ol>
-      <li>A "Print Ticket" item in the File menu.</li>
+      <li>A "Print Customer" item in the File menu.</li>
       <li>A panel in the Navigator when an order is selected.</li>
-      <li>A "Ticket" entry in File › New….</li>
-      <li>A Lighthouse layout called "Triage" that shows only the Tickets window.</li>
+      <li>An "Order" entry in File › New… › CRM.</li>
+      <li>A layout called "Sales" that shows only the Customers window and the Navigator.</li>
+      <li>"Call Customer" in the context menu of every customer, from a new module.</li>
     </ol>
     <details class="answer"><summary>Show the answers</summary><div>
       <ol>
         <li>An action whose <code>references</code> include <code>{ path: 'Menu/File', position: … }</code>.</li>
         <li><code>navigatorPanels({ contextType: Order.name, … })</code>, which files under <code>Navigator/Panels</code>.</li>
-        <li><code>registerTemplates({ … })</code>, which files under <code>Templates</code>.</li>
-        <li>An entry in <code>Windows/Roles</code>: <code>{ id: 'triage', attrs: { displayName: 'Triage', views: ['desk.tickets'] } }</code>.</li>
+        <li><code>registerTemplates({ category: 'crm', … })</code>, which files under <code>Templates</code>.</li>
+        <li>An entry in <code>Windows/Roles</code>: <code>{ id: 'sales', attrs: { displayName: 'Sales', views: ['crm.customers', 'meridian.navigator'] } }</code>. <code>crm.reports</code> does exactly this for its Reports role.</li>
+        <li>An action with <code>references: [{ path: CUSTOMER_ACTIONS_FOLDER }]</code>, imported from <code>@crm/model</code>.</li>
       </ol>
     </div></details>
   </div>
@@ -103,7 +108,7 @@
     <ul>
       <li>The layer is folders of entries: <code>id</code>, <code>position</code>, <code>attrs</code>, lazy <code>instance</code>.</li>
       <li>Helpers (<code>registerViews</code>, <code>registerActions</code>…) return layer fragments; <code>mergeLayers</code> combines them.</li>
-      <li>Invent folders for extension points, like <code>Desk/Ticket/Actions</code>.</li>
+      <li>Invent folders for extension points, like <code>Crm/Customer/Actions</code>, and export their names from your API module.</li>
       <li>The Contribution Inspector shows the live registry.</li>
     </ul>
   </div>
@@ -125,7 +130,7 @@
     <p class="pitch">Write a command once. It appears in the menu, the toolbar, the context menu, the keyboard and Quick Search, greys itself out when it doesn't apply, and receives exactly the objects it should work on.</p>
     <ul class="features">
       <li>Context-aware: enabled by what's selected</li>
-      <li>Mnemonics: <code>'&amp;Solve'</code> underlines the S</li>
+      <li>Mnemonics: <code>'&amp;Export to CSV'</code> underlines the E</li>
       <li>Key bindings and chords, rebindable by users</li>
       <li>Code loads on first click</li>
     </ul>
@@ -133,25 +138,34 @@
     <p class="fine"><b>Fine print:</b> <code>perform</code> runs in the module's injection context, so <code>inject()</code> works, but only before the first <code>await</code>. Predicates (<code>enabledWhen</code>, <code>checked</code>) must read signals to stay live. Never bind <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd> or <kbd>Ctrl+W</kbd>: the browser keeps them.</p>
   </div>
 
-  <h3>A context-aware action: Solve</h3>
-  <div class="annotated wide">
-    <code-file src="lighthouse/actions.ts" start="/** Solve:"></code-file>
-    <ol class="notes">
-      <li><code>defineAction&lt;Ticket&gt;</code>: the type of the objects it works on.</li>
-      <li><code>context</code>: enabled while one or more <code>desk.Ticket</code> objects are in the global context. <code>'one'</code>, <code>'many'</code> or <code>'any'</code>.</li>
-      <li><code>enabledWhen</code> narrows it further: no point solving solved tickets.</li>
-      <li>Three <code>references</code>: menu, toolbar and the tickets' own context-menu folder.</li>
-      <li>Injections first, then <code>await</code>s.</li>
-    </ol>
-  </div>
+  <h3>Try it first</h3>
+  <p>Click on the Welcome tab so nothing is selected, and look at the toolbar: the ↓ button is grey. Click a customer: it lights up. Right-click the customer:</p>
   <figure class="shot">
-    <img src="img/lighthouse-menu.png" alt="Right-clicking a ticket shows Solve, then Delete, Rename and Properties." width="1360" height="760" loading="lazy">
-    <figcaption>The ticket's context menu: <b>Solve</b> from <code>Desk/Ticket/Actions</code>, then the standard Delete, Rename and Properties that the node's capabilities allow. Note the ✓ button in the toolbar: same action.</figcaption>
+    <img src="img/context-menu.png" alt="Right-clicking Acme Systems shows Open and Export to CSV, then Copy, Delete, Rename, Refresh and Properties." width="1360" height="820" loading="lazy">
+    <figcaption><b>Open</b> (from <code>crm.editor</code>) and <b>Export to CSV</b> (from <code>crm.actions</code>) come from the <code>Crm/Customer/Actions</code> folder. Copy, Delete, Rename, Refresh and Properties are the standard actions the node's capabilities allow. The grey-then-lit ↓ in the toolbar is the same Export action.</figcaption>
   </figure>
 
-  <h3>A plain action: New Ticket</h3>
-  <code-file src="lighthouse/actions.ts" start="/** Tickets › New Ticket" end="});"></code-file>
-  <p>No <code>context</code>, so it's always enabled. <kbd>Ctrl+Alt+J</kbd> fires it from anywhere, and <code>keywords</code> help Quick Search find it when someone types "issue".</p>
+  <h3>A context-aware action: Export to CSV</h3>
+  <div class="annotated wide">
+    <code-file src="projects/crm/actions/src/lib/actions-module.ts" start="/** Export to CSV" end="});"></code-file>
+    <ol class="notes">
+      <li><code>defineAction&lt;Customer&gt;</code>: the type of the objects it works on.</li>
+      <li><code>&amp;E</code> is the mnemonic: <kbd>Alt+C</kbd>, then <kbd>E</kbd>.</li>
+      <li><code>context</code>: enabled while one or more <code>crm.Customer</code> objects are in the global context. <code>'one'</code>, <code>'many'</code> or <code>'any'</code>.</li>
+      <li>Three <code>references</code>: the Customers menu, the CRM toolbar and every customer's context menu.</li>
+      <li>Injections first, before any <code>await</code>; then the heavy code is imported on first use.</li>
+    </ol>
+  </div>
+  <p>Select three customers with <kbd>Shift</kbd>-click and run it: <code>perform</code> receives all three. Want more control than "some customers are selected"? <code>enabledWhen: (customers) =&gt; customers.every((c) =&gt; c.active)</code> narrows it further, and it stays live because it reads the objects in the context.</p>
+
+  <h3>The other half: Open</h3>
+  <p>The first item in that menu lives in a different module. <code>crm.editor</code> owns customer documents, so it owns opening them:</p>
+  <code-file src="projects/crm/editor/src/lib/editor-module.ts" start="/** Open: the selected" end="});"></code-file>
+  <p><code>position: 10</code> puts it above Export (200), whatever order the modules load in. The tree also makes it the node's <code>preferredAction</code>, so double-click and <kbd>Enter</kbd> run it.</p>
+
+  <h3>A plain action: New Customer</h3>
+  <code-file src="projects/crm/actions/src/lib/actions-module.ts" start="/** File › New Customer" end="});"></code-file>
+  <p>No <code>context</code>, so it's always enabled. <kbd>Ctrl+Alt+C</kbd> fires it from anywhere, and <code>keywords</code> help Quick Search find it when someone types "add". Its third reference, <code>Crm/Customers/Actions</code>, puts it on the context menu of the <b>Customers</b> folder node: right-click the folder and see.</p>
 
   <h3>Callback actions: one key, many meanings</h3>
   <p>Some commands mean different things in different places. Copy in a tree copies nodes; Copy in an editor copies text. These are <b>callback actions</b>: the platform owns the menu item and the key, and <mark>the active view supplies the behaviour</mark>:</p>
@@ -162,44 +176,37 @@
       enabled: () => document.modified(),
     });
   </code-sample>
-  <p>The keys are <code>cut</code>, <code>copy</code>, <code>paste</code>, <code>delete</code>, <code>rename</code>, <code>find</code>, <code>undo</code>, <code>redo</code>, <code>save</code>, <code>saveAll</code>, <code>close</code>, <code>selectAll</code> and <code>refresh</code>. Explorer views wire most of them for you, which is why Lighthouse's tree already does Delete and Rename.</p>
+  <p>The keys are <code>cut</code>, <code>copy</code>, <code>paste</code>, <code>delete</code>, <code>rename</code>, <code>find</code>, <code>undo</code>, <code>redo</code>, <code>save</code>, <code>saveAll</code>, <code>close</code>, <code>selectAll</code> and <code>refresh</code>. Explorer views wire most of them for you, which is why the Customers tree does Delete, Rename (<kbd>F2</kbd>) and Refresh (<kbd>F5</kbd>) without one line of CRM code for it.</p>
 
   <div class="talk">
-    <h4>Tonight's talk show: Solve and Copy</h4>
+    <h4>Tonight's talk show: Export to CSV and Copy</h4>
     <p class="sub">A context action and a callback action compare notes.</p>
-    <div class="line a"><span class="who">Solve</span><span class="said">I know exactly what I do. Give me tickets and I solve them.</span></div>
+    <div class="line a"><span class="who">Export</span><span class="said">I know exactly what I do. Give me customers and I write them out.</span></div>
     <div class="line b"><span class="who">Copy</span><span class="said">I have no idea what I do. I wait for the active window to tell me.</span></div>
-    <div class="line a"><span class="who">Solve</span><span class="said">That sounds stressful.</span></div>
-    <div class="line b"><span class="who">Copy</span><span class="said">It's relaxing, actually. One <kbd>Ctrl+C</kbd>, one Edit menu item, and every window gets to decide. If nobody handles me, I go grey.</span></div>
-    <div class="line a"><span class="who">Solve</span><span class="said">I go grey when nobody selects a ticket.</span></div>
+    <div class="line a"><span class="who">Export</span><span class="said">That sounds stressful.</span></div>
+    <div class="line b"><span class="who">Copy</span><span class="said">It's relaxing, actually. One <kbd>Ctrl+C</kbd>, one Edit menu item, and every window gets to decide. In the tree I copy customers; in the JSON Source I copy text. If nobody handles me, I go grey.</span></div>
+    <div class="line a"><span class="who">Export</span><span class="said">I go grey when nobody selects a customer.</span></div>
     <div class="line b"><span class="who">Copy</span><span class="said">See? We're not so different.</span></div>
   </div>
 
   <h3>Keys, keymaps and Quick Search</h3>
   <ul>
-    <li><code>keybinding: 'Ctrl+Alt+J'</code> adds a <code>Shortcuts</code> entry. Chords work: <code>'Ctrl+K Ctrl+S'</code>.</li>
-    <li>A profile overrides it: <code>{ 'Keymaps/eclipse': [{ id: 'desk.ticket.new', attrs: { keys: 'Ctrl+Alt+Shift+J' } }] }</code>. Users rebind in Tools › Options › Keymap.</li>
+    <li><code>keybinding: 'Ctrl+Alt+C'</code> adds a <code>Shortcuts</code> entry. Chords work: <code>'Ctrl+K Ctrl+S'</code>.</li>
+    <li>A profile overrides it, as you saw in chapter 4: <code>{ 'Keymaps/eclipse': [{ id: 'crm.customer.new', attrs: { keys: 'Ctrl+Alt+Shift+C' } }] }</code>. Users rebind in Tools › Options › Keymap.</li>
     <li>Use the browser-safe substitutes: <kbd>Ctrl+Alt+N</kbd> for New…, <kbd>Ctrl+Alt+W</kbd> for Close.</li>
   </ul>
   <figure class="shot">
     <img src="img/quick-search.png" alt="Quick Search results for 'nor': customers, actions such as New Customer, windows and options." width="1360" height="820" loading="lazy">
     <figcaption>Quick Search finds every action by name and keyword, for free. The Customers group comes from a provider in <code>crm.actions</code>.</figcaption>
   </figure>
-  <p>Add your own search group with a provider class whose <code>search(query)</code> returns items:</p>
-  <code-sample lang="ts">
-    QuickSearch: [
-      quickSearchProvider('desk.tickets', {
-        category: 'Tickets',
-        position: 50,
-        provider: () => TicketSearch, // implements QuickSearchProvider
-      }),
-    ],
-  </code-sample>
+  <p>Here is that provider. A class whose <code>search(query)</code> returns items, each with a <code>run</code>:</p>
+  <code-file src="projects/crm/actions/src/lib/actions-module.ts" start="/** Quick Search over customers" until="/** Quick Search over orders"></code-file>
+  <p>See how it opens the customer: it asks Lookup for a <code>CustomerOpener</code> and doesn't care who provides it. (It's <code>crm.editor</code>. If that module is disabled, the results do nothing instead of crashing.)</p>
 
   <div class="box careful">
     <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
     <ul>
-      <li>Keep <code>perform</code> small. Import heavy work inside it: <code>perform: async (t) =&gt; (await import('./export')).run(t)</code>.</li>
+      <li>Keep <code>perform</code> small. Import heavy work inside it, as Export does with <code>tasks()</code>.</li>
       <li>Dynamic submenus use <code>menuItems()</code>, not custom components.</li>
       <li>List only domain actions on nodes. Cut, Copy, Paste, Delete, Rename, Refresh and Properties are added for you, once each.</li>
     </ul>
@@ -239,19 +246,23 @@
     <p class="fine"><b>Fine print:</b> a view's component is created when it is first shown and lives until the view closes. Its element moves between modes, so never keep DOM references across moves.</p>
   </div>
 
+  <h3>Try it first</h3>
+  <p>Drag the <b>Customers</b> tab to the right edge of the editor area and drop it. Double-click its tab to maximise, again to restore. Minimise it with the <b>_</b> button: it becomes a button on the side, and hovering shows it. Now reload the page. Everything comes back where you left it, including which tree nodes were expanded.</p>
+
   <h3>Modes: the neighbourhoods</h3>
   <p>The workbench is divided into <b>modes</b>. A view registers for a mode; users can move it anywhere afterwards.</p>
   <div class="workbench" role="img" aria-label="Workbench wireframe: explorer at top left, navigator below it, editor in the centre, output below the editor, properties on the right.">
     <div class="wb-bar"><b>menus · toolbars · Quick Search</b></div>
-    <div class="wb-explorer"><b>explorer</b>Tickets, Files</div>
+    <div class="wb-explorer"><b>explorer</b>Customers, Files</div>
     <div class="wb-navigator"><b>navigator</b>Navigator</div>
-    <div class="wb-editor"><b>editor</b>documents, dashboards</div>
+    <div class="wb-editor"><b>editor</b>customers, Welcome, dashboards</div>
     <div class="wb-output"><b>output</b>Output</div>
     <div class="wb-properties"><b>properties</b>Properties</div>
   </div>
 
   <h3>Registering a view</h3>
-  <code-file src="lighthouse/desk-module.ts" start="registerViews({" end="}),"></code-file>
+  <p>This is all <code>crm.explorer</code> contributes to the layer:</p>
+  <code-file src="projects/crm/explorer/src/lib/explorer-module.ts" start="layer: registerViews({" end="}),"></code-file>
   <table class="ref">
     <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
     <tbody>
@@ -259,57 +270,57 @@
       <tr><td><code>openAtStartup</code></td><td>Part of the default layout.</td></tr>
       <tr><td><code>persistence</code></td><td><code>'always'</code>, <code>'onlyOpened'</code> (default) or <code>'never'</code>: is it restored after a reload?</td></tr>
       <tr><td><code>singleton: false</code></td><td>A document view: one instance per key.</td></tr>
-      <tr><td><code>menuPath</code>, <code>menuPosition</code></td><td>Its "open" item, in Window by default. <code>menuPath: null</code> for none.</td></tr>
+      <tr><td><code>menuPath</code>, <code>menuPosition</code></td><td>Its "open" item, in Window by default. <code>menuPath: null</code> for none. Here: Window › Customers, at the top.</td></tr>
     </tbody>
   </table>
 
   <h3>The view component</h3>
-  <code-file src="lighthouse/tickets-view.ts" start="/** The Tickets window"></code-file>
-  <p>It's an ordinary standalone component. The only Meridian-specific bits are the <code>ExplorerManager</code> (next chapter) and the lookup.</p>
+  <p>The <code>component</code> factory loads <code>CustomersExplorer</code>. Its template is ordinary Angular:</p>
+  <code-file src="projects/crm/explorer/src/lib/customers-explorer.ts" start="@Component({" until="  styles:"></code-file>
+  <p>And its class:</p>
+  <div class="annotated wide">
+    <code-file src="projects/crm/explorer/src/lib/customers-explorer.ts" start="export class CustomersExplorer"></code-file>
+    <ol class="notes">
+      <li>The repository, live, from Lookup. This line is why the REST swap of chapter 3 just works.</li>
+      <li>The tree is a <code>computed</code> of the repository: a new repository, a new tree.</li>
+      <li>"Data: IndexedDB" in the bar above the tree.</li>
+      <li>Hand the tree (or the flat customer list, for the table) to the <code>ExplorerManager</code> (next chapter).</li>
+      <li>Optional lifecycle methods: remember the table toggle across reloads.</li>
+    </ol>
+  </div>
+  <p>The only Meridian-specific parts are <code>lookupSignal</code>, the <code>ExplorerManager</code> and the two state methods. The window system finds those by name on the component: <code>canClose()</code> to ask "Save changes?", <code>serializeState()</code> and <code>restoreState()</code> to remember things, and <code>onViewShowing()</code>, <code>onViewActivated()</code> and friends.</p>
 
   <h3>Talking to the window system: <code>ViewContext</code></h3>
   <p>Inject <code>ViewContext</code> in a view and you hold its tab:</p>
   <code-sample lang="ts">
     const view = inject(ViewContext);
     view.displayName.set('Acme');        // the tab title
-    view.tooltip.set('/crm/acme');
+    view.tooltip.set('/CRM/Customers/C-0001.customer.json');
     view.dirty.set(true);                // the modified dot
     view.setLookup(dataObject.lookup);   // what the global context sees
     view.activatedNodes.set([node]);     // the selection, for Properties and actions
     view.undoRedo.set(undoManager);      // Edit › Undo and Redo use it
     view.requestActive();                // focus me
   </code-sample>
-  <p>Optional lifecycle methods go on the component class: <code>canClose()</code> to ask "Save changes?", <code>serializeState()</code> and <code>restoreState()</code> to remember things across reloads, and <code>onViewShowing()</code>, <code>onViewActivated()</code> and friends. CRM Studio's explorer remembers its table toggle like this:</p>
-  <code-sample lang="ts" file="projects/crm/explorer/src/lib/customers-explorer.ts">
-    serializeState(): unknown {
-      return { outline: untracked(this.outline) };
-    }
-
-    restoreState(state: unknown): void {
-      if ((state as { outline?: unknown } | null)?.outline === true) this.outline.set(true);
-    }
-  </code-sample>
+  <p>The customers explorer never touches it: <code>ExplorerManager</code> sets the activated nodes for it. The customer editor (chapter 9) uses the document parts.</p>
 
   <h3>Documents: many tabs, one view id</h3>
-  <p>A view with <code>singleton: false</code> opens once per <b>key</b>:</p>
+  <p>A view with <code>singleton: false</code> opens once per <b>key</b>. Double-click two customers and you get two tabs of the same document view:</p>
   <code-sample lang="ts">
     await inject(WindowManager).open('meridian.document', { key: '/notes/todo.txt', input: dataObject });
   </code-sample>
   <p>The key survives reloads; <code>input</code> doesn't. A restored document finds its data again from the key (or from state it saved). Chapter 9 shows the built-in document editor that does this for files.</p>
 
   <h3>Roles: a layout per job</h3>
-  <code-sample lang="ts">
-    'Windows/Roles': [
-      { id: 'reports', attrs: { displayName: 'Reports', views: ['crm.reports.dashboard', 'crm.customers'] } },
-    ],
-  </code-sample>
-  <p>Users switch roles from Window › Layouts. Each role keeps its own saved layout.</p>
+  <p>Install the Reports plugin (chapter 11) and Window › Layouts gets a <b>Reports</b> role. It is one entry in the plugin's layer:</p>
+  <code-file src="projects/crm/plugin-reports/src/plugin.ts" start="'Windows/Roles': [" end="      ],"></code-file>
+  <p>Each role keeps its own saved layout, so switching back to the default role restores the default layout exactly.</p>
 
   <div class="box careful">
     <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
     <ul>
       <li><code>effect()</code>s run on the next change-detection pass. State other code reads immediately (the global context after activation) must be set directly.</li>
-      <li>A reusable part inside a view (a tree, a splitter) saves its state with <code>view.persistPart(key, { save, restore })</code> and calls the handle's <code>changed()</code>.</li>
+      <li>A reusable part inside a view (a tree, a splitter) saves its state with <code>view.persistPart(key, { save, restore })</code> and calls the handle's <code>changed()</code>. The tree view does this for its expanded nodes.</li>
       <li>Keyboard: <kbd>Ctrl+F6</kbd> cycles windows, <kbd>Shift+Escape</kbd> maximises, <kbd>Ctrl+Alt+W</kbd> closes.</li>
     </ul>
   </div>
@@ -318,9 +329,9 @@
     <h4>Pocket summary</h4>
     <ul>
       <li><code>registerViews</code> declares a view: id, lazy component, mode, persistence.</li>
+      <li>A view component is plain Angular. Read services through <code>lookupSignal</code> so it follows swaps.</li>
       <li><code>ViewContext</code> is the view's handle: title, dirty marker, lookup, selection, undo.</li>
       <li>Documents are non-singleton views keyed by id; roles are named layouts.</li>
-      <li>Layouts persist automatically, per role.</li>
     </ul>
   </div>
   <button class="done-toggle" type="button" data-ch="ch6" aria-pressed="false">I've got this</button>
@@ -346,9 +357,29 @@
       <li>Virtual scrolling for big trees</li>
       <li>Expanded nodes remembered across reloads</li>
     </ul>
-    <blockquote>"I wrote a schema with seven properties and got an editable property sheet with drop-downs and validation. I had budgeted a sprint."<cite>Priya, fictional front-end developer and printer exorcist</cite></blockquote>
+    <blockquote>"I wrote a schema with thirteen properties and got an editable property sheet with drop-downs and validation. I had budgeted a sprint."<cite>Priya, fictional front-end developer</cite></blockquote>
     <p class="fine"><b>Fine print:</b> children load when a view expands a node. Never call <code>load()</code> from a <code>computed</code>. Nodes are reused by <code>keyId</code>, so selection and expansion survive refreshes.</p>
   </div>
+
+  <h3>Try it first</h3>
+  <p>Press the table button in the Customers bar. The tree becomes a sortable table of the same nodes. Click a row:</p>
+  <figure class="shot wide">
+    <div class="pinned">
+      <img src="img/outline.png" alt="The Customers explorer as a table with Acme Foods selected; Properties shows its General, Contact and Sales properties, and the Navigator lists its eight orders." width="1360" height="820" loading="lazy">
+      <span class="pin" style="left:10.5%;top:23.3%">1</span>
+      <span class="pin" style="left:16.4%;top:11.4%">2</span>
+      <span class="pin" style="left:24.4%;top:4.4%">3</span>
+      <span class="pin" style="left:89.9%;top:11.4%">4</span>
+      <span class="pin" style="left:10.1%;top:58.9%">5</span>
+    </div>
+    <ol class="pin-notes">
+      <li><b class="n">1</b><span>Select a customer: its node becomes the view's activated node.</span></li>
+      <li><b class="n">2</b><span>The table toggle. Same nodes, a different view: <code>mp-outline-view</code> instead of <code>mp-tree-view</code>.</span></li>
+      <li><b class="n">3</b><span>The <b>↓</b> button (Export to CSV) lights up: a <code>crm.Customer</code> is in the context.</span></li>
+      <li><b class="n">4</b><span>Properties edits the node's property sets, built from a schema. Change the city here and the table follows.</span></li>
+      <li><b class="n">5</b><span>The Navigator found a panel registered for <code>crm.Customer</code>.</span></li>
+    </ol>
+  </figure>
 
   <h3>Anatomy of a node</h3>
   <div class="flow">
@@ -360,79 +391,68 @@
     <div><b>can… / do…</b><code>canRename</code>, <code>setName</code>, <code>canDestroy</code>, <code>destroy</code>, <code>canDrop</code>…</div>
   </div>
 
-  <h3>Step 1: describe a ticket with a schema</h3>
-  <code-file src="lighthouse/ticket-nodes.ts" start="const SCHEMA" end="};"></code-file>
-  <p class="margin-note"><code>token: Ticket</code> is the line that makes the Navigator and Solve work. It puts the ticket in the node's lookup.</p>
-  <p><code>options</code> become drop-downs, <code>readOnly</code> fields are greyed, and <code>icon</code> can be a function: urgent tickets get a warning sign.</p>
+  <h3>Step 1: describe a customer with a schema</h3>
+  <code-file src="projects/crm/explorer/src/lib/crm-nodes.ts" start="const CUSTOMER_SCHEMA" end="};"></code-file>
+  <p class="margin-note"><code>token: Customer</code> is the line that makes the Navigator and Export to CSV work. It puts the customer in the node's lookup.</p>
+  <p><code>categories</code> become the General, Contact and Sales groups in Properties. <code>options</code> become drop-downs, <code>readOnly</code> fields are greyed, <code>validate</code> rejects bad input with a message, and <code>icon</code> can be a function: businesses and people get different icons.</p>
 
   <h3>Step 2: the node</h3>
   <div class="annotated wide">
-    <code-file src="lighthouse/ticket-nodes.ts" start="/** A ticket: renamable" until="/** The tickets of one status"></code-file>
+    <code-file src="projects/crm/explorer/src/lib/crm-nodes.ts" start="export class CustomerNode" until="^/**"></code-file>
     <ol class="notes">
-      <li><code>linkedSignal</code> follows the store, so an edit anywhere shows here.</li>
-      <li><code>{ folder: TICKET_ACTIONS }</code>: the extension point from chapter 4.</li>
-      <li><code>onChange</code> runs when Properties edits the bean.</li>
-      <li>Say yes to Rename and Delete and the standard actions appear.</li>
+      <li><code>linkedSignal</code> follows the repository, so an edit anywhere (the form, the REST server) shows here.</li>
+      <li>The children: this customer's orders, from keys (step 3).</li>
+      <li><code>{ folder: CUSTOMER_ACTIONS_FOLDER }</code>: the extension point from chapter 4. <code>preferredAction</code> is what double-click runs.</li>
+      <li><code>onChange</code> runs when Properties edits the bean: save it.</li>
+      <li>Say yes to Rename, Copy and Delete and the standard actions appear.</li>
+      <li>Drag and drop: accept orders from other customers, and move them.</li>
     </ol>
   </div>
+  <p>Try the last one: expand two customers and drag an order from one onto the other.</p>
 
   <h3>Step 3: children from keys</h3>
-  <code-file src="lighthouse/ticket-nodes.ts" start="/** The tickets of one status" until="const FOLDERS"></code-file>
-  <p><code>createKeys</code> may return an array, a promise or a stream. <code>keyId</code> says which key is "the same" across refreshes, so a refreshed tree reuses its nodes.</p>
-  <code-file src="lighthouse/ticket-nodes.ts" start="const FOLDERS"></code-file>
+  <p>A <code>ChildFactory</code> turns keys into nodes. CRM Studio's keys come from signals, so it wrote one small factory and used it three times:</p>
+  <code-file src="projects/crm/explorer/src/lib/crm-nodes.ts" start="class SignalKeys" until="^/**"></code-file>
+  <p><code>createKeys</code> may return an array, a promise or a stream; this one is a stream that emits whenever the signal changes. <code>keyId</code> says which key is "the same" across refreshes, so a refreshed tree reuses its nodes, and keeps your selection. Now the whole tree:</p>
+  <code-file src="projects/crm/explorer/src/lib/crm-nodes.ts" start="export function crmTree"></code-file>
+  <p>Plain <code>Node</code>s for the folders, <code>CustomerNode</code>s and <code>ProductNode</code>s for the data. The <code>refresh</code> option is what <kbd>F5</kbd> runs on a folder.</p>
 
   <h3>Step 4: show it</h3>
-  <p>Provide an <code>ExplorerManager</code> in the view component, set its root, and drop in a view. You already saw it in chapter 6:</p>
+  <p>Provide an <code>ExplorerManager</code> in the view component, set its root, and drop in a view. You saw all three in chapter 6's <code>CustomersExplorer</code>:</p>
   <code-sample lang="ts">
-    @Component({
-      imports: [TreeView],
-      providers: [ExplorerManager],
-      template: `<mp-tree-view label="Tickets" />`,
-    })
+    providers: [ExplorerManager],                                // descendant views share it
+    template: `<mp-tree-view label="Customers" />`,              // or <mp-outline-view [columns]="…" />
+    this.manager.setRootContext(tree.root);                      // in the effect
   </code-sample>
-  <p>Swap <code>mp-tree-view</code> for <code>mp-outline-view</code> (a sortable tree-table with property columns), <code>mp-list-view</code>, <code>mp-icon-view</code> or <code>mp-choice-view</code>. They all share the manager's selection.</p>
-
-  <figure class="shot wide">
-    <div class="pinned">
-      <img src="img/lighthouse.png" alt="Lighthouse with T-001 selected: the Properties sheet and the Navigator show the ticket." width="1360" height="760" loading="lazy">
-      <span class="pin" style="left:19%;top:18.5%">1</span>
-      <span class="pin" style="left:20.2%;top:9%">2</span>
-      <span class="pin" style="left:93%;top:34%">3</span>
-      <span class="pin" style="left:17%;top:65%">4</span>
-    </div>
-    <ol class="pin-notes">
-      <li><b class="n">1</b><span>Select a ticket: its node becomes the view's activated node.</span></li>
-      <li><b class="n">2</b><span>The Solve button lights up: a <code>desk.Ticket</code> is in the context.</span></li>
-      <li><b class="n">3</b><span>Properties edits the node's property sets, built from the schema.</span></li>
-      <li><b class="n">4</b><span>The Navigator found a panel registered for <code>desk.Ticket</code>.</span></li>
-    </ol>
-  </figure>
+  <p>Swap <code>mp-tree-view</code> for <code>mp-outline-view</code> (a sortable tree-table with property columns, the table toggle), <code>mp-list-view</code>, <code>mp-icon-view</code> or <code>mp-choice-view</code>. They all share the manager's selection.</p>
 
   <h3>The Navigator panel</h3>
-  <code-file src="lighthouse/ticket-panel.ts" start="/** The Navigator panel"></code-file>
-  <p>It receives the matching objects from the global context in its <code>context</code> input. That's the whole contract.</p>
+  <p><code>crm.navigator</code> registers one panel, for one context type:</p>
+  <code-file src="projects/crm/navigator/src/lib/navigator-module.ts" start="layer: navigatorPanels({" end="}),"></code-file>
+  <code-file src="projects/crm/navigator/src/lib/customer-orders-panel.ts" start="export class CustomerOrdersPanel"></code-file>
+  <p>It receives the matching objects from the global context in its <code>context</code> input, and reads the orders from the repository through Lookup. That's the whole contract. Now you can answer chapter 1's brain teaser in one sentence.</p>
 
   <div class="box pencil">
     <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Pencil time</span>
-    <p>Users want to reopen solved tickets. Write a <b>Reopen</b> action that is enabled only when every selected ticket is solved, and appears in the ticket context menu after Solve.</p>
+    <p>Sales wants to deactivate customers in bulk. Write a <b>Deactivate</b> action that is enabled only when at least one selected customer is active, and appears in the customer context menu after Export to CSV.</p>
     <details class="answer"><summary>Show one answer</summary><div>
       <code-sample lang="ts">
-        export const reopenTicketAction = defineAction<Ticket>({
-          id: 'desk.ticket.reopen',
-          category: 'Tickets',
-          displayName: '&Reopen',
-          icon: 'undo',
-          context: { key: Ticket, cardinality: 'many' },
-          enabledWhen: (tickets) => tickets.every((t) => t.status === 'solved'),
-          references: [{ path: TICKET_ACTIONS, position: 200 }],
-          perform: (tickets) => {
-            const store = injectLookup(TicketStore);
-            for (const ticket of tickets) store.save({ ...ticket, status: 'open' });
+        export const deactivateCustomerAction = defineAction<Customer>({
+          id: 'crm.customer.deactivate',
+          category: 'Customers',
+          displayName: 'De&activate',
+          icon: 'close',
+          context: { key: Customer, cardinality: 'many' },
+          enabledWhen: (customers) => customers.some((c) => c.active),
+          references: [{ path: CUSTOMER_ACTIONS_FOLDER, position: 300 }],
+          perform: async (customers) => {
+            const repository = injectLookup(CustomerRepository);
+            for (const customer of customers) await repository.saveCustomer({ ...customer, active: false });
           },
         });
-        // and add it to registerActions(newTicketAction, solveTicketAction, reopenTicketAction)
+        // and add it to registerActions(…) in crm.actions
       </code-sample>
-      <p>The tree moves the ticket to Open by itself: the store changed, the factories refreshed.</p>
+      <p>You don't touch the tree. The repository's signals change, <code>CustomerNode</code>'s <code>linkedSignal</code> follows, and the Active column and Properties update by themselves.</p>
     </div></details>
   </div>
 
@@ -441,7 +461,7 @@
     <ul>
       <li>Change presentation with <code>node.displayName.set(…)</code>, not by rebuilding nodes.</li>
       <li>Two trees in one view need different <code>stateKey</code>s to remember their expansion separately.</li>
-      <li>Apps install <code>nodesModule</code> and <code>explorerModule</code> themselves.</li>
+      <li>Apps install <code>nodesModule</code> and <code>explorerModule</code> themselves. CRM Studio does, in <code>studioOptions</code>.</li>
     </ul>
   </div>
 
@@ -451,7 +471,7 @@
       <li><code>Node</code> and <code>BeanNode</code> present objects; <code>ChildFactory</code> computes children from keys.</li>
       <li><code>ExplorerManager</code> + a view component (tree, outline, list…) shows them, with selection, keys and menus built in.</li>
       <li>Selection flows into the global context, which drives Properties, the Navigator and actions.</li>
-      <li>Declare capabilities (<code>canRename</code>, <code>canDestroy</code>) and the standard actions follow.</li>
+      <li>Declare capabilities (<code>canRename</code>, <code>canDestroy</code>, <code>canDrop</code>) and the standard actions follow.</li>
     </ul>
   </div>
   <button class="done-toggle" type="button" data-ch="ch7" aria-pressed="false">I've got this</button>

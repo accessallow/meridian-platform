@@ -22,6 +22,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "node tools/typecheck.mjs",
+    "book": "node docs/brain-book/build.mjs",
+    "book:check": "node docs/brain-book/build.mjs --check",
     "boundaries": "node tools/boundaries/check-boundaries.mjs",
     "boundaries:selftest": "node --test \"tools/**/*.test.mjs\"",
     "e2e": "playwright test",

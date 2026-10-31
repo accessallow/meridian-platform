@@ -20,6 +20,7 @@ Studio is the sample app built on it.
 | `npm run lint`                    | ESLint, zero warnings allowed (`npm run lint:fix` to autofix)                                                                      |
 | `npm run format` / `format:check` | Prettier                                                                                                                           |
 | `npm run typecheck`               | `tsc --noEmit` for every project tsconfig and `e2e/`                                                                               |
+| `npm run book` / `book:check`     | Builds the Brain Book (`docs/brain-book/index.html`) / fails if it is out of date with `src/` or the CRM code it quotes            |
 | `npm run boundaries`              | Module boundary check (ADR 003)                                                                                                    |
 | `npm run boundaries:selftest`     | Proves every boundary rule still fires                                                                                             |
 | `npm run build`                   | Packages all libraries in dependency order, then builds the app. Pass names to build only some: `npm run build -- @meridian/core`. |
@@ -435,6 +436,12 @@ layer: mergeLayers(
 
 ## Gotchas
 
+- The Brain Book (`docs/brain-book/`) teaches with CRM Studio and quotes its source.
+  - `<code-file src="projects/crm/…" start="…" end="…">` in `src/*.html` pulls lines from the
+    file when the book is built. A `^` marker matches a line's start rather than any substring.
+  - After changing quoted CRM code, run `npm run book` and commit `index.html`. `book:check` in
+    CI fails until you do, and the build fails if an anchor is gone.
+  - Never put `>` in a `code-file` attribute: it ends the tag early.
 - The `@angular/build:unit-test` builder reads a library's `build:development` configuration. Every
   library needs one.
 - TypeScript 6 defaults `rootDir` to the folder of each tsconfig. The root tsconfig sets `rootDir: "."`.

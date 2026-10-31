@@ -7,6 +7,7 @@ const steps = [
   'format:check',
   'lint',
   'typecheck',
+  'book:check',
   'boundaries:selftest',
   'boundaries',
   'test:coverage',

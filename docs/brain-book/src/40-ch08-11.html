@@ -21,98 +21,64 @@
   </div>
 
   <h3>Ask: <code>DialogDisplayer</code></h3>
-  <p>Lighthouse asks two questions. One wants text:</p>
-  <code-sample lang="ts" file="lighthouse/actions.ts (excerpt)">
-    const ask = new NotifyDescriptor.InputLine('What is the problem?', 'New Ticket', {
-      validate: (text) => (text.trim() ? null : 'Describe the problem.'),
-    });
-    if ((await dialogs.notify(ask)) !== 'ok') return;
-    store.create(ask.inputText().trim(), 'Help desk');
-  </code-sample>
+  <p>Select a customer and choose <b>Customers › Delete Customer</b>:</p>
   <figure class="shot">
-    <img src="img/lighthouse-new.png" alt="The New Ticket dialog with the text 'Coffee machine speaks only French'." width="1360" height="760" loading="lazy">
-    <figcaption>OK stays disabled while <code>validate</code> returns a message.</figcaption>
+    <img src="img/delete-confirm.png" alt="A Delete Customer dialog asking 'Delete the customer &quot;Acme Foods&quot; and its orders?' with Yes and No buttons." width="1360" height="820" loading="lazy">
+    <figcaption>Yes and No, with mnemonics. Escape answers <code>'closed'</code>.</figcaption>
   </figure>
-  <p>The other wants a yes or no: <code>new NotifyDescriptor.Confirmation(text, { title, optionType: 'yesNo' })</code> resolves to <code>'yes'</code>, <code>'no'</code> or <code>'closed'</code> (Escape). For your own form, use a <code>DialogDescriptor</code> with a component; the component injects <code>DialogDescriptor</code> to set <code>valid</code>.</p>
+  <p>The action's <code>perform</code> hands over to this function, loaded on first use:</p>
+  <code-file src="projects/crm/actions/src/lib/crm-tasks.ts" start="/** Delete Customer: asks" until="^/**"></code-file>
+  <p><code>NotifyDescriptor.Confirmation</code> resolves to <code>'yes'</code>, <code>'no'</code> or <code>'closed'</code>. Its siblings: <code>NotifyDescriptor.Message</code> for an OK-only message, and <code>NotifyDescriptor.InputLine</code> when you want one line of text, with a <code>validate</code> function that keeps OK disabled while it returns a message:</p>
+  <code-sample lang="ts">
+    const ask = new NotifyDescriptor.InputLine('New name:', 'Rename Customer', {
+      validate: (text) => (text.trim() ? null : 'Enter a name.'),
+    });
+    if ((await dialogs.notify(ask)) === 'ok') rename(ask.inputText().trim());
+  </code-sample>
+  <p>For your own form, use a <code>DialogDescriptor</code> with a component; the component injects <code>DialogDescriptor</code> to set <code>valid</code>.</p>
   <p class="margin-note">Dialog buttons get mnemonics too: label one <code>'&amp;Retry'</code> and <kbd>Alt+R</kbd> presses it.</p>
 
   <h3>Guide: wizards</h3>
+  <p>Press <kbd>Ctrl+Alt+C</kbd> (New Customer):</p>
   <figure class="shot">
     <img src="img/wizard.png" alt="The New Customer wizard: steps Customer Type, Company, Contact and Credit on the left, a choice between a business and a person on the right." width="1360" height="820" loading="lazy">
-    <figcaption>CRM Studio's New Customer wizard. Choose "A person" and the Company step becomes Person.</figcaption>
+    <figcaption>Choose "A person" and watch the step list: Company becomes Person.</figcaption>
   </figure>
-  <code-sample lang="ts">
-    const name = signal('');
-    const wizard = new WizardDescriptor({
-      title: 'New Customer',
-      panels: () => [                                  // a function: reading signals here branches
-        {
-          id: 'name',
-          title: 'Name',
-          component: () => import('./name').then((m) => m.NamePanel),
-          inputs: { name },                            // wizard data lives in your signals
-          validate: () => (name() ? null : 'Enter a name.'),
-        },
-      ],
-      finish: async (progress) => {
-        progress.report('Saving…', 0.5);
-        return save(name(), progress.signal);
-      },
-    });
-    await inject(DialogDisplayer).runWizard(wizard);
-  </code-sample>
-  <p>Register it under File › New… so users find it with the other templates:</p>
-  <code-sample lang="ts" file="projects/crm/actions/src/lib/actions-module.ts (excerpt)">
-    templateCategory('crm', 'CRM', 50),
-    registerTemplates({
-      id: 'customer',
-      category: 'crm',
-      displayName: 'Customer',
-      description: 'A business or a person, added to the customer repository.',
-      icon: 'users',
-      position: 100,
-      wizard: () =>
-        wizard().then(
-          (m) => () => m.newCustomerWizard(inject(DefaultLookup), inject(NotificationService)),
-        ),
-    }),
-  </code-sample>
+  <div class="annotated wide">
+    <code-file src="projects/crm/actions/src/lib/new-customer.ts" start="export function newCustomerWizard"></code-file>
+    <ol class="notes">
+      <li>The wizard's data lives in one signal, which every panel receives as an input.</li>
+      <li><code>panels</code> is a function. It reads <code>draft().kind</code>, so choosing "A person" swaps the second step.</li>
+      <li><code>validate</code> keeps Next disabled and shows its message.</li>
+      <li><code>finish</code> gets a progress handle. It finds the repository and the opener through Lookup, like everyone else.</li>
+    </ol>
+  </div>
+  <p>The panels are ordinary components in the same file. <code>crm.actions</code> runs the wizard from New Customer with <code>dialogs.runWizard(…)</code>, and also registers it under File › New… so users find it with the other templates:</p>
+  <code-file src="projects/crm/actions/src/lib/actions-module.ts" start="templateCategory(" end="    }),"></code-file>
 
   <h3>Report: progress and output</h3>
-  <p>CRM Studio's Export to CSV writes rows to an Output tab while a progress bar runs in the status bar:</p>
+  <p>Select a few customers and run <b>Export to CSV</b>. Rows stream into an Output tab while a progress bar runs in the status bar, with a Cancel button:</p>
   <figure class="shot wide">
     <img src="img/export.png" alt="The Output window's Export tab filling with CSV rows, and an 'Export to CSV' progress bar in the status bar." width="1360" height="820" loading="lazy">
   </figure>
-  <code-sample lang="ts" file="projects/crm/actions/src/lib/crm-tasks.ts (abridged)">
-    const io = injector.get(IOProvider).getIO('Export');
-    io.select();
-    await injector.get(ProgressService).run(
-      'Export to CSV',
-      async (handle) => {
-        for (const [i, row] of rows.entries()) {
-          handle.signal.throwIfAborted();          // the user pressed Cancel?
-          io.out.println(row);
-          handle.progress(`Row ${String(i)} of ${String(rows.length - 1)}`, i);
-        }
-      },
-      { cancellable: true, units: rows.length - 1 },
-    );
-  </code-sample>
-  <p><code>io.out.println(text, onClick)</code> makes a clickable line, and ANSI colours work. For CPU-heavy work, <code>runInWorker(fn, args)</code> runs a self-contained function in a Web Worker.</p>
+  <div class="annotated wide">
+    <code-file src="projects/crm/actions/src/lib/crm-tasks.ts" start="export async function exportCustomers" until="/** Refresh"></code-file>
+    <ol class="notes">
+      <li>An Output tab named "Export", brought to the front. ANSI colours work: <code>\u001b[1m</code> is bold.</li>
+      <li><code>ProgressService.run</code>: a title, the work, and options. <code>units</code> makes it a determinate bar.</li>
+      <li>Did the user press Cancel? Then this throws an <code>AbortError</code>.</li>
+      <li>A toast with a button (next section).</li>
+      <li>Cancellation isn't a failure: check <code>isAbortError</code> first, and rethrow anything else.</li>
+    </ol>
+  </div>
+  <p><code>io.out.println(text, onClick)</code> makes a clickable line. For CPU-heavy work, <code>runInWorker(fn, args)</code> runs a self-contained function in a Web Worker.</p>
 
   <h3>Announce: notifications</h3>
+  <p>When the export finishes, the toast says so, and the bell keeps it:</p>
   <figure class="shot">
     <img src="img/notifications.png" alt="The notification centre showing 'Export finished' with a Show Output button." width="1360" height="820" loading="lazy">
   </figure>
-  <code-sample lang="ts">
-    notifications.notify({
-      title: 'Export finished',
-      detail: '200 customers written to the Output tab "Export".',
-      category: 'success',
-      actions: [{ label: 'Show Output', perform: () => io.select() }],
-    });
-  </code-sample>
-  <p>The bell keeps a history across reloads (without the buttons, since functions can't be saved).</p>
+  <p>That's the <code>notifications.notify({ title, detail, category, actions })</code> call in the code above. The bell keeps a history across reloads (without the buttons, since functions can't be saved). <code>priority: 'low'</code>, as Refresh Customers uses, skips the toast and only counts in the bell.</p>
 
   <table class="ref">
     <thead><tr><th>You want to…</th><th>Use</th></tr></thead>
@@ -186,29 +152,22 @@
   </figure>
 
   <h3>Registering a file type</h3>
-  <code-sample lang="ts" file="projects/crm/editor/src/lib/editor-module.ts (abridged)">
-    layer: mergeLayers(
-      registerMimeTypes({
-        mimeType: CUSTOMER_MIME_TYPE,            // 'text/x-crm-customer+json'
-        suffixes: ['.customer.json'],
-        displayName: 'Customer',
-        icon: 'users',
-      }),
-      registerDataObjectFactory(CUSTOMER_MIME_TYPE, () =>
-        documents().then((m) => (resource: ResourceObject) => new m.CustomerDataObject(resource)),
-      ),
-      registerMultiViewElements(
-        {
-          id: 'form',
-          mimeType: CUSTOMER_MIME_TYPE,
-          displayName: 'Form',
-          position: 100,
-          component: () => elements().then((m) => m.CustomerForm),
-        },
-        { id: 'source', mimeType: CUSTOMER_MIME_TYPE, displayName: 'JSON Source', position: 1000, component: textSourceElement },
-      ),
-    ),
-  </code-sample>
+  <p>Here's the whole <code>crm.editor</code> module. Read it top to bottom:</p>
+  <div class="annotated wide">
+    <code-file src="projects/crm/editor/src/lib/editor-module.ts" start="export const crmEditorModule"></code-file>
+    <ol class="notes">
+      <li>The <code>CustomerOpener</code> from <code>crm.model</code>. Quick Search, the wizard and the Open actions all use it, and the document code still loads only when the first customer opens.</li>
+      <li>Open and Open Customer (chapter 5).</li>
+      <li>A MIME type for files ending in <code>.customer.json</code>.</li>
+      <li>A factory for the DataObject of such files.</li>
+      <li>Three elements: Form, the platform's text source editor under a new name, and History.</li>
+    </ol>
+  </div>
+
+  <h3>A DataObject of your own</h3>
+  <p>The plain DataObject knows text. <code>CustomerDataObject</code> knows customers:</p>
+  <code-file src="projects/crm/editor/src/lib/customer-document.ts" start="export class CustomerDataObject" until="^/**"></code-file>
+  <p>Three ideas in fifty lines. The parsed customer is a <code>computed</code> of the text, so every element agrees on it. It joins the DataObject's lookup, so the Navigator and Properties follow a customer <em>document</em> just like a tree node. And <code>save()</code> validates and writes to the repository before the file: an invalid customer can't be saved, and the error keeps the dot.</p>
 
   <h3>Inside an element</h3>
   <code-sample lang="ts">
@@ -218,29 +177,27 @@
     ctx.undoRedo.addEdit(edit);            // this element's undo stack
     ctx.toolbar.set([...]);                // buttons in the element bar
   </code-sample>
-  <p>A custom DataObject can parse the text and put the parsed object in its lookup, so the Navigator and Properties follow the editor too. CRM Studio's <code>CustomerDataObject</code> overrides <code>label()</code>, <code>setText()</code> and <code>save()</code>, which validates and writes to the repository before writing the file.</p>
+  <p>That's what <code>CustomerForm</code> in <code>customer-elements.ts</code> does with every field you type into: it sets the text and records an undoable edit.</p>
 
   <h3>Opening a file from code</h3>
-  <code-sample lang="ts">
-    const data = await inject(DataObjects).findPath('/notes/todo.txt');
-    await data?.open();     // activates the existing editor if there is one
-  </code-sample>
+  <p>The opener turns a customer into a file, then opens it:</p>
+  <code-file src="projects/crm/editor/src/lib/customer-document.ts" start="  async open(customer: Customer)" until="  private async fileOf"></code-file>
+  <p>Any file works the same way: <code>(await inject(DataObjects).findPath('/notes/todo.txt'))?.open()</code> activates the existing editor if there is one.</p>
 
   <h3>Where files live</h3>
+  <p>Look back at <code>studioOptions</code> in chapter 2: one provider decides it.</p>
   <code-sample lang="ts" file="projects/crm/app/src/app/studio.ts (excerpt)">
-    providers: [
-      {
-        provide: RESOURCE_PROVIDER,
-        useFactory: () =>
-          new StorageResourceProvider(inject(StorageService), 'crm-studio.files', SAMPLE_FILES),
-      },
-    ],
+    {
+      provide: RESOURCE_PROVIDER,
+      useFactory: () =>
+        new StorageResourceProvider(inject(StorageService), 'crm-studio.files', SAMPLE_FILES),
+    },
   </code-sample>
-  <p><code>StorageResourceProvider</code> keeps files in IndexedDB; <code>MemoryResourceProvider</code> is for tests. Write your own provider to edit files on a server.</p>
+  <p><code>StorageResourceProvider</code> keeps files in IndexedDB; <code>MemoryResourceProvider</code> is for tests. Write your own provider to edit files on a server. Open <b>Window › Files</b> to see the customer documents you've opened, under <code>/CRM/Customers</code>.</p>
 
   <div class="box teaser">
     <span class="label"><svg aria-hidden="true"><use href="#i-brain"/></svg>Brain teaser</span>
-    <p>The <code>crm.reports</code> plugin adds an <b>Insights</b> element to customer documents. It doesn't import <code>crm.editor</code>. What does it need to know? (Answer: only the MIME type string, which lives in the shared <code>@crm/model</code>.)</p>
+    <p>The <code>crm.reports</code> plugin (chapter 11) adds an <b>Insights</b> element to customer documents. It doesn't import <code>crm.editor</code>. What does it need to know? (Answer: only the MIME type string, which lives in the shared <code>@crm/model</code>.)</p>
   </div>
 
   <div class="summary-points">
@@ -275,17 +232,15 @@
       <li>Replace or add icons</li>
       <li>Contrast checked against WCAG 2.2 AA</li>
     </ul>
-    <blockquote>"Legal asked for the bell to say 'All quiet on the help desk'. It took one line."<cite>Marco, fictional, still waiting for his VPN fix</cite></blockquote>
+    <blockquote>"Marketing asked for the empty bell to say 'You are all caught up'. It took one line."<cite>Marco, fictional product owner</cite></blockquote>
     <p class="fine"><b>Fine print:</b> colours change in tokens, never in component CSS. Users still choose light, dark, high contrast, density and font size in Tools › Options › Appearance; your tokens apply on top.</p>
   </div>
 
-  <h3>Lighthouse's branding</h3>
-  <code-file src="lighthouse/branding.ts" start="/** Lighthouse"></code-file>
-  <p>Accent, focus ring and selection: three tokens per theme turned teal CRM Studio into orange Lighthouse. Check them in a unit test, as CRM Studio does:</p>
-  <code-sample lang="ts">
-    expect(checkContrast({ ...LIGHT_TOKENS, ...LIGHTHOUSE.tokens?.light })).toEqual([]);
-    expect(checkContrast({ ...DARK_TOKENS, ...LIGHTHOUSE.tokens?.dark })).toEqual([]);
-  </code-sample>
+  <h3>CRM Studio's branding</h3>
+  <p>Notice the teal, the "M" in the browser tab and on the splash, and the bell that says "You are all caught up". None of it is in a platform file:</p>
+  <code-file src="projects/crm/branding/src/lib/branding.ts" start="export const CRM_BRANDING"></code-file>
+  <p>Accent, focus ring and selection: three tokens per theme turn the platform's blue into CRM Studio's teal. A unit test in the app checks them:</p>
+  <code-file src="projects/crm/app/src/app/studio.spec.ts" start="describe('CRM branding'" until="describe('studioModule'"></code-file>
   <p class="margin-note">An empty array means every pair passes: text 4.5:1, focus rings and control borders 3:1.</p>
 
   <figure class="shot wide">
@@ -294,18 +249,16 @@
   </figure>
 
   <h3>An options page</h3>
+  <p>The Reports plugin (chapter 11) adds a page to Tools › Options:</p>
   <figure class="shot">
-    <img src="img/lighthouse-options.png" alt="Tools › Options with a Help Desk category showing 'Ask before solving tickets'." width="1360" height="760" loading="lazy">
+    <img src="img/reports-options.png" alt="Tools › Options with a Reports category: 'Months on the revenue chart' set to 12 and 'Count cancelled orders' unchecked." width="1360" height="820" loading="lazy">
   </figure>
-  <code-file src="lighthouse/desk-options.ts" start="export class DeskOptions"></code-file>
-  <p>A panel implements <code>OptionsPanel</code>: <code>load</code>, <code>isChanged</code>, <code>isValid</code>, <code>apply</code>, <code>cancel</code>. Keep edits in signals; the dialog's OK and Apply buttons read <code>isChanged()</code> and <code>isValid()</code>, so they must read signals only. Register it with:</p>
-  <code-file src="lighthouse/desk-module.ts" start="registerOptionsCategories" until="  ),"></code-file>
-  <p>Preferences are signals with <code>set()</code> and <code>reset()</code>, saved through <code>StorageService</code>:</p>
-  <code-sample lang="ts">
-    const confirm = inject(PreferencesService).forModule('desk.ui').get('confirmSolve', true);
-    if (confirm()) { … }
-  </code-sample>
-  <p>The options dialog has a search box, and Quick Search finds options pages by their <code>keywords</code>.</p>
+  <code-file src="projects/crm/plugin-reports/src/reports-options.ts" start="export class ReportsOptions"></code-file>
+  <p>A panel implements <code>OptionsPanel</code>: <code>load</code>, <code>isChanged</code>, <code>isValid</code>, <code>apply</code>, <code>cancel</code>. Keep edits in signals; the dialog's OK and Apply buttons read <code>isChanged()</code> and <code>isValid()</code>, so they must read signals only. Try it: change the months and watch Apply wake up. It's registered in the plugin's layer:</p>
+  <code-file src="projects/crm/plugin-reports/src/plugin.ts" start="registerOptionsCategories({" until="registerMultiViewElements"></code-file>
+  <p>The saved values are preferences: signals with <code>set()</code> and <code>reset()</code>, saved through <code>StorageService</code>. The dashboard reads the same two, so OK redraws its chart at once:</p>
+  <code-file src="projects/crm/plugin-reports/src/preferences.ts" start="export function reportPreferences"></code-file>
+  <p>The options dialog has a search box, and Quick Search finds options pages by their <code>keywords</code>: type "cancelled".</p>
 
   <div class="box careful">
     <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
@@ -371,43 +324,12 @@
   </figure>
 
   <h3>The plugin's descriptor</h3>
-  <code-sample lang="ts" file="projects/crm/plugin-reports/src/plugin.ts (abridged)">
-    export const plugin = defineModule({
-      id: 'crm.reports',
-      displayName: 'CRM Reports',
-      version: '0.1.0',
-      dependencies: { 'meridian.core': '^0.1.0', 'meridian.windows': '^0.1.0', 'crm.model': '^0.1.0' /* … */ },
-      layer: mergeLayers(
-        { Menu: [submenu('Reports', '&Reports', 700)] },
-        registerViews({
-          id: 'crm.reports.dashboard',
-          component: () => import('./dashboard').then((m) => m.SalesDashboard),
-          mode: 'editor',
-          displayName: 'Sales Dashboard',
-          menuPath: 'Menu/Reports',
-        }),
-        registerMultiViewElements({
-          id: 'insights',
-          mimeType: CUSTOMER_MIME_TYPE,           // an element on another module's editor
-          displayName: 'Insights',
-          position: 1500,
-          component: () => import('./insights').then((m) => m.CustomerInsights),
-        }),
-      ),
-    });
-  </code-sample>
-  <p>Exactly the same <code>defineModule</code> as chapter 2. The only difference is where it is built.</p>
+  <code-file src="projects/crm/plugin-reports/src/plugin.ts" start="export const plugin"></code-file>
+  <p>Exactly the same <code>defineModule</code> as chapter 2. The only difference is where it is built. Look at the last entry: an <b>Insights</b> element on <em>another module's</em> editor. Open a customer after installing the plugin and its tab bar reads Form | JSON Source | Insights | History.</p>
 
   <h3>Build it as a remote</h3>
-  <code-sample lang="js" file="federation.config.mjs">
-    export default withNativeFederation({
-      name: 'acme-my-plugin',
-      exposes: { './plugin': './projects/acme/my-plugin/src/plugin.ts' },
-      shared: shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
-      sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@meridian/*', '@crm/*']).get(),
-      features: { ignoreUnusedDeps: true, integrityHashes: true },
-    });
-  </code-sample>
+  <code-file src="projects/crm/plugin-reports/federation.config.mjs" start="export default"></code-file>
+  <p>Its project in <code>angular.json</code> builds it with the federation builder, and <code>npm run plugins</code> serves the result on port 4311 with a catalogue.</p>
 
   <h3>List it in a catalogue</h3>
   <code-sample lang="json" file="catalog.json">

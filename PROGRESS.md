@@ -578,6 +578,17 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - [x] Text, number, date and select fields size from the border box, so a form's fields are one
       height (ADR 029). The customer form had three heights before.
 
+## Follow-up: the Brain Book teaches with CRM Studio ✅
+
+- [x] Every chapter takes a part of CRM Studio the reader can click, then quotes its source.
+      The separate Lighthouse sample (`docs/brain-book/lighthouse/`) is gone.
+- [x] Listings are pulled from `projects/crm/` and `e2e/` at build time (`npm run book`).
+      `npm run book:check`, now a CI step, fails when `index.html` is stale or an anchor is gone.
+- [x] A unit test of Export to CSV (selection, Output, notification), which chapter 12 quotes
+- [x] New screenshots: the Delete confirmation, the outline table with Properties and Navigator,
+      the live REST swap and the Reports options page
+- [x] Images fit the column on phones when `index.html` is opened directly
+
 ## Suggested next steps
 
 - A real pop-out window, once overlays, observers and key bindings work per window (ADR 026).

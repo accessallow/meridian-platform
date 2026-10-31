@@ -20,6 +20,7 @@
   },
   "sideEffects": false,
   "devDependencies": {
-    "@meridian/testing": "^0.1.0"
+    "@meridian/testing": "^0.1.0",
+    "@meridian/windows": "^0.1.0"
   }
 }

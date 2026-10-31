@@ -26,7 +26,7 @@
   </div>
 
   <h3>Take the tour: Meridian CRM Studio</h3>
-  <p>The repository ships a full sample application. Run <code>npm start</code> and open <code>http://localhost:4200</code>. Here it is with a customer selected:</p>
+  <p>The repository ships a full application, and it is this book's textbook. Run <code>npm start</code> and open <code>http://localhost:4200</code>. Expand <b>CRM › Customers</b>, open <b>Window › Properties</b> and <b>Window › Navigator</b>, and click a customer:</p>
 
   <figure class="shot wide">
     <div class="pinned">
@@ -56,31 +56,28 @@
 
   <h3>How the pieces stack up</h3>
   <div class="stack" role="list" aria-label="Meridian layers, from your app at the top to the browser at the bottom">
-    <div class="layer you" role="listitem"><b>Your app</b><div class="chips"><span class="chip">desk.model</span><span class="chip">desk.data.memory</span><span class="chip">desk.ui</span><span class="chip">branding</span></div></div>
+    <div class="layer you" role="listitem"><b>CRM Studio</b><div class="chips"><span class="chip">crm.model</span><span class="chip">crm.data.memory</span><span class="chip">crm.data.rest</span><span class="chip">crm.explorer</span><span class="chip">crm.editor</span><span class="chip">crm.navigator</span><span class="chip">crm.actions</span><span class="chip">crm.branding</span><span class="chip">crm.studio</span></div></div>
     <div class="layer opt" role="listitem"><b>Optional libraries</b><div class="chips"><span class="chip">nodes</span><span class="chip">explorer</span><span class="chip">resources</span><span class="chip">options</span><span class="chip">output</span><span class="chip">plugins</span></div></div>
     <div class="layer core" role="listitem"><b>Always installed</b><div class="chips"><span class="chip">core</span><span class="chip">ui</span><span class="chip">actions</span><span class="chip">windows</span><span class="chip">dialogs</span><span class="chip">progress</span><span class="chip">notifications</span><span class="chip">shell</span></div></div>
     <div class="layer base" role="listitem"><b>Underneath</b><div class="chips"><span class="chip">Angular 22</span><span class="chip">Angular CDK</span><span class="chip">Native Federation</span><span class="chip">IndexedDB</span></div></div>
   </div>
-  <p class="small">Each box is a library with its own <code>package.json</code>. A library imports another only by package name, and only if it declares it. <code>npm run boundaries</code> enforces that, so the picture stays true.</p>
+  <p class="small">Each box is a library with its own <code>package.json</code>: <code>projects/platform/&lt;name&gt;</code> for the platform, <code>projects/crm/&lt;name&gt;</code> for the app. A library imports another only by package name, and only if it declares it. <code>npm run boundaries</code> enforces that, so the picture stays true.</p>
 
-  <h3>Meet Lighthouse, the app you will build</h3>
-  <p>A help desk. Tickets come in, get worked on, get solved. It is small enough to fit in this book and big enough to use every big idea. By chapter 13 it looks like this:</p>
-  <figure class="shot">
-    <img src="img/lighthouse.png" alt="Lighthouse Help Desk: a Tickets tree with New, Open and Solved folders, the Navigator showing ticket T-001, and the Properties sheet." width="1360" height="760" loading="lazy">
-    <figcaption>Lighthouse Help Desk, running. Orange is its brand colour. Everything you see here is about 500 lines of code you will write, comments included.</figcaption>
-  </figure>
-
+  <h3>Your textbook, chapter by chapter</h3>
+  <p>You won't build a toy app in this book. You'll take apart a real one, a piece at a time, with the app open in the next tab. Here's where each chapter looks:</p>
   <table class="ref">
-    <thead><tr><th>Chapter</th><th>Lighthouse gets…</th></tr></thead>
+    <thead><tr><th>Chapter</th><th>Click this in CRM Studio…</th><th>…then read this</th></tr></thead>
     <tbody>
-      <tr><td>2 Modules</td><td>Three modules and a <code>main.ts</code></td></tr>
-      <tr><td>3 Lookup</td><td>A <code>TicketStore</code> any module can find</td></tr>
-      <tr><td>4 The Layer</td><td>A Tickets menu, a Desk toolbar, a window, a panel and options, all as data</td></tr>
-      <tr><td>5 Actions</td><td>New Ticket and Solve</td></tr>
-      <tr><td>6–7 Windows, Nodes</td><td>The Tickets tree, Properties and a Navigator panel</td></tr>
-      <tr><td>8 Dialogs</td><td>"What is the problem?", "Solve 1 ticket?", a toast</td></tr>
-      <tr><td>10 Branding</td><td>Its own name, colours and an options page</td></tr>
-      <tr><td>12 Testing</td><td>A headless test of the Solve action</td></tr>
+      <tr><td>2 Modules</td><td>Tools › Plugins › Installed: one row per module</td><td><code>projects/crm/model</code>, <code>data-memory</code>, <code>app/src/app/studio.ts</code></td></tr>
+      <tr><td>3 Lookup</td><td>Enable <b>CRM Data (REST API)</b> and watch the tree switch</td><td><code>CustomerRepository</code>, <code>data-rest</code></td></tr>
+      <tr><td>4 The Layer</td><td>The Customers menu, the CRM toolbar, the Contribution Inspector</td><td><code>projects/crm/actions/src/lib/actions-module.ts</code></td></tr>
+      <tr><td>5 Actions</td><td>Right-click a customer: Open, Export to CSV</td><td><code>defineAction</code> in <code>crm.actions</code> and <code>crm.editor</code></td></tr>
+      <tr><td>6–7 Windows, Nodes</td><td>The Customers explorer, its table toggle, Properties, Navigator</td><td><code>projects/crm/explorer</code>, <code>projects/crm/navigator</code></td></tr>
+      <tr><td>8 Dialogs</td><td>Delete Customer, New Customer…, Export to CSV</td><td><code>crm-tasks.ts</code>, <code>new-customer.ts</code></td></tr>
+      <tr><td>9 Documents</td><td>Double-click a customer: Form | JSON Source | History</td><td><code>projects/crm/editor</code></td></tr>
+      <tr><td>10 Branding</td><td>The teal, the splash, the "all caught up" bell</td><td><code>projects/crm/branding</code></td></tr>
+      <tr><td>11 Plugins</td><td>Tools › Plugins › Available › CRM Reports</td><td><code>projects/crm/plugin-reports</code></td></tr>
+      <tr><td>12 Testing</td><td><code>npm test</code>, <code>npm run e2e</code></td><td>The Export to CSV test, <code>e2e/crm.spec.ts</code></td></tr>
     </tbody>
   </table>
 
@@ -109,9 +106,11 @@
       <dt>Is this a component library, like a fancy data grid?</dt>
       <dd>No. Component libraries give you widgets. Meridian gives you an application: the shell, the window system, the command system and the plumbing between modules. It does include a tree, an outline table and a property sheet, because a workbench needs them.</dd>
       <dt>Does it work without a backend?</dt>
-      <dd>Yes. Settings, layouts and files live in IndexedDB through <code>StorageService</code>. Data comes from wherever your modules fetch it.</dd>
+      <dd>Yes. Settings, layouts and files live in IndexedDB through <code>StorageService</code>. CRM Studio's customers do too, until you switch on the REST module.</dd>
       <dt>Do I have to use all of it?</dt>
       <dd>No. The shell always installs the core eight. Nodes, explorer, resources, options, output and plugins are opt-in.</dd>
+      <dt>I want to build my own app, not a CRM. Why study this one?</dt>
+      <dd>Because every app is the same shape: a model module, a data module, views, actions and branding. Learn where CRM Studio keeps each piece and you know where yours go. Chapter 13 ends with the recipe.</dd>
     </dl>
   </div>
 
@@ -119,7 +118,7 @@
     <h4>Pocket summary</h4>
     <ul>
       <li>A Meridian app is a workbench: menus, toolbars, docking windows, documents and plugins come built in.</li>
-      <li>Your code is a set of modules that contribute features. You write customers (or tickets), not window managers.</li>
+      <li>Your code is a set of modules that contribute features. CRM Studio writes customers, not window managers.</li>
       <li>The platform is a stack of libraries with enforced boundaries.</li>
       <li>The ideas come from NetBeans; the code is modern Angular.</li>
     </ul>
@@ -149,22 +148,28 @@
       <li>Lazy by default: code loads on first use</li>
     </ul>
     <div class="coupon"><span>Price per module</span><span class="price">1 object</span></div>
-    <p class="fine"><b>Fine print:</b> module ids use dots (<code>desk.data.memory</code>), package names use hyphens (<code>@desk/data-memory</code>). The descriptor's <code>version</code> and <code>dependencies</code> must equal its <code>package.json</code>; a one-line unit test checks it. Modules whose dependencies are missing are refused, with a reason in the log.</p>
+    <p class="fine"><b>Fine print:</b> module ids use dots (<code>crm.data.memory</code>), package names use hyphens (<code>@crm/data-memory</code>). The descriptor's <code>version</code> and <code>dependencies</code> must equal its <code>package.json</code>; a one-line unit test checks it. Modules whose dependencies are missing are refused, with a reason in the log.</p>
   </div>
 
-  <h3>Your first two modules</h3>
-  <p>Lighthouse starts with an <b>API module</b>: types and lookup keys, no behaviour. Everything else depends on it, and it depends on nothing but core.</p>
+  <h3>Try it first</h3>
+  <p>In CRM Studio, open <b>Tools › Plugins</b> and pick the <b>Installed</b> tab. Every row is a module: CRM Data (IndexedDB), CRM Explorer, CRM Editor, CRM Navigator, CRM Actions, CRM Branding. Press <b>Disable</b> on CRM Navigator. The Navigator's orders panel disappears, nothing else breaks. Press <b>Enable</b> and it's back. No reload. That's what a box of bricks buys you.</p>
+
+  <h3>The first brick: an API module</h3>
+  <p>Everything in CRM Studio depends on <code>crm.model</code>. It holds types and lookup keys, no behaviour, and depends on nothing but core:</p>
+  <code-file src="projects/crm/model/src/lib/model-module.ts" start="export const modelModule"></code-file>
+  <p><code>activation: 'autoload'</code> means "switch me on only when another module needs me". The types live next door in <code>model.ts</code>: <code>Customer</code>, <code>Order</code>, <code>Product</code> and the <code>CustomerRepository</code> interface. Chapter 3 looks at them closely.</p>
+
+  <h3>The second brick: a data module</h3>
+  <p><code>crm.data.memory</code> implements the repository and offers it to the rest of the app:</p>
   <div class="annotated wide">
-    <code-file src="lighthouse/model.ts" start="export interface TicketStore" end="});"></code-file>
+    <code-file src="projects/crm/data-memory/src/lib/memory-repository.ts" start="export const dataMemoryModule"></code-file>
     <ol class="notes">
-      <li>An interface plus a token with the same name. Consumers ask for the token.</li>
-      <li><code>TICKET_ACTIONS</code> is a folder name. Other modules can add to it. More in chapter 4.</li>
-      <li>A module with no services and no layer is fine. It exists so others can depend on it.</li>
+      <li>Dots in the id. The package is <code>@crm/data-memory</code>.</li>
+      <li>It needs core and the model. Nothing else, so anything else can be swapped.</li>
+      <li><code>services</code>: put a <code>MemoryCustomerRepository</code> in the app-wide lookup under the <code>CustomerRepository</code> key.</li>
     </ol>
   </div>
-  <p>Then a <b>data module</b> that implements the store:</p>
-  <code-file src="lighthouse/memory-store.ts" start="export const deskDataModule"></code-file>
-  <p><code>services</code> puts a <code>MemoryTicketStore</code> into the app-wide lookup under the <code>TicketStore</code> key. It is created lazily, inside the module's own injector, so it may call <code>inject()</code>.</p>
+  <p>The service is created lazily, inside the module's own injector, so <code>MemoryCustomerRepository</code> can call <code>inject(StorageService)</code> to reach IndexedDB.</p>
 
   <h3>Anatomy of a descriptor</h3>
   <table class="ref">
@@ -172,7 +177,8 @@
     <tbody>
       <tr><td><code>id</code>, <code>version</code>, <code>displayName</code></td><td>Identity. Shown in Tools › Plugins.</td></tr>
       <tr><td><code>dependencies</code></td><td>Module id → semver range. A missing or wrong version refuses the module.</td></tr>
-      <tr><td><code>activation</code></td><td><code>'regular'</code> (default), <code>'autoload'</code> (only when needed) or <code>'eager'</code> (whenever its dependencies are on).</td></tr>
+      <tr><td><code>activation</code></td><td><code>'regular'</code> (default), <code>'autoload'</code> (only when needed, like <code>crm.model</code>) or <code>'eager'</code> (whenever its dependencies are on).</td></tr>
+      <tr><td><code>enabledByDefault</code></td><td><code>false</code> ships a module switched off. <code>crm.data.rest</code> does.</td></tr>
       <tr><td><code>provides</code>, <code>requires</code>, <code>recommends</code></td><td>Abstract capability names, for "some module must provide X".</td></tr>
       <tr><td><code>services</code></td><td>Objects for the default lookup (chapter 3).</td></tr>
       <tr><td><code>providers</code></td><td>Angular providers for the module's own injector: DI inside the module.</td></tr>
@@ -183,9 +189,21 @@
   </table>
 
   <h3>Booting the app</h3>
-  <p>An application is a list of modules handed to <code>bootstrapMeridian</code>. Here is Lighthouse's whole <code>main.ts</code>:</p>
-  <code-file src="lighthouse/main.ts"></code-file>
-  <p>You list the optional libraries you use (<code>nodesModule</code>, <code>explorerModule</code>, <code>optionsModule</code>) and your own. The shell adds core, ui, actions, windows, dialogs, progress, notifications and itself. Order doesn't matter: Meridian sorts by dependencies.</p>
+  <p>An application is a list of modules handed to <code>bootstrapMeridian</code>. CRM Studio's entry point is three lines:</p>
+  <code-file src="projects/crm/app/src/bootstrap.ts" start="/** Starts CRM Studio"></code-file>
+  <p>(<code>main.ts</code> starts Native Federation first and then calls <code>start</code>; chapter 11 explains why.) All the decisions are in <code>studioOptions</code>:</p>
+  <div class="annotated wide">
+    <code-file src="projects/crm/app/src/app/studio.ts" start="export function studioOptions"></code-file>
+    <ol class="notes">
+      <li>The brand: name, colours, splash (chapter 10).</li>
+      <li>Where settings, layouts and customers are kept: an IndexedDB database of CRM Studio's own.</li>
+      <li>The optional platform libraries it uses, then its own modules. Order doesn't matter: Meridian sorts by dependencies.</li>
+      <li><code>dataRestModule</code> is listed but ships disabled (chapter 3).</li>
+      <li>App-wide Angular providers: where files live (chapter 9) and how plugins load (chapter 11).</li>
+      <li>The plugin catalogues users may install from.</li>
+    </ol>
+  </div>
+  <p>The shell adds core, ui, actions, windows, dialogs, progress, notifications and itself. You only list what you chose.</p>
 
   <h3>What happens when you press Enter in the address bar</h3>
   <ol class="steps">
@@ -211,21 +229,9 @@
   </div>
 
   <h3>One library per module</h3>
-  <p>In a real workspace each module is an Angular library with its own <code>package.json</code>. Its workspace dependencies are the only packages it may import:</p>
-  <code-sample lang="json" file="projects/desk/ui/package.json">
-    {
-      "name": "@desk/ui",
-      "version": "1.0.0",
-      "private": true,
-      "peerDependencies": {
-        "@meridian/core": "^0.1.0",
-        "@meridian/actions": "^0.1.0",
-        "@meridian/windows": "^0.1.0",
-        "@desk/model": "^1.0.0"
-      }
-    }
-  </code-sample>
-  <p><code>CLAUDE.md</code> in the repository has the ten-step recipe for generating a library. Copying a small existing one, such as <code>projects/crm/navigator</code>, works too.</p>
+  <p>Each CRM module is an Angular library with its own <code>package.json</code>. Its workspace dependencies are the only packages it may import. Here's the Navigator's:</p>
+  <code-file src="projects/crm/navigator/package.json"></code-file>
+  <p>Three workspace packages, so <code>crm.navigator</code> may import <code>@meridian/core</code>, <code>@meridian/explorer</code> and <code>@crm/model</code>, and nothing else. Not the explorer module, not the editor. <code>CLAUDE.md</code> has the ten-step recipe for generating a library. Copying a small one, such as <code>projects/crm/navigator</code>, works too.</p>
 
   <div class="box careful">
     <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
@@ -238,21 +244,21 @@
 
   <div class="box pencil">
     <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Pencil time</span>
-    <p>This descriptor has three problems. Find them before you open the answer.</p>
+    <p>A tired colleague retyped the Navigator's descriptor from memory. It has three problems. Find them before you open the answer (or before you peek at the real one in chapter 7).</p>
     <code-sample lang="ts">
-      export const deskModule = defineModule({
-        id: 'Desk UI',
-        displayName: 'Help Desk',
+      export const crmNavigatorModule = defineModule({
+        id: 'CRM Navigator',
+        displayName: 'CRM Navigator',
         version: '1',
-        dependencies: { 'meridian.core': '^0.1.0' },
-        layer: registerViews({ id: 'desk.tickets', mode: 'explorer', … }),
+        dependencies: { 'meridian.core': '^0.1.0', 'crm.model': '^0.1.0' },
+        layer: navigatorPanels({ id: 'crm.customerOrders', contextType: Customer.name, … }),
       });
     </code-sample>
     <details class="answer"><summary>Show the answer</summary><div>
       <ol>
-        <li><code>id</code> must be dot-separated words: <code>'desk.ui'</code>. <code>defineModule</code> throws on <code>'Desk UI'</code>.</li>
-        <li><code>version</code> must be semver: <code>'1.0.0'</code>. It throws on <code>'1'</code> too.</li>
-        <li>It registers a view but doesn't depend on <code>'meridian.windows'</code>. Declare every module whose API you use, in the descriptor and in <code>package.json</code>.</li>
+        <li><code>id</code> must be dot-separated words: <code>'crm.navigator'</code>. <code>defineModule</code> throws on <code>'CRM Navigator'</code>.</li>
+        <li><code>version</code> must be semver: <code>'0.1.0'</code>. It throws on <code>'1'</code> too.</li>
+        <li><code>navigatorPanels</code> comes from <code>@meridian/explorer</code>, but there's no <code>'meridian.explorer'</code> dependency. Declare every module whose API you use, in the descriptor and in <code>package.json</code>.</li>
       </ol>
     </div></details>
   </div>
@@ -261,8 +267,8 @@
     <h4>Pocket summary</h4>
     <ul>
       <li><code>defineModule()</code> describes a feature: identity, dependencies, services, layer, lifecycle.</li>
-      <li>Split an API module (types and tokens) from the modules that implement and use it.</li>
-      <li><code>bootstrapMeridian({ modules, branding })</code> is the whole app entry point.</li>
+      <li>Split an API module (<code>crm.model</code>) from the modules that implement it (<code>crm.data.memory</code>) and use it (everything else).</li>
+      <li><code>bootstrapMeridian({ modules, branding, … })</code> is the whole app entry point.</li>
       <li>Startup: splash, settings, resolve, startup tasks, layout.</li>
       <li>Boundaries between libraries are checked by CI, not by good intentions.</li>
     </ul>
@@ -290,30 +296,36 @@
       <li>The same API for services, selections and documents</li>
     </ul>
     <blockquote>"We replaced the whole data layer with a REST one while the app was running. The tree just… switched. My manager thinks I'm a wizard."<cite>Dana, fictional backend developer</cite></blockquote>
-    <p class="fine"><b>Fine print:</b> tokens are matched by name. Two bundles that call <code>capability('desk.Ticket')</code> get the same token, which is what lets separately built plugins work. So pick names nobody else will: dotted, prefixed with your module.</p>
+    <p class="fine"><b>Fine print:</b> tokens are matched by name. Two bundles that call <code>capability('crm.Customer')</code> get the same token, which is what lets separately built plugins work. So pick names nobody else will: dotted, prefixed with your module.</p>
   </div>
 
   <h3>Step 1: name the thing</h3>
-  <p>A <b>capability token</b> is a typed name. Lighthouse made two in its model module:</p>
-  <code-sample lang="ts" file="lighthouse/model.ts (excerpt)">
-    export const Ticket = capability<Ticket>('desk.Ticket');
-    export const TicketStore = capability<TicketStore>('desk.TicketStore');
-  </code-sample>
+  <p>A <b>capability token</b> is a typed name. <code>crm.model</code> makes one for each thing other modules need to find:</p>
+  <code-file src="projects/crm/model/src/lib/model.ts" start="/** Lookup key of customers" end="export const Product"></code-file>
   <p class="margin-note">The interface and the token share a name. TypeScript keeps types and values apart, so it just works.</p>
+  <p>And the one every CRM module shares, the repository. Notice that every collection is a signal:</p>
+  <code-file src="projects/crm/model/src/lib/model.ts" start="export interface CustomerRepository" end="export const CustomerRepository"></code-file>
 
   <h3>Step 2: provide it</h3>
-  <p>A module registers a service under the token (you saw this in chapter 2):</p>
-  <code-sample lang="ts">
-    services: [{ id: 'desk.data.memory.store', token: TicketStore, useClass: MemoryTicketStore }],
+  <p>A module registers a service under the token. You saw <code>crm.data.memory</code> do it in chapter 2:</p>
+  <code-sample lang="ts" file="projects/crm/data-memory/src/lib/memory-repository.ts (excerpt)">
+    services: [
+      {
+        id: 'crm.data.memory.repository',
+        token: CustomerRepository,
+        useClass: MemoryCustomerRepository,
+        position: 100,
+      },
+    ],
   </code-sample>
 
   <h3>Step 3: ask for it</h3>
   <table class="ref">
-    <thead><tr><th>You write</th><th>You get</th><th>Use it in</th></tr></thead>
+    <thead><tr><th>You write</th><th>You get</th><th>CRM Studio uses it in</th></tr></thead>
     <tbody>
-      <tr><td><code>lookupSignal(TicketStore)</code></td><td><code>Signal&lt;TicketStore | null&gt;</code>, live</td><td>Components, <code>computed</code>s, templates</td></tr>
-      <tr><td><code>injectLookup(TicketStore)</code></td><td>The store now; throws if none</td><td>Action <code>perform</code>s, constructors</td></tr>
-      <tr><td><code>inject(DefaultLookup).lookup(TicketStore)</code></td><td>The store or <code>null</code></td><td>Services that look up on demand</td></tr>
+      <tr><td><code>lookupSignal(CustomerRepository)</code></td><td><code>Signal&lt;CustomerRepository | null&gt;</code>, live</td><td><code>CustomersExplorer</code>, the Navigator's orders panel</td></tr>
+      <tr><td><code>injectLookup(CustomerOpener)</code></td><td>The opener now; throws if none</td><td>The Open action's <code>perform</code></td></tr>
+      <tr><td><code>inject(DefaultLookup).lookup(CustomerRepository)</code></td><td>The repository or <code>null</code></td><td><code>CustomerSearch</code>, on each search</td></tr>
     </tbody>
   </table>
 
@@ -321,32 +333,32 @@
     <div class="scroll-x">
     <svg class="diagram-svg" viewBox="0 0 900 300" role="img" aria-labelledby="yp-t yp-d" style="min-width:640px">
       <title id="yp-t">The default lookup as a directory</title>
-      <desc id="yp-d">Two provider modules list services in the default lookup under tokens. Two consumer modules ask the lookup for a token and get whichever service is listed first.</desc>
+      <desc id="yp-d">crm.data.memory lists MemoryCustomerRepository in the default lookup under crm.CustomerRepository; crm.data.rest can supersede it. crm.explorer and crm.actions ask the lookup for the repository and get whichever service is listed first.</desc>
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker>
         <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead-p" d="M0 0L10 5L0 10z"/></marker>
       </defs>
       <rect class="box-s" x="20" y="40" width="200" height="70" rx="6"/>
-      <text x="120" y="70" text-anchor="middle" font-weight="700">desk.data.memory</text>
-      <text x="120" y="92" text-anchor="middle" font-size="13">MemoryTicketStore</text>
+      <text x="120" y="70" text-anchor="middle" font-weight="700">crm.data.memory</text>
+      <text x="120" y="92" text-anchor="middle" font-size="13">MemoryCustomerRepository</text>
       <rect class="box-s" x="20" y="180" width="200" height="70" rx="6" stroke-dasharray="6 4"/>
-      <text x="120" y="210" text-anchor="middle" font-weight="700">desk.data.rest</text>
+      <text x="120" y="210" text-anchor="middle" font-weight="700">crm.data.rest</text>
       <text x="120" y="232" text-anchor="middle" font-size="13">supersedes memory</text>
       <rect class="box-y" x="330" y="30" width="240" height="235" rx="8"/>
       <text x="450" y="62" text-anchor="middle" font-weight="700" font-size="18">DefaultLookup</text>
       <line x1="345" y1="78" x2="555" y2="78" stroke="currentColor" style="stroke:var(--ink)"/>
-      <text x="350" y="108" font-size="14" style="font-family:var(--mono)">desk.TicketStore</text>
-      <text x="350" y="132" font-size="13">→ MemoryTicketStore</text>
-      <text x="350" y="166" font-size="14">desk.Something</text>
-      <text x="350" y="190" font-size="13">→ …</text>
+      <text x="350" y="108" font-size="13" style="font-family:var(--mono)">crm.CustomerRepository</text>
+      <text x="350" y="132" font-size="13">→ MemoryCustomerRepository</text>
+      <text x="350" y="166" font-size="13" style="font-family:var(--mono)">crm.CustomerOpener</text>
+      <text x="350" y="190" font-size="13">→ crm.editor's opener</text>
       <text x="350" y="232" font-size="12" style="fill:var(--ink-soft)">ordered by position;</text>
       <text x="350" y="250" font-size="12" style="fill:var(--ink-soft)">lookup() returns the first</text>
       <rect class="box-t" x="680" y="40" width="200" height="70" rx="6"/>
-      <text x="780" y="70" text-anchor="middle" font-weight="700">desk.ui</text>
-      <text x="780" y="92" text-anchor="middle" font-size="13">lookupSignal(TicketStore)</text>
+      <text x="780" y="70" text-anchor="middle" font-weight="700">crm.explorer</text>
+      <text x="780" y="92" text-anchor="middle" font-size="13">lookupSignal(…)</text>
       <rect class="box-t" x="680" y="180" width="200" height="70" rx="6"/>
-      <text x="780" y="210" text-anchor="middle" font-weight="700">a plugin</text>
-      <text x="780" y="232" text-anchor="middle" font-size="13">injectLookup(TicketStore)</text>
+      <text x="780" y="210" text-anchor="middle" font-weight="700">crm.actions</text>
+      <text x="780" y="232" text-anchor="middle" font-size="13">lookup.lookup(…)</text>
       <path class="wire" d="M220 75 H330" marker-end="url(#ah)"/>
       <path class="wire-p" d="M220 215 H330" marker-end="url(#ahp)"/>
       <path class="wire" d="M680 75 H570" marker-end="url(#ah)"/>
@@ -360,38 +372,50 @@
   </figure>
 
   <h3>Swap it live with <code>supersedes</code></h3>
-  <p>Suppose a second module provides tickets from a REST API. It declares that its service replaces the memory one while it is enabled:</p>
-  <code-sample lang="ts">
-    services: [
-      {
-        id: 'desk.data.rest.store',
-        token: TicketStore,
-        useClass: RestTicketStore,
-        supersedes: ['desk.data.memory.store'],
-      },
-    ],
-  </code-sample>
-  <p>Enable it in Tools › Plugins and every <code>lookupSignal(TicketStore)</code> in the app now returns the REST store. Disable it and they swing back. CRM Studio does exactly this with <b>CRM Data (REST API)</b>: try it.</p>
+  <p>CRM Studio ships a second data module, switched off. It provides customers from a REST API, and declares that its repository replaces the IndexedDB one while it is enabled:</p>
+  <div class="annotated wide">
+    <code-file src="projects/crm/data-rest/src/lib/rest-repository.ts" start="export const dataRestModule"></code-file>
+    <ol class="notes">
+      <li>Shipped switched off.</li>
+      <li>The same key as the memory module's service…</li>
+      <li>…and it hides that service while this module is on.</li>
+    </ol>
+  </div>
+  <p><b>Try it.</b> Tools › Plugins › Installed, press <b>Enable</b> on <b>CRM Data (REST API)</b>:</p>
+  <figure class="shot wide">
+    <div class="pinned">
+      <img src="img/rest-swap.png" alt="CRM Studio after enabling CRM Data (REST API): the Customers explorer says 'Data: REST API', its root is 'CRM (REST API)' and it lists different customers; the Plugins window shows both data modules enabled." width="1360" height="820" loading="lazy">
+      <span class="pin" style="left:39.5%;top:26%">1</span>
+      <span class="pin" style="left:8.6%;top:11.4%">2</span>
+      <span class="pin" style="left:11.6%;top:14.4%">3</span>
+    </div>
+    <ol class="pin-notes">
+      <li><b class="n">1</b><span>You enabled the module. No reload.</span></li>
+      <li><b class="n">2</b><span><code>lookupSignal(CustomerRepository)</code> now returns the REST repository, so <code>repository.name</code> changed.</span></li>
+      <li><b class="n">3</b><span>The tree was rebuilt from the new repository, with the REST server's customers. Disable the module and it swings back.</span></li>
+    </ol>
+  </figure>
+  <p>Not one line of the explorer, the editor, the Navigator or the actions mentions REST. They all asked Lookup for "the" <code>CustomerRepository</code>, through a signal, and the answer changed.</p>
 
   <h3>The other lookup: the global context</h3>
   <p>Back to chapter 1's brain teaser. Lookup is not only for services. <mark>Every view has a lookup too</mark>, and the active view's lookup is the <b>global context</b>. Explorer views put their selected nodes in it; each node carries its domain object in its own lookup. So:</p>
   <div class="flow">
-    <div><b>You click a ticket</b>The tree selects a <code>TicketNode</code>.</div>
-    <div><b>The view's lookup</b>Its activated nodes now hold the node, and the node's lookup holds the <code>Ticket</code>.</div>
+    <div><b>You click a customer</b>The tree selects a <code>CustomerNode</code>.</div>
+    <div><b>The view's lookup</b>Its activated nodes now hold the node, and the node's lookup holds the <code>Customer</code>.</div>
     <div class="hot"><b>GlobalContext</b>The active view's lookup is the global context.</div>
-    <div><b>Everyone reacts</b>Properties edits the node, the Navigator shows a <code>desk.Ticket</code> panel, Solve becomes enabled.</div>
+    <div><b>Everyone reacts</b>Properties edits the node, the Navigator shows its <code>crm.Customer</code> panel, Export to CSV lights up.</div>
   </div>
-  <p>The Navigator listens for "a <code>crm.Customer</code> is in the context". The explorer publishes "here is a node with a <code>crm.Customer</code>". Neither knows the other exists. <b>That</b> is how pin 5 followed pin 4.</p>
+  <p>The Navigator listens for "a <code>crm.Customer</code> is in the context". The explorer publishes "here is a node with a <code>crm.Customer</code>". Neither knows the other exists. <b>That</b> is how pin 5 followed pin 4. And it's why a customer <em>document</em> drives the Navigator too: its DataObject puts the parsed customer in its lookup (chapter 9).</p>
 
   <div class="talk">
     <h4>Tonight's talk show: Lookup and Angular DI</h4>
     <p class="sub">Two ways to get an object. One stage. No hard feelings.</p>
     <div class="line a"><span class="who">Angular DI</span><span class="said">I've been handing out services since before you were compiled. Why does this app need you?</span></div>
-    <div class="line b"><span class="who">Lookup</span><span class="said">Because your providers are fixed when the injector is made. My modules come and go while the app runs. A plugin installs, a data source gets disabled, and I have to tell everyone. Through a signal.</span></div>
+    <div class="line b"><span class="who">Lookup</span><span class="said">Because your providers are fixed when the injector is made. My modules come and go while the app runs. Somebody enables the REST module, and I have to tell everyone. Through a signal.</span></div>
     <div class="line a"><span class="who">Angular DI</span><span class="said">So I'm obsolete?</span></div>
-    <div class="line b"><span class="who">Lookup</span><span class="said">Not at all. Inside a module you're the best. Its components, its helpers, its own services all use <code>inject()</code>. I only do the introductions <em>between</em> modules.</span></div>
+    <div class="line b"><span class="who">Lookup</span><span class="said">Not at all. Inside a module you're the best. <code>MemoryCustomerRepository</code> gets its <code>StorageService</code> from you. I only do the introductions <em>between</em> modules.</span></div>
     <div class="line a"><span class="who">Angular DI</span><span class="said">And the selection thing?</span></div>
-    <div class="line b"><span class="who">Lookup</span><span class="said">That's my party trick. Same API for "who provides tickets" and "which ticket is selected". Write <code>lookupAll(Ticket)</code> and it works on both.</span></div>
+    <div class="line b"><span class="who">Lookup</span><span class="said">That's my party trick. Same API for "who provides customers" and "which customer is selected". Write <code>lookupAll(Customer)</code> and it works on both.</span></div>
   </div>
 
   <div class="game" id="match-lookup">
@@ -411,9 +435,9 @@
   <div class="box careful">
     <span class="label"><svg aria-hidden="true"><use href="#i-warn"/></svg>Careful!</span>
     <ul>
-      <li>Depend on the API module that defines a token, never on the module that implements it.</li>
+      <li>Depend on the API module that defines a token (<code>@crm/model</code>), never on the module that implements it (<code>@crm/data-memory</code>).</li>
       <li>In views, read lookups through signals, so they follow supersedes and selection changes. A snapshot taken once goes stale.</li>
-      <li>Never inject a CRM repository class directly. Ask Lookup for the capability.</li>
+      <li>Never inject <code>MemoryCustomerRepository</code> directly. Ask Lookup for the capability.</li>
     </ul>
   </div>
 
@@ -422,7 +446,7 @@
     <ul>
       <li>Across modules, use Lookup. Inside a module, use Angular DI.</li>
       <li><code>capability&lt;T&gt;('name')</code> makes the key; <code>services</code> provides; <code>lookupSignal</code> and <code>injectLookup</code> consume.</li>
-      <li><code>supersedes</code> swaps an implementation while the app runs.</li>
+      <li><code>supersedes</code> swaps an implementation while the app runs: <code>crm.data.rest</code> over <code>crm.data.memory</code>.</li>
       <li>The active view's lookup is the global context: selection becomes data any module can read.</li>
     </ul>
   </div>

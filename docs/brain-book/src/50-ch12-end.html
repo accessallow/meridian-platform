@@ -14,53 +14,41 @@
     <ul class="features">
       <li>Test behaviour through public APIs</li>
       <li>Simulate selection with one line</li>
+      <li>Enable and disable modules mid-test</li>
       <li>Check descriptors against <code>package.json</code></li>
       <li>Playwright with axe for everything with pixels</li>
     </ul>
     <p class="fine"><b>Fine print:</b> the test platform installs only the modules you pass. Include their dependencies, starting with <code>coreModule</code>. A module whose dependency is missing is refused, and you will get confusing empty results.</p>
   </div>
 
-  <h3>Lighthouse's Solve action, tested</h3>
+  <h3>Export to CSV, tested</h3>
+  <p>Chapter 5's action, chapter 8's progress and output, chapter 3's global context: one unit test covers the lot. Run it with <code>npx ng test @crm/actions --no-watch</code>.</p>
   <div class="annotated wide">
-    <code-file src="lighthouse/desk.spec.ts" start="// The Solve action alone" until="describe('Lighthouse branding'"></code-file>
+    <code-file src="projects/crm/actions/src/lib/actions-module.spec.ts" start="describe('Export to CSV'"></code-file>
     <ol class="notes">
-      <li>A tiny module holding only the action under test, so the test needs no windows.</li>
-      <li>Real modules, dependencies included.</li>
-      <li>Preferences are signals: switch the confirmation off.</li>
-      <li>Fake a selection: an <code>InstanceContent</code> behind the active lookup.</li>
+      <li>Real modules, dependencies included: everything <code>crm.actions</code> declares, and what those declare.</li>
+      <li>Fake a selection: an <code>InstanceContent</code> behind the active lookup. That's what a tree does when you click.</li>
       <li>Enablement is a signal. Assert before and after.</li>
-      <li><code>perform</code> by id, then check the store.</li>
+      <li><code>perform</code> by id, exactly as a menu click would.</li>
+      <li>Then read what the user would see: the Output tab's lines and the newest notification.</li>
     </ol>
   </div>
-  <p>And the branding promise from chapter 10, kept:</p>
-  <code-file src="lighthouse/desk.spec.ts" start="describe('Lighthouse branding'"></code-file>
-  <p>Both tests pass on the sample in this repository.</p>
+
+  <h3>Swapping modules in a test</h3>
+  <p>Chapter 3's live swap is a test too. <code>ModuleManager</code> enables and disables modules while the test platform runs:</p>
+  <code-file src="projects/crm/data-rest/src/lib/rest-repository.spec.ts" start="  it('is disabled by default" end="^  });"></code-file>
+  <p class="margin-note"><code>test.lookup.result(Key).first</code> is a signal, like <code>lookupSignal</code> in a component.</p>
 
   <h3>The one-line descriptor test</h3>
-  <code-sample lang="ts">
-    import packageJson from '../../package.json';
-
-    it('matches its package', () => {
-      expectDescriptorMatchesPackage(deskModule, packageJson);
-    });
-  </code-sample>
+  <p>Every CRM module has one:</p>
+  <code-file src="projects/crm/navigator/src/lib/module.spec.ts"></code-file>
   <p>It fails the build the day someone adds a dependency to the descriptor and forgets <code>package.json</code>, or the other way round.</p>
 
   <h3>Pixels go to Playwright</h3>
-  <p>jsdom has no layout, no focus geometry and no drag and drop. Anything that needs those is an end-to-end test against the dev server. A Lighthouse one would look like this:</p>
-  <code-sample lang="ts" file="e2e/lighthouse.spec.ts (sketch)">
-    test('solves a ticket from its context menu', async ({ page }) => {
-      await page.goto('/');
-      const tree = page.getByRole('tree', { name: 'Tickets' });
-      await tree.getByRole('treeitem', { name: 'New', exact: true }).click();
-      await page.keyboard.press('ArrowRight');
-      await tree.getByRole('treeitem', { name: /haunted/ }).click({ button: 'right' });
-      await page.locator('.mp-context-menu').getByRole('menuitem', { name: /Solve/ }).click();
-      await page.getByRole('alertdialog').getByRole('button', { name: 'Yes' }).click();
-      await expect(page.getByText('Solved 1 ticket(s)')).toBeVisible();
-    });
-  </code-sample>
+  <p>jsdom has no layout, no focus geometry and no drag and drop. Anything that needs those is an end-to-end test against the dev server. <code>e2e/crm.spec.ts</code> drives CRM Studio the way you have all book long. Here's chapter 3's swap again, this time through the real UI:</p>
+  <code-file src="e2e/crm.spec.ts" start="  test('enabling crm.data.rest" end="^  });"></code-file>
   <p class="margin-note">Query by role and name, like a screen reader would. If the test can't find it, neither can your users.</p>
+  <p>The same file drags an order onto another customer, runs the New Customer wizard, installs the Reports plugin from the catalogue and runs axe over the dashboard. Run it with <code>npm run e2e</code>.</p>
 
   <h3>The quality gate: <code>npm run ci</code></h3>
   <div class="pipeline" role="list" aria-label="CI steps in order">
@@ -75,7 +63,7 @@
   </div>
   <ul>
     <li><b>lint</b> is typescript-eslint <code>strictTypeChecked</code> plus Angular rules, zero warnings. Every <code>eslint-disable</code> needs a <code>-- reason</code>.</li>
-    <li><b>typecheck</b> runs <code>tsc</code> over every project, the e2e suite and this book's Lighthouse sample.</li>
+    <li><b>typecheck</b> runs <code>tsc</code> over every project and the e2e suite. Every listing marked <b>✓ real source</b> in this book is in one of them.</li>
     <li><b>boundaries</b> enforces package-name imports, declared dependencies, no platform→app imports and no cycles. Its self-test proves every rule still fires.</li>
     <li><b>test:coverage</b> holds core, ui and actions at 90%.</li>
   </ul>
@@ -84,7 +72,7 @@
     <span class="label"><svg aria-hidden="true"><use href="#i-q"/></svg>No silly questions</span>
     <dl>
       <dt>How do I test a reload?</dt>
-      <dd>Boot a second platform with the same storage: call <code>TestBed.resetTestingModule()</code>, then <code>createTestPlatform</code> again with the first one's <code>storage</code>.</dd>
+      <dd>Boot a second platform with the same storage: call <code>TestBed.resetTestingModule()</code>, then <code>createTestPlatform</code> again with the first one's <code>storage</code>. <code>MemoryCustomerRepository</code>'s spec does exactly that.</dd>
       <dt>Do views need anything special?</dt>
       <dd>Provide <code>provideMeridianWindows()</code>, install <code>windowsModule</code> and <code>actionsModule</code>, <code>await windows.restore()</code>, and render <code>Workspace</code> so components get created.</dd>
       <dt>Dialogs in tests?</dt>
@@ -97,6 +85,7 @@
     <ul>
       <li><code>createTestPlatform({ modules, providers })</code> boots the real thing, headless.</li>
       <li>Simulate selection with <code>globalContext.setActiveLookup(new AbstractLookup(content))</code>.</li>
+      <li><code>ModuleManager.enable()</code> and <code>disable()</code> test swaps without a reload.</li>
       <li>Layout, focus and drag and drop belong in Playwright.</li>
       <li><code>npm run ci</code> is the definition of done. Every bug fix comes with a test that fails without it.</li>
     </ul>
@@ -108,103 +97,123 @@
 <section class="chapter" id="ch13" aria-labelledby="ch13-title">
   <div class="chapter-head">
     <div class="num">Chapter 13</div>
-    <h2 id="ch13-title">Lighthouse, Assembled</h2>
+    <h2 id="ch13-title">CRM Studio, Assembled</h2>
     <p class="tagline">The whole app, and your next moves.</p>
   </div>
 
   <h3>The module map</h3>
+  <p>You've now read every CRM module. Here's how they hang together:</p>
   <figure class="diagram wide">
     <div class="scroll-x">
-    <svg class="diagram-svg" viewBox="0 0 900 330" role="img" aria-labelledby="mm-t mm-d" style="min-width:620px">
-      <title id="mm-t">Lighthouse's modules and what they depend on</title>
-      <desc id="mm-d">desk.ui and desk.data.memory both depend on desk.model. desk.ui also depends on platform libraries: actions, dialogs, notifications, nodes, windows, explorer and options. Everything depends on meridian.core. A future desk.data.rest would depend only on desk.model.</desc>
+    <svg class="diagram-svg" viewBox="0 0 900 380" role="img" aria-labelledby="mm-t mm-d" style="min-width:660px">
+      <title id="mm-t">CRM Studio's modules and what they depend on</title>
+      <desc id="mm-d">crm.studio, the application module, depends on crm.explorer, crm.editor, crm.navigator, crm.actions, crm.data.memory and crm.branding. Those modules, crm.data.rest and the crm.reports plugin depend on crm.model and on nothing else of the CRM. crm.branding depends only on the platform. crm.model depends only on meridian.core.</desc>
       <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>
-      <rect class="box-y" x="40" y="30" width="230" height="64" rx="6"/>
-      <text x="155" y="58" text-anchor="middle" font-weight="700">desk.ui</text>
-      <text x="155" y="80" text-anchor="middle" font-size="13">view · nodes · actions · options</text>
-      <rect class="box-y" x="335" y="30" width="230" height="64" rx="6"/>
-      <text x="450" y="58" text-anchor="middle" font-weight="700">desk.data.memory</text>
-      <text x="450" y="80" text-anchor="middle" font-size="13">MemoryTicketStore</text>
-      <rect class="box-s" x="630" y="30" width="230" height="64" rx="6" stroke-dasharray="6 4"/>
-      <text x="745" y="58" text-anchor="middle" font-weight="700">desk.data.rest</text>
-      <text x="745" y="80" text-anchor="middle" font-size="13">your turn, exercise 2</text>
-      <rect class="box-y" x="335" y="150" width="230" height="56" rx="6"/>
-      <text x="450" y="183" text-anchor="middle" font-weight="700">desk.model</text>
-      <rect class="box-t" x="40" y="150" width="230" height="56" rx="6"/>
-      <text x="155" y="175" text-anchor="middle" font-size="13">actions · dialogs · notifications</text>
-      <text x="155" y="195" text-anchor="middle" font-size="13">nodes · windows · explorer · options</text>
-      <rect class="box-t" x="230" y="260" width="440" height="50" rx="6"/>
-      <text x="450" y="290" text-anchor="middle" font-weight="700">meridian.core</text>
-      <path class="wire" d="M155 94 V150" marker-end="url(#ah2)"/>
-      <path class="wire" d="M240 94 L380 150" marker-end="url(#ah2)"/>
-      <path class="wire" d="M450 94 V150" marker-end="url(#ah2)"/>
-      <path class="wire" d="M745 94 L520 150" marker-end="url(#ah2)"/>
-      <path class="wire" d="M450 206 V260" marker-end="url(#ah2)"/>
-      <path class="wire" d="M155 206 L300 260" marker-end="url(#ah2)"/>
-      <text class="hand-t" x="600" y="140" font-size="20">arrows point at</text>
-      <text class="hand-t" x="600" y="162" font-size="20">what you depend on</text>
+      <rect class="box-y" x="335" y="20" width="230" height="56" rx="6"/>
+      <text x="450" y="45" text-anchor="middle" font-weight="700">crm.studio</text>
+      <text x="450" y="65" text-anchor="middle" font-size="12">Welcome page · studioOptions</text>
+      <g font-size="12" text-anchor="middle">
+        <rect class="box-y" x="20" y="130" width="112" height="50" rx="6"/><text x="76" y="152" font-weight="700">crm.explorer</text><text x="76" y="170">tree · nodes</text>
+        <rect class="box-y" x="142" y="130" width="112" height="50" rx="6"/><text x="198" y="152" font-weight="700">crm.editor</text><text x="198" y="170">documents</text>
+        <rect class="box-y" x="264" y="130" width="112" height="50" rx="6"/><text x="320" y="152" font-weight="700">crm.navigator</text><text x="320" y="170">orders panel</text>
+        <rect class="box-y" x="386" y="130" width="112" height="50" rx="6"/><text x="442" y="152" font-weight="700">crm.actions</text><text x="442" y="170">menu · wizard</text>
+        <rect class="box-y" x="508" y="130" width="112" height="50" rx="6"/><text x="564" y="152" font-weight="700">crm.data.memory</text><text x="564" y="170">IndexedDB</text>
+        <rect class="box-s" x="630" y="130" width="112" height="50" rx="6" stroke-dasharray="6 4"/><text x="686" y="152" font-weight="700">crm.data.rest</text><text x="686" y="170">off by default</text>
+        <rect class="box-y" x="768" y="130" width="112" height="50" rx="6"/><text x="824" y="152" font-weight="700">crm.branding</text><text x="824" y="170">icons</text>
+      </g>
+      <rect class="box-y" x="300" y="240" width="200" height="50" rx="6"/>
+      <text x="400" y="263" text-anchor="middle" font-weight="700">crm.model</text>
+      <text x="400" y="281" text-anchor="middle" font-size="12">types · tokens · folders</text>
+      <rect class="box-s" x="620" y="240" width="200" height="50" rx="6" stroke-dasharray="6 4"/>
+      <text x="720" y="263" text-anchor="middle" font-weight="700">crm.reports</text>
+      <text x="720" y="281" text-anchor="middle" font-size="12">plugin, built apart</text>
+      <rect class="box-t" x="150" y="320" width="600" height="44" rx="6"/>
+      <text x="450" y="347" text-anchor="middle" font-weight="700">meridian.core · ui · actions · windows · nodes · explorer · resources · …</text>
+      <path class="wire" d="M370 76 L76 130" marker-end="url(#ah2)"/>
+      <path class="wire" d="M390 76 L198 130" marker-end="url(#ah2)"/>
+      <path class="wire" d="M420 76 L320 130" marker-end="url(#ah2)"/>
+      <path class="wire" d="M445 76 L442 130" marker-end="url(#ah2)"/>
+      <path class="wire" d="M480 76 L564 130" marker-end="url(#ah2)"/>
+      <path class="wire" d="M530 76 L824 130" marker-end="url(#ah2)"/>
+      <path class="wire" d="M76 180 L330 240" marker-end="url(#ah2)"/>
+      <path class="wire" d="M198 180 L350 240" marker-end="url(#ah2)"/>
+      <path class="wire" d="M320 180 L375 240" marker-end="url(#ah2)"/>
+      <path class="wire" d="M442 180 L410 240" marker-end="url(#ah2)"/>
+      <path class="wire" d="M564 180 L440 240" marker-end="url(#ah2)"/>
+      <path class="wire" d="M686 180 L470 240" marker-end="url(#ah2)"/>
+      <path class="wire" d="M620 265 H500" marker-end="url(#ah2)"/>
+      <path class="wire" d="M400 290 V320" marker-end="url(#ah2)"/>
+      <text class="hand-t" x="600" y="44" font-size="20">arrows point at</text>
+      <text class="hand-t" x="600" y="66" font-size="20">what you depend on</text>
     </svg>
     </div>
-    <figcaption>Nothing depends on <code>desk.ui</code> or on a data module. Either can be replaced without touching the rest.</figcaption>
+    <figcaption>Every CRM module depends on <code>crm.model</code> and the platform, and on nothing else of the CRM. That's why you could disable the Navigator in chapter 2, swap the data in chapter 3, and install Reports in chapter 11 without anything else noticing.</figcaption>
   </figure>
+  <p class="small">Not drawn: <code>crm.reports.navigatorbridge</code> in <code>app/src/app/navigator-bridge.ts</code>, an <code>activation: 'eager'</code> module that adds a Sales Trend panel to the Navigator only while both the Navigator and Reports are on (chapter 11).</p>
 
-  <h3>Every file</h3>
+  <h3>Every file you read</h3>
   <table class="ref tabular">
-    <thead><tr><th>File</th><th>Lines</th><th>What's in it</th><th>Chapter</th></tr></thead>
+    <thead><tr><th>File, under <code>projects/crm/</code></th><th>Lines</th><th>What's in it</th><th>Chapter</th></tr></thead>
     <tbody>
-      <tr><td><code>model.ts</code></td><td>42</td><td><code>Ticket</code>, <code>TicketStore</code>, the folder name, <code>desk.model</code></td><td>2, 3</td></tr>
-      <tr><td><code>memory-store.ts</code></td><td>71</td><td>Seed data, <code>MemoryTicketStore</code>, <code>desk.data.memory</code></td><td>2, 3</td></tr>
-      <tr><td><code>desk-module.ts</code></td><td>52</td><td>The layer of <code>desk.ui</code></td><td>4</td></tr>
-      <tr><td><code>actions.ts</code></td><td>65</td><td>New Ticket and Solve</td><td>5, 8</td></tr>
-      <tr><td><code>tickets-view.ts</code></td><td>33</td><td>The Tickets window</td><td>6</td></tr>
-      <tr><td><code>ticket-nodes.ts</code></td><td>120</td><td>Schema, <code>TicketNode</code>, children, the tree</td><td>7</td></tr>
-      <tr><td><code>ticket-panel.ts</code></td><td>32</td><td>The Navigator panel</td><td>7</td></tr>
-      <tr><td><code>desk-options.ts</code></td><td>44</td><td>The options page</td><td>10</td></tr>
-      <tr><td><code>branding.ts</code></td><td>13</td><td>Name, colours, messages</td><td>10</td></tr>
-      <tr><td><code>main.ts</code></td><td>22</td><td><code>bootstrapMeridian</code></td><td>2</td></tr>
-      <tr><td><code>desk.spec.ts</code></td><td>71</td><td>The Solve and contrast tests</td><td>12</td></tr>
+      <tr><td><code>model/src/lib/model.ts</code></td><td>156</td><td><code>Customer</code>, <code>Order</code>, <code>Product</code>, <code>CustomerRepository</code>, <code>CustomerOpener</code>, the folder names</td><td>2, 3</td></tr>
+      <tr><td><code>model/src/lib/signal-repository.ts</code></td><td>101</td><td>The base class both data modules extend</td><td>3</td></tr>
+      <tr><td><code>data-memory/src/lib/memory-repository.ts</code></td><td>94</td><td>The IndexedDB repository and <code>crm.data.memory</code></td><td>2, 3</td></tr>
+      <tr><td><code>data-rest/src/lib/rest-repository.ts</code></td><td>126</td><td>A mock REST server, the REST repository and <code>crm.data.rest</code></td><td>3</td></tr>
+      <tr><td><code>actions/src/lib/actions-module.ts</code></td><td>215</td><td>New Customer, Delete, Export, Refresh, Quick Search, <code>crm.actions</code></td><td>4, 5</td></tr>
+      <tr><td><code>actions/src/lib/crm-tasks.ts</code></td><td>114</td><td>The confirmation, the export with progress and output</td><td>8</td></tr>
+      <tr><td><code>actions/src/lib/new-customer.ts</code></td><td>278</td><td>The New Customer wizard and its panels</td><td>8</td></tr>
+      <tr><td><code>explorer/src/lib/explorer-module.ts</code></td><td>29</td><td><code>crm.explorer</code>: one view</td><td>6</td></tr>
+      <tr><td><code>explorer/src/lib/customers-explorer.ts</code></td><td>112</td><td>The Customers window</td><td>6</td></tr>
+      <tr><td><code>explorer/src/lib/crm-nodes.ts</code></td><td>301</td><td>Schemas, <code>CustomerNode</code>, <code>OrderNode</code>, children, the tree</td><td>7</td></tr>
+      <tr><td><code>navigator/src/lib/*.ts</code></td><td>138</td><td><code>crm.navigator</code> and the orders panel</td><td>7</td></tr>
+      <tr><td><code>editor/src/lib/editor-module.ts</code></td><td>118</td><td><code>crm.editor</code>: MIME type, elements, Open actions</td><td>5, 9</td></tr>
+      <tr><td><code>editor/src/lib/customer-document.ts</code></td><td>126</td><td><code>CustomerDataObject</code> and the opener</td><td>9</td></tr>
+      <tr><td><code>editor/src/lib/customer-elements.ts</code></td><td>216</td><td>The Form and History elements</td><td>9</td></tr>
+      <tr><td><code>branding/src/lib/branding.ts</code></td><td>38</td><td>Name, colours, logo, messages</td><td>10</td></tr>
+      <tr><td><code>app/src/app/studio.ts</code></td><td>90</td><td><code>studioOptions</code>: the modules and providers</td><td>2</td></tr>
+      <tr><td><code>plugin-reports/src/plugin.ts</code></td><td>69</td><td>The plugin's descriptor</td><td>6, 10, 11</td></tr>
     </tbody>
   </table>
-  <p>They live in <code>docs/brain-book/lighthouse/</code>. <code>npm run typecheck</code> compiles them, and <code>npm run lint</code> lints them, so this book's code can't quietly rot.</p>
+  <p>About 2,600 lines for the whole bundled app, comments, templates and the sample-data generator included. No docking code, no menu code, no property-sheet code.</p>
 
-  <figure class="shot">
-    <img src="img/lighthouse-solved.png" alt="Lighthouse after solving the new coffee machine ticket: it moved to the Solved folder and a 'Solved 1 ticket(s)' toast shows." width="1360" height="760" loading="lazy">
-    <figcaption>File a ticket, solve it, watch it move to Solved, get the toast. The bell counts it.</figcaption>
-  </figure>
-
-  <h3>Your turn</h3>
+  <h3>Your turn: five upgrades to CRM Studio</h3>
+  <p>Make them in the repository, on a branch. Each one touches a single module, and <code>npm run ci</code> tells you when you're done.</p>
   <div class="box pencil">
     <span class="label"><svg aria-hidden="true"><use href="#i-pencil"/></svg>Five upgrades, easiest first</span>
     <ol>
-      <li><b>Reopen.</b> Chapter 7's pencil exercise. Add it to <code>registerActions</code>.</li>
-      <li><b>A REST store.</b> A <code>desk.data.rest</code> module whose service <code>supersedes: ['desk.data.memory.store']</code> and is <code>enabledByDefault: false</code>. Enable it in Tools › Plugins and watch the tree switch (chapter 3).</li>
-      <li><b>Find tickets.</b> A <code>QuickSearchProvider</code> that matches titles and selects the ticket (chapter 5). CRM's <code>CustomerSearch</code> is a model.</li>
-      <li><b>Tickets as documents.</b> A <code>text/x-desk-ticket+json</code> MIME type, a <code>TicketDataObject</code> and a Form element, with the JSON Source free (chapter 9).</li>
-      <li><b>An SLA plugin.</b> A remote that adds a "Breached" Navigator panel for tickets older than two days, installed from a catalogue (chapter 11).</li>
+      <li><b>Deactivate.</b> Chapter 7's pencil exercise, in <code>crm.actions</code>. Add a test like the Export one.</li>
+      <li><b>Order lines in the Navigator.</b> Select an order and the Navigator says "No navigator for the selection". Give <code>crm.navigator</code> a second panel for <code>Order.name</code> that lists the lines with product names (chapter 7).</li>
+      <li><b>Ask before deleting?</b> An options page in a CRM category with one check box, saved as a preference of <code>crm.actions</code>, and read in <code>deleteCustomers</code> (chapter 10).</li>
+      <li><b>Customers by country.</b> A third folder under the CRM root with one node per country, built with <code>SignalKeys</code> (chapter 7).</li>
+      <li><b>A Calls plugin.</b> A new remote that files a "Log a Call…" action into <code>Crm/Customer/Actions</code>, asks for a note with <code>NotifyDescriptor.InputLine</code> and writes it to an Output tab. Install it from the catalogue (chapters 4, 8, 11).</li>
     </ol>
     <details class="answer"><summary>Hint for number 2</summary><div>
       <code-sample lang="ts">
-        export const deskRestModule = defineModule({
-          id: 'desk.data.rest',
-          displayName: 'Desk Data (REST)',
-          version: '1.0.0',
-          enabledByDefault: false,
-          dependencies: { 'meridian.core': '^0.1.0', 'desk.model': '^1.0.0' },
-          services: [
-            {
-              id: 'desk.data.rest.store',
-              token: TicketStore,
-              useClass: RestTicketStore,
-              supersedes: ['desk.data.memory.store'],
-            },
-          ],
-        });
+        layer: navigatorPanels(
+          { id: 'crm.customerOrders', contextType: Customer.name, … },   // the one that exists
+          {
+            id: 'crm.orderLines',
+            contextType: Order.name,
+            displayName: 'Lines',
+            position: 200,
+            component: () => import('./order-lines-panel').then((m) => m.OrderLinesPanel),
+          },
+        ),
       </code-sample>
-      <p>The tree is built from <code>injectLookup</code> once, in the view's constructor. To follow the swap live, switch <code>TicketsView</code> to <code>lookupSignal(TicketStore)</code> and rebuild the tree in a <code>computed</code>, as CRM Studio's <code>CustomersExplorer</code> does.</p>
+      <p>The panel is <code>CustomerOrdersPanel</code>'s little sibling: <code>context()[0] as Order</code> for the order, <code>lookupSignal(CustomerRepository)</code> for the products, and a <code>computed</code> that joins them. <code>OrderNode</code> already puts the order in its lookup, so there is nothing to do in the explorer.</p>
     </div></details>
   </div>
 
-  <div class="sticky">To turn Lighthouse into a real workspace app: generate one library per module (the recipe is in <code>CLAUDE.md</code>), give each a <code>package.json</code>, and an application project whose <code>main.ts</code> is the one above.</div>
+  <h3>Then build your own</h3>
+  <p>Your app is CRM Studio with the nouns changed. Copy the shape, one library at a time:</p>
+  <ol class="steps">
+    <li><b>An API module</b>Your types, tokens and folder names, like <code>crm.model</code>. Autoload, depends only on core.</li>
+    <li><b>A data module</b>Your repository behind a token, like <code>crm.data.memory</code>. Start in IndexedDB; supersede it with a REST one later.</li>
+    <li><b>Views and nodes</b>An explorer over your data, like <code>crm.explorer</code>. Read the repository through <code>lookupSignal</code>.</li>
+    <li><b>Actions</b>A menu, a toolbar and your folders, like <code>crm.actions</code>. Heavy work behind <code>import()</code>.</li>
+    <li><b>Branding and the app</b>A <code>Branding</code> object and a <code>studioOptions</code> of your own, then <code>bootstrapMeridian</code>.</li>
+  </ol>
+  <div class="sticky">The recipe for generating each library is in <code>CLAUDE.md</code> (ten steps). Or copy a small CRM library such as <code>projects/crm/navigator</code>, rename it, and let <code>npm run boundaries</code> tell you what you forgot.</div>
 
   <button class="done-toggle" type="button" data-ch="ch13" aria-pressed="false">I've got this</button>
 </section>
@@ -217,37 +226,37 @@
     <p class="tagline">Pass mark: 7. Bragging rights: 10.</p>
   </div>
   <form class="quiz" id="quiz">
-    <fieldset data-answer="b"><legend>1. Module A needs module B's service. What should A import?</legend>
-      <label><input type="radio" name="q1" value="a"> B's implementation class</label>
-      <label><input type="radio" name="q1" value="b"> The capability token from the API module</label>
+    <fieldset data-answer="b"><legend>1. <code>crm.navigator</code> needs the customer repository. What should it import?</legend>
+      <label><input type="radio" name="q1" value="a"> <code>MemoryCustomerRepository</code> from <code>@crm/data-memory</code></label>
+      <label><input type="radio" name="q1" value="b"> The <code>CustomerRepository</code> token from <code>@crm/model</code></label>
       <label><input type="radio" name="q1" value="c"> Nothing; it uses <code>window.services</code></label>
-      <p class="why">Depend on the API module that defines the token, never on the module that implements it.</p>
+      <p class="why">Depend on the API module that defines the token, never on the module that implements it. Otherwise the REST swap couldn't reach it.</p>
     </fieldset>
-    <fieldset data-answer="c"><legend>2. Where does the code of a registered view load?</legend>
+    <fieldset data-answer="c"><legend>2. When does the code of <code>CustomersExplorer</code> load?</legend>
       <label><input type="radio" name="q2" value="a"> At startup, with the module</label>
       <label><input type="radio" name="q2" value="b"> When the module is enabled</label>
       <label><input type="radio" name="q2" value="c"> When the view is first shown</label>
       <p class="why">The <code>component</code> is an <code>import()</code> factory. It runs on first show.</p>
     </fieldset>
-    <fieldset data-answer="a"><legend>3. Your action is greyed out even though a ticket is selected. Which is the likeliest cause?</legend>
-      <label><input type="radio" name="q3" value="a"> The node doesn't put the ticket in its lookup (no <code>token</code>)</label>
+    <fieldset data-answer="a"><legend>3. Your new customer action is greyed out even though a customer is selected. Which is the likeliest cause?</legend>
+      <label><input type="radio" name="q3" value="a"> The node doesn't put the customer in its lookup (no <code>token</code>)</label>
       <label><input type="radio" name="q3" value="b"> The action has no icon</label>
       <label><input type="radio" name="q3" value="c"> The menu folder doesn't exist yet</label>
-      <p class="why">Context-aware actions look for their key in the global context. A <code>BeanNode</code> needs <code>token: Ticket</code> in its schema to publish it.</p>
+      <p class="why">Context-aware actions look for their key in the global context. A <code>BeanNode</code> needs <code>token: Customer</code> in its schema to publish it.</p>
     </fieldset>
     <fieldset data-answer="b"><legend>4. Which shortcut is safe to bind?</legend>
       <label><input type="radio" name="q4" value="a"> <kbd>Ctrl+N</kbd></label>
       <label><input type="radio" name="q4" value="b"> <kbd>Ctrl+Alt+N</kbd></label>
       <label><input type="radio" name="q4" value="c"> <kbd>Ctrl+W</kbd></label>
-      <p class="why">Browsers keep <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd> and <kbd>Ctrl+W</kbd>. Meridian's convention for New… is <kbd>Ctrl+Alt+N</kbd>.</p>
+      <p class="why">Browsers keep <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd> and <kbd>Ctrl+W</kbd>. Meridian's convention for New… is <kbd>Ctrl+Alt+N</kbd>; CRM Studio's New Customer is <kbd>Ctrl+Alt+C</kbd>.</p>
     </fieldset>
-    <fieldset data-answer="c"><legend>5. Copy should copy nodes in your tree and text in your editor. You…</legend>
+    <fieldset data-answer="c"><legend>5. Copy should copy customers in the tree and text in the JSON Source. You…</legend>
       <label><input type="radio" name="q5" value="a"> Write two Copy actions</label>
       <label><input type="radio" name="q5" value="b"> Check the active view's type inside one action</label>
       <label><input type="radio" name="q5" value="c"> Put a <code>CallbackKeys.copy</code> handler in each view's <code>actionMap</code></label>
       <p class="why">Copy is a callback action. Each view supplies its own handler; explorer views do it for you.</p>
     </fieldset>
-    <fieldset data-answer="a"><legend>6. You enable a module whose service <code>supersedes</code> the one your view uses. Your view…</legend>
+    <fieldset data-answer="a"><legend>6. You enable <code>crm.data.rest</code>, whose service <code>supersedes</code> the one your view uses. Your view…</legend>
       <label><input type="radio" name="q6" value="a"> Switches, if it reads the service through <code>lookupSignal</code></label>
       <label><input type="radio" name="q6" value="b"> Needs a page reload</label>
       <label><input type="radio" name="q6" value="c"> Throws</label>
@@ -290,31 +299,31 @@
   </div>
   <div class="scroll-x">
   <table class="ref">
-    <thead><tr><th>I want to…</th><th>Write</th><th>From</th></tr></thead>
+    <thead><tr><th>I want to…</th><th>Write</th><th>From</th><th>CRM Studio does it in</th></tr></thead>
     <tbody>
-      <tr><td>Declare a module</td><td><code>defineModule({ id, version, dependencies, … })</code></td><td>core</td></tr>
-      <tr><td>Start the app</td><td><code>bootstrapMeridian({ modules, branding })</code></td><td>shell</td></tr>
-      <tr><td>Name a capability</td><td><code>capability&lt;T&gt;('my.Thing')</code></td><td>core</td></tr>
-      <tr><td>Provide a service</td><td><code>services: [{ id, token, useClass }]</code></td><td>core</td></tr>
-      <tr><td>Use a service, live</td><td><code>lookupSignal(Token)</code></td><td>core</td></tr>
-      <tr><td>Use a service, now</td><td><code>injectLookup(Token)</code></td><td>core</td></tr>
-      <tr><td>Combine contributions</td><td><code>mergeLayers(a, b, c)</code></td><td>core</td></tr>
-      <tr><td>Add a command</td><td><code>defineAction</code> + <code>registerActions</code></td><td>actions</td></tr>
-      <tr><td>Add a top-level menu</td><td><code>{ Menu: [submenu('X', '&amp;X', 400)] }</code></td><td>actions</td></tr>
-      <tr><td>Handle Copy/Delete/Save in a view</td><td><code>view.actionMap.set(CallbackKeys.save, { perform, enabled })</code></td><td>actions</td></tr>
-      <tr><td>Add a window</td><td><code>registerViews({ id, component, mode })</code></td><td>windows</td></tr>
-      <tr><td>Open a document view</td><td><code>windows.open(id, { key, input })</code></td><td>windows</td></tr>
-      <tr><td>Show data as a tree</td><td><code>Node</code>, <code>BeanNode</code>, <code>ChildFactory</code>, <code>ExplorerManager</code>, <code>&lt;mp-tree-view&gt;</code></td><td>nodes, explorer</td></tr>
-      <tr><td>Add a Navigator panel</td><td><code>navigatorPanels({ contextType, component })</code></td><td>explorer</td></tr>
-      <tr><td>Ask the user</td><td><code>DialogDisplayer.notify(new NotifyDescriptor.Confirmation(…))</code></td><td>dialogs</td></tr>
-      <tr><td>Run a wizard</td><td><code>new WizardDescriptor({ title, panels, finish })</code></td><td>dialogs</td></tr>
-      <tr><td>Show progress</td><td><code>ProgressService.run(title, (handle) =&gt; …, { cancellable })</code></td><td>progress</td></tr>
-      <tr><td>Write a log tab</td><td><code>IOProvider.getIO('Name').out.println(…)</code></td><td>output</td></tr>
-      <tr><td>Show a toast</td><td><code>NotificationService.notify({ title, category })</code></td><td>notifications</td></tr>
-      <tr><td>Add a file type</td><td><code>registerMimeTypes</code>, <code>registerDataObjectFactory</code>, <code>registerMultiViewElements</code></td><td>resources</td></tr>
-      <tr><td>Add an options page</td><td><code>registerOptionsCategories</code>, <code>registerOptionsPanels</code></td><td>options</td></tr>
-      <tr><td>Save a setting</td><td><code>PreferencesService.forModule(id).get(key, default)</code></td><td>core</td></tr>
-      <tr><td>Test a module</td><td><code>createTestPlatform({ modules, providers })</code></td><td>testing</td></tr>
+      <tr><td>Declare a module</td><td><code>defineModule({ id, version, dependencies, … })</code></td><td>core</td><td>every <code>*-module.ts</code></td></tr>
+      <tr><td>Start the app</td><td><code>bootstrapMeridian({ modules, branding })</code></td><td>shell</td><td><code>app/src/bootstrap.ts</code></td></tr>
+      <tr><td>Name a capability</td><td><code>capability&lt;T&gt;('my.Thing')</code></td><td>core</td><td><code>model/src/lib/model.ts</code></td></tr>
+      <tr><td>Provide a service</td><td><code>services: [{ id, token, useClass }]</code></td><td>core</td><td><code>memory-repository.ts</code></td></tr>
+      <tr><td>Use a service, live</td><td><code>lookupSignal(Token)</code></td><td>core</td><td><code>customers-explorer.ts</code></td></tr>
+      <tr><td>Use a service, now</td><td><code>injectLookup(Token)</code></td><td>core</td><td><code>editor-module.ts</code></td></tr>
+      <tr><td>Combine contributions</td><td><code>mergeLayers(a, b, c)</code></td><td>core</td><td><code>actions-module.ts</code></td></tr>
+      <tr><td>Add a command</td><td><code>defineAction</code> + <code>registerActions</code></td><td>actions</td><td><code>actions-module.ts</code></td></tr>
+      <tr><td>Add a top-level menu</td><td><code>{ Menu: [submenu('X', '&amp;X', 400)] }</code></td><td>actions</td><td><code>actions-module.ts</code></td></tr>
+      <tr><td>Handle Copy/Delete/Save in a view</td><td><code>view.actionMap.set(CallbackKeys.save, { perform, enabled })</code></td><td>actions</td><td>(explorer views do it for you)</td></tr>
+      <tr><td>Add a window</td><td><code>registerViews({ id, component, mode })</code></td><td>windows</td><td><code>explorer-module.ts</code></td></tr>
+      <tr><td>Open a document view</td><td><code>windows.open(id, { key, input })</code></td><td>windows</td><td>(<code>DataObject.open()</code> does it)</td></tr>
+      <tr><td>Show data as a tree</td><td><code>Node</code>, <code>BeanNode</code>, <code>ChildFactory</code>, <code>ExplorerManager</code>, <code>&lt;mp-tree-view&gt;</code></td><td>nodes, explorer</td><td><code>crm-nodes.ts</code></td></tr>
+      <tr><td>Add a Navigator panel</td><td><code>navigatorPanels({ contextType, component })</code></td><td>explorer</td><td><code>navigator-module.ts</code></td></tr>
+      <tr><td>Ask the user</td><td><code>DialogDisplayer.notify(new NotifyDescriptor.Confirmation(…))</code></td><td>dialogs</td><td><code>crm-tasks.ts</code></td></tr>
+      <tr><td>Run a wizard</td><td><code>new WizardDescriptor({ title, panels, finish })</code></td><td>dialogs</td><td><code>new-customer.ts</code></td></tr>
+      <tr><td>Show progress</td><td><code>ProgressService.run(title, (handle) =&gt; …, { cancellable })</code></td><td>progress</td><td><code>crm-tasks.ts</code></td></tr>
+      <tr><td>Write a log tab</td><td><code>IOProvider.getIO('Name').out.println(…)</code></td><td>output</td><td><code>crm-tasks.ts</code></td></tr>
+      <tr><td>Show a toast</td><td><code>NotificationService.notify({ title, category })</code></td><td>notifications</td><td><code>crm-tasks.ts</code></td></tr>
+      <tr><td>Add a file type</td><td><code>registerMimeTypes</code>, <code>registerDataObjectFactory</code>, <code>registerMultiViewElements</code></td><td>resources</td><td><code>editor-module.ts</code></td></tr>
+      <tr><td>Add an options page</td><td><code>registerOptionsCategories</code>, <code>registerOptionsPanels</code></td><td>options</td><td><code>plugin-reports/src/plugin.ts</code></td></tr>
+      <tr><td>Save a setting</td><td><code>PreferencesService.forModule(id).get(key, default)</code></td><td>core</td><td><code>plugin-reports/src/preferences.ts</code></td></tr>
+      <tr><td>Test a module</td><td><code>createTestPlatform({ modules, providers })</code></td><td>testing</td><td><code>actions-module.spec.ts</code></td></tr>
     </tbody>
   </table>
   </div>
@@ -332,15 +341,15 @@
 
   <h3>Where to read more</h3>
   <ul>
+    <li><code>projects/crm/</code>: the app this book took apart. Keep it open.</li>
     <li><code>docs/guide/</code>: the reference guides, one per subsystem.</li>
     <li><code>docs/adr/</code>: why the platform is built the way it is.</li>
     <li><code>CLAUDE.md</code>: the house rules, recipes and gotchas.</li>
-    <li><code>projects/crm/</code>: a complete application to borrow from.</li>
   </ul>
 </section>
 
 <footer class="colophon">
-  <p>The Meridian Brain Book, edition 0.1, for Meridian Platform 0.1. Screenshots are of Meridian CRM Studio and the Lighthouse sample, taken with Playwright. The book is built from <code>docs/brain-book/src/</code> by <code>node docs/brain-book/build.mjs</code>; code marked ✓ compiled is pulled from <code>docs/brain-book/lighthouse/</code> at build time. All testimonials are from fictional people. No printers were harmed.</p>
+  <p>The Meridian Brain Book, edition 0.2, for Meridian Platform 0.1. Screenshots are of Meridian CRM Studio, taken with Playwright. The book is built from <code>docs/brain-book/src/</code> by <code>node docs/brain-book/build.mjs</code>; listings marked ✓ real source are pulled from the repository at build time, so they are the code CI compiles and tests. All testimonials are from fictional people.</p>
 </footer>
 
 </main>
