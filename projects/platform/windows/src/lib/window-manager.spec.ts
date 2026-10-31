@@ -729,6 +729,40 @@ describe('WindowManager', () => {
       expect(second.windows.isOpen('test.props')).toBe(true);
     });
 
+    it('shows the saved title, tooltip and icon and offers the saved state before a view is created', async () => {
+      const storage = memoryStorage();
+      const first = await setup({ storage });
+      const { fixture } = await render();
+      await first.windows.open('test.doc', { key: 'a' });
+      await settle(fixture);
+      await first.windows.open('test.doc', { key: 'b' });
+      await settle(fixture);
+      const a = created.get('test.doc:a');
+      if (!a) throw new Error('No view a');
+      a.context.displayName.set('notes.txt');
+      a.context.tooltip.set('/notes.txt');
+      a.context.icon.set(null);
+      a.count.set(3);
+      a.context.persistPart('part', { save: () => 'kept', restore: () => undefined });
+      expect(first.windows.savedState('test.doc:a')).toEqual({ count: 3 });
+      await first.windows.flush();
+      fixture.destroy();
+
+      TestBed.resetTestingModule();
+      const second = await setup({ storage });
+      // Document b is the selected tab, so a has no component until it is shown.
+      expect(created.has('test.doc:a')).toBe(false);
+      const context = second.windows.contextOf('test.doc:a');
+      expect(context?.displayName()).toBe('notes.txt');
+      expect(context?.tooltip()).toBe('/notes.txt');
+      expect(context?.icon()).toBeNull();
+      expect(second.windows.savedState('test.doc:a')).toEqual({ count: 3 });
+      expect(second.windows.contextOf('test.doc:b')?.displayName()).toBe('Document');
+      // Only what differs from the definition is kept.
+      expect(second.windows.layout().views['test.doc:b']?.presentation).toBeUndefined();
+      expect(second.windows.savedState('test.missing')).toBeUndefined();
+    });
+
     it('saves after a short delay', async () => {
       vi.useFakeTimers();
       try {

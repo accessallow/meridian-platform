@@ -78,6 +78,11 @@ interface PackedState {
   readonly parts: Readonly<Record<string, unknown>>;
 }
 
+/** @internal The component's own part of a stored view state. */
+export function componentState(state: unknown): unknown {
+  return isPacked(state) ? state.view : state;
+}
+
 function isPacked(state: unknown): state is PackedState {
   return (
     typeof state === 'object' &&

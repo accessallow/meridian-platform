@@ -50,7 +50,7 @@ export const DARK_TOKENS: TokenSet = {
   'color-surface': '#26262a',
   'color-chrome': '#2f2f34',
   'color-text': '#e6e6e6',
-  'color-text-muted': '#a8a8ad',
+  'color-text-muted': '#b4b4b9',
   'color-text-disabled': '#77777c',
   'color-border': '#47474d',
   'color-control-border': '#7c7c84',
@@ -205,6 +205,8 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     background,
     minimum: 4.5,
   })),
+  // Secondary text (descriptions, shortcuts) stays on selected rows and hovered menu items.
+  { foreground: 'color-text-muted', background: 'color-selected', minimum: 4.5 },
   ...['color-background', 'color-surface', 'color-chrome'].flatMap((background) => [
     { foreground: 'color-text-muted', background, minimum: 4.5 },
     { foreground: 'color-danger', background, minimum: 4.5 },

@@ -79,6 +79,34 @@ test.describe('resources', () => {
     await expect(source).not.toBeFocused();
   });
 
+  test('a background editor keeps its file after a rename and a reload', async ({ page }) => {
+    await openFiles(page);
+    await file(page, 'Welcome.md').dblclick();
+    await file(page, 'Welcome.md').click();
+    await page.keyboard.press('F2');
+    const field = files(page).getByRole('textbox');
+    await field.fill('Readme.md');
+    await field.press('Enter');
+    await file(page, 'notes').click();
+    await page.keyboard.press('ArrowRight');
+    await file(page, 'todo.txt').dblclick();
+    await expect(page.getByRole('tab', { name: /^todo\.txt/ })).toBeVisible();
+
+    // Let the debounced save run, then reload.
+    await page.waitForTimeout(600);
+    await page.reload();
+    // The Readme tab has not been shown since the reload, and still shows its file's name.
+    const readme = page.getByRole('tab', { name: /^Readme\.md/ });
+    await expect(readme).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Document' })).toHaveCount(0);
+    await file(page, 'Readme.md').dblclick();
+    await expect(readme).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /^Readme\.md/ })).toHaveCount(1);
+    await expect(page.getByRole('textbox', { name: 'Source of Readme.md' })).toHaveValue(
+      /Open files from the Files window/,
+    );
+  });
+
   test('asks to save when a modified editor closes', async ({ page }) => {
     await openFiles(page);
     await file(page, 'notes').click();

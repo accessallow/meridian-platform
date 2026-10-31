@@ -85,6 +85,36 @@ test.describe('options, branding and theming', () => {
     await expect(page.getByRole('combobox', { name: 'Quick Search' })).toBeFocused();
   });
 
+  test('draws check boxes and radio buttons in the theme colours', async ({ page }) => {
+    await open(page);
+    await menu(page, 'Tools', /^Options/);
+    const dialog = options(page);
+    await dialog.getByRole('tab', { name: 'Appearance' }).click();
+    const token = (name: string) =>
+      page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name);
+    const colour = (value: string) =>
+      page.evaluate((v) => {
+        const probe = document.createElement('i');
+        probe.style.color = v;
+        document.body.append(probe);
+        const rgb = getComputedStyle(probe).color;
+        probe.remove();
+        return rgb;
+      }, value.trim());
+    const style = (name: string) =>
+      dialog.getByRole(name === 'Light' ? 'radio' : 'checkbox', { name }).evaluate((input) => {
+        const computed = getComputedStyle(input);
+        return { appearance: computed.appearance, background: computed.backgroundColor };
+      });
+    const accent = await colour(await token('--mp-color-accent'));
+    const surface = await colour(await token('--mp-color-surface'));
+    expect(await style('High contrast')).toEqual({ appearance: 'none', background: surface });
+    await dialog.getByRole('checkbox', { name: 'High contrast' }).check();
+    expect(await style('High contrast')).toEqual({ appearance: 'none', background: accent });
+    await dialog.getByRole('radio', { name: 'Light' }).check();
+    expect((await style('Light')).background).toBe(accent);
+  });
+
   test('turns off the delete confirmation in General', async ({ page }) => {
     await open(page);
     await page.keyboard.press('Control+Alt+S');

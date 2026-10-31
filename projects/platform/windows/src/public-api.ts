@@ -51,6 +51,7 @@ export {
   setActive,
   setBounds,
   setMaximized,
+  setViewPresentation,
   setViewState,
   setVisibleWeights,
   setWeights,
@@ -70,6 +71,7 @@ export {
   type Orientation,
   type Region,
   type SplitNode,
+  type ViewPresentation,
   type WindowLayout,
 } from './lib/layout/layout';
 export { WINDOW_ACTIONS } from './lib/window-actions';

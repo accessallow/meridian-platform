@@ -220,7 +220,10 @@ export class TreeController {
       });
     });
     effect(() => {
-      this.expanded();
+      // Renaming an expanded node, or one above it, changes the saved paths too.
+      for (const node of this.expanded()) {
+        for (let current: Node | null = node; current; current = current.parent) current.name();
+      }
       untracked(() => part?.changed());
     });
     effect(() => {

@@ -548,6 +548,27 @@ describe('TreeView in a window-system view', () => {
     second.fixture.destroy();
   });
 
+  it('saves the new path when an expanded node is renamed', async () => {
+    const storage = memoryStorage();
+    const tree = fruit();
+    const first = await session(storage, tree);
+    row(first.host, 'berries').querySelector<HTMLElement>('.mp-twisty')?.click();
+    await settle(first.fixture);
+    await first.windows.flush();
+    // Nothing but the rename changes: the layout must still be saved, after the usual delay.
+    tree.berries.name.set('soft fruit');
+    await settle(first.fixture);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    first.fixture.destroy();
+
+    TestBed.resetTestingModule();
+    const renamed = fruit();
+    renamed.berries.name.set('soft fruit');
+    const second = await session(storage, renamed);
+    expect(texts(second.host)).toContain('cherry');
+    second.fixture.destroy();
+  });
+
   it('skips saved nodes that no longer exist', async () => {
     const storage = memoryStorage();
     const first = await session(storage);

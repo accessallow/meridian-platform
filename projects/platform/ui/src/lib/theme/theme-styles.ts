@@ -33,6 +33,81 @@ import { platformThemeCss, themeRules } from './tokens';
       outline-offset: -2px;
     }
 
+    /* Check boxes and radio buttons in the theme's colours, at the size of the text. */
+    :is(.mp-root, .cdk-overlay-container) :is(input[type='checkbox'], input[type='radio']) {
+      appearance: none;
+      display: inline-grid;
+      place-content: center;
+      box-sizing: border-box;
+      inline-size: 14px;
+      block-size: 14px;
+      vertical-align: middle;
+      font: inherit;
+      color: var(--mp-color-accent-text);
+      background: var(--mp-color-surface);
+      border: 1px solid var(--mp-color-control-border);
+      border-radius: 2px;
+    }
+    :is(.mp-root, .cdk-overlay-container) input[type='radio'] {
+      border-radius: 50%;
+    }
+    :is(.mp-root, .cdk-overlay-container) :is(input[type='checkbox'], input[type='radio'])::before {
+      content: '';
+      inline-size: 8px;
+      block-size: 8px;
+      background: currentColor;
+      transform: scale(0);
+    }
+    :is(.mp-root, .cdk-overlay-container) input[type='checkbox']::before {
+      clip-path: polygon(12% 50%, 0 64%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
+    }
+    :is(.mp-root, .cdk-overlay-container) input[type='checkbox']:indeterminate::before {
+      clip-path: inset(38% 0);
+      transform: scale(1);
+    }
+    :is(.mp-root, .cdk-overlay-container) input[type='radio']::before {
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: 50%;
+    }
+    :is(.mp-root, .cdk-overlay-container)
+      :is(input[type='checkbox'], input[type='radio']):is(:checked, :indeterminate) {
+      background: var(--mp-color-accent);
+      border-color: var(--mp-color-accent);
+    }
+    :is(.mp-root, .cdk-overlay-container)
+      :is(input[type='checkbox'], input[type='radio']):checked::before {
+      transform: scale(1);
+    }
+    :is(.mp-root, .cdk-overlay-container)
+      :is(input[type='checkbox'], input[type='radio']):hover:not(:disabled) {
+      border-color: var(--mp-color-accent);
+    }
+    :is(.mp-root, .cdk-overlay-container)
+      :is(input[type='checkbox'], input[type='radio']):focus-visible {
+      outline-offset: 1px;
+    }
+    :is(.mp-root, .cdk-overlay-container)
+      :is(input[type='checkbox'], input[type='radio']):disabled {
+      color: var(--mp-color-surface);
+      background: var(--mp-color-chrome);
+      border-color: var(--mp-color-text-disabled);
+    }
+    :is(.mp-root, .cdk-overlay-container)
+      :is(input[type='checkbox'], input[type='radio']):disabled:is(:checked, :indeterminate) {
+      background: var(--mp-color-text-disabled);
+    }
+    /* Forced colours replace backgrounds, which draw the marks: keep the system's controls. */
+    @media (forced-colors: active) {
+      :is(.mp-root, .cdk-overlay-container) :is(input[type='checkbox'], input[type='radio']) {
+        appearance: auto;
+      }
+      :is(.mp-root, .cdk-overlay-container)
+        :is(input[type='checkbox'], input[type='radio'])::before {
+        content: none;
+      }
+    }
+
     .cdk-visually-hidden {
       border: 0;
       clip: rect(0 0 0 0);

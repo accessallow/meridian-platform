@@ -3,7 +3,7 @@ import { GlobalActionMap, registerActions } from '@meridian/actions';
 import { defineModule, ExitGuard, GlobalContext, mergeLayers, msg } from '@meridian/core';
 import { registerTemplates, templateCategory, TemplateRegistration } from '@meridian/dialogs';
 import { registerViews } from '@meridian/windows';
-import { DOCUMENT_VIEW_ID } from './data-object';
+import { DOCUMENT_VIEW_ID, DocumentEditors } from './data-object';
 import type { FileTemplateOptions } from './file-templates';
 import { registerMimeTypes } from './mime';
 import { registerMultiViewElements } from './multiview';
@@ -137,5 +137,7 @@ export const resourcesModule = defineModule({
   activate: () => {
     const remove = inject(SavableRegistry).install(inject(GlobalActionMap), inject(GlobalContext));
     inject(DestroyRef).onDestroy(remove);
+    // Binds the document editors of the restored layout to their files as they appear.
+    inject(DocumentEditors);
   },
 });

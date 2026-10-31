@@ -1,5 +1,7 @@
 import {
   computed,
+  effect,
+  EffectRef,
   EnvironmentInjector,
   inject,
   Injectable,
@@ -40,12 +42,6 @@ import { SavableRegistry } from './savable-registry';
 
 /** The view that shows DataObjects: one MultiView editor per file, keyed by its path. */
 export const DOCUMENT_VIEW_ID = 'meridian.document';
-
-/** Which DataObject each document editor shows, by view instance id. */
-@Injectable({ providedIn: 'root' })
-class DocumentEditors {
-  readonly owners = new Map<string, DataObject>();
-}
 
 /** The id of the Open action that node delegates offer. */
 export const OPEN_ACTION_ID = 'meridian.resources.open';
@@ -104,6 +100,7 @@ export class DataObject implements LookupProvider {
   protected readonly system = inject(ResourceSystem);
   protected readonly injector = inject(EnvironmentInjector);
   private readonly editors = inject(DocumentEditors);
+  private readonly mime = inject(MimeRegistry);
   /** The lookup's content. */
   readonly content = new InstanceContent();
   readonly lookup: Lookup = new AbstractLookup(this.content);
@@ -113,6 +110,8 @@ export class DataObject implements LookupProvider {
   private savedText: string | null = null;
   private loading: Promise<string> | null = null;
   private editor: string | null = null;
+  /** Keeps the editor's tab in step with the file. */
+  private tab: EffectRef | null = null;
 
   /** The file's name. */
   readonly displayName: Signal<string>;
@@ -207,6 +206,7 @@ export class DataObject implements LookupProvider {
   /** Opens the file in its MultiView editor, or activates the editor if it is open. */
   async open(): Promise<void> {
     if (!this.windows) return;
+    await this.editors.ready();
     if (this.editor && this.windows.isOpen(this.editor)) {
       this.windows.activate(this.editor, true);
       return;
@@ -217,10 +217,35 @@ export class DataObject implements LookupProvider {
     });
   }
 
-  /** Remembers the editor showing this DataObject; the MultiView editor calls it. */
+  /**
+   * Remembers the editor showing this DataObject and keeps its tab's title, tooltip, icon and
+   * modified marker in step with the file. The MultiView editor calls it, and so does the
+   * restore of a layout for editors not shown yet. An editor not shown yet is created when the
+   * file moves, so that the layout saves the new path.
+   */
   attachEditor(instanceId: string): void {
     this.editor = instanceId;
     this.editors.owners.set(instanceId, this);
+    this.tab?.destroy();
+    const windows = this.windows;
+    const context = windows?.contextOf(instanceId);
+    if (!windows || !context) return;
+    const path = untracked(this.resource.path);
+    this.tab = effect(
+      () => {
+        if (!windows.isOpen(instanceId)) return;
+        context.displayName.set(this.displayName());
+        context.tooltip.set(this.resource.path());
+        context.icon.set(this.mime.iconOf(this.resource.mimeType()));
+        context.dirty.set(this.modified());
+        if (this.resource.path() !== path) {
+          untracked(() => {
+            void windows.componentFor(instanceId);
+          });
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Closes the editor, asking to save first. Resolves with whether it is closed. */
@@ -336,6 +361,64 @@ export class DataObjects {
       }
     }
     return runInInjectionContext(this.injector, () => new DataObject(resource));
+  }
+}
+
+/**
+ * @internal Which DataObject each document editor shows, by view instance id. Editors restored
+ * with the layout have no component until they are first shown; it binds them to their files
+ * (the path they saved, or their key) as they appear, so that opening the file shows its editor
+ * and the tab follows renames.
+ */
+@Injectable({ providedIn: 'root' })
+export class DocumentEditors {
+  readonly owners = new Map<string, DataObject>();
+  private readonly windows = inject(WindowManager, { optional: true });
+  private readonly injector = inject(EnvironmentInjector);
+  private readonly seen = new Set<string>();
+  private binding: Promise<void> = Promise.resolve();
+
+  constructor() {
+    const windows = this.windows;
+    if (!windows) return;
+    effect(() => {
+      windows.instances();
+      untracked(() => {
+        this.bindNew();
+      });
+    });
+  }
+
+  /** Resolves when the editors open so far are bound to their files. */
+  ready(): Promise<void> {
+    this.bindNew();
+    return this.binding;
+  }
+
+  private bindNew(): void {
+    const windows = this.windows;
+    if (!windows) return;
+    const fresh = untracked(windows.instances)
+      .map((instance) => instance.instanceId)
+      .filter((id) => id.startsWith(`${DOCUMENT_VIEW_ID}:`) && !this.seen.has(id));
+    if (fresh.length === 0) return;
+    for (const id of fresh) this.seen.add(id);
+    this.binding = this.binding.then(() => this.bind(windows, fresh));
+  }
+
+  private async bind(windows: WindowManager, instanceIds: readonly string[]): Promise<void> {
+    const dataObjects = this.injector.get(DataObjects);
+    for (const instanceId of instanceIds) {
+      const context = windows.contextOf(instanceId);
+      if (!context || this.owners.has(instanceId)) continue;
+      const state = windows.savedState(instanceId) as { path?: unknown } | undefined;
+      const path = typeof state?.path === 'string' ? state.path : context.key;
+      if (!path) continue;
+      const data = await dataObjects.findPath(path).catch(() => null);
+      if (data && !this.owners.has(instanceId) && untracked(() => windows.isOpen(instanceId))) {
+        data.attachEditor(instanceId);
+      }
+    }
   }
 }
 

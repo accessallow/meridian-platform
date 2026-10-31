@@ -165,6 +165,8 @@ layer: registerViews({
   `onViewShowing`…) on the component class.
 - A view component is created on first show and lives until the view closes. Its element moves
   between modes, so do not keep DOM references across moves.
+- The layout keeps each tab's title, tooltip and icon, so a restored view shows them before its
+  component exists. `windows.savedState(instanceId)` reads an unshown view's state (ADR 028).
 - Tests need `provideMeridianWindows()` and `windowsModule` (plus `actionsModule`), then
   `await windows.restore()`. Render `Workspace` to get components created.
 
@@ -366,6 +368,8 @@ layer: mergeLayers(
   colours there, never in component CSS, and keep `checkContrast()` passing.
 - Borders: `--mp-color-control-border` for anything a user operates (fields, selects, buttons;
   3:1), `--mp-color-border` for dividers and frames (ADR 018).
+- Check boxes and radio buttons are styled globally from the tokens (ADR 028). Do not restyle
+  them in components.
 - Applications brand through the `Branding` object (`bootstrapMeridian({ branding })`):
   messages, icons, tokens, favicon, splash image, version and tagline. Never edit platform
   strings for an application.

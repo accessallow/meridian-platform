@@ -93,6 +93,15 @@ describe('contrast', () => {
     expect(checkContrast({ ...DARK_TOKENS, ...HIGH_CONTRAST_DARK_TOKENS })).toEqual([]);
   });
 
+  it('checks secondary text on the selection colour', () => {
+    const selected = CONTRAST_REQUIREMENTS.filter((r) => r.background === 'color-selected');
+    expect(selected.map((r) => r.foreground)).toEqual(['color-text', 'color-text-muted']);
+    // The dark theme's earlier secondary text was too dim on a selected row.
+    expect(checkContrast({ ...DARK_TOKENS, 'color-text-muted': '#a8a8ad' }, selected)).toEqual([
+      'color-text-muted on color-selected: 4.05 < 4.5',
+    ]);
+  });
+
   it('control borders meet 3:1 in every theme (WCAG 1.4.11)', () => {
     const controls = CONTRAST_REQUIREMENTS.filter((r) => r.foreground === 'color-control-border');
     expect(controls.map((r) => r.background)).toEqual([

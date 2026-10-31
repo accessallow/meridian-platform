@@ -70,6 +70,18 @@ export interface OpenView {
   readonly restoreTo?: string;
   /** Set when a window group opened the view; closing the group closes it. */
   readonly openedByGroup?: string;
+  /**
+   * What the view showed in its tab when the layout was saved, where that differs from its
+   * definition. A restored view shows it until its component is created and sets its own.
+   */
+  readonly presentation?: ViewPresentation;
+}
+
+/** A view's tab title, tooltip and icon, as kept with the layout. */
+export interface ViewPresentation {
+  readonly displayName?: string;
+  readonly tooltip?: string;
+  readonly icon?: string | null;
 }
 
 /** A mode defined in the `Windows/Modes` folder. */
@@ -390,6 +402,18 @@ export function setViewState(
   const view = layout.views[instanceId];
   if (!view) return layout;
   return { ...layout, views: { ...layout.views, [instanceId]: { ...view, state } } };
+}
+
+/** Sets or (with `undefined`) clears what a view instance's tab showed. */
+export function setViewPresentation(
+  layout: WindowLayout,
+  instanceId: string,
+  presentation: ViewPresentation | undefined,
+): WindowLayout {
+  const view = layout.views[instanceId];
+  if (!view) return layout;
+  const next = presentation ? { ...view, presentation } : omit(view, 'presentation');
+  return { ...layout, views: { ...layout.views, [instanceId]: next } };
 }
 
 /** Minimises a view instance to the sliding side nearest its mode. Editor views cannot be minimised. */

@@ -23,8 +23,8 @@ import {
 } from '@meridian/core';
 import { IconButton } from '@meridian/ui';
 import { ViewContext, ViewLifecycle } from '@meridian/windows';
-import { DataObject, DataObjects } from './data-object';
-import { MimeRegistry, mimeChain } from './mime';
+import { DataObject, DataObjects, DocumentEditors } from './data-object';
+import { mimeChain } from './mime';
 import { ElementToolbarItem, MultiViewElementContext, multiViewFolder } from './multiview';
 import { SavableRegistry } from './savable-registry';
 import { UndoRedoManager } from './undo-redo';
@@ -182,9 +182,9 @@ function elementsFor(registry: ContributionRegistry, mimeType: string): readonly
 export class MultiViewEditor implements ViewLifecycle {
   private readonly view = inject(ViewContext);
   private readonly dataObjects = inject(DataObjects);
+  private readonly editors = inject(DocumentEditors);
   private readonly registry = inject(ContributionRegistry);
   private readonly modules = inject(ModuleManager);
-  private readonly mime = inject(MimeRegistry);
   private readonly savables = inject(SavableRegistry);
   private readonly i18n = inject(I18nService);
   private readonly injector = inject(Injector);
@@ -235,14 +235,6 @@ export class MultiViewEditor implements ViewLifecycle {
   private restoredPath: string | null = null;
 
   constructor() {
-    effect(() => {
-      const data = this.dataObject();
-      if (!data) return;
-      this.view.displayName.set(data.displayName());
-      this.view.tooltip.set(data.resource.path());
-      this.view.icon.set(this.mime.iconOf(data.resource.mimeType()));
-      this.view.dirty.set(data.modified());
-    });
     effect(() => {
       const element = this.current();
       const data = this.dataObject();
@@ -329,8 +321,13 @@ export class MultiViewEditor implements ViewLifecycle {
     try {
       const input = this.view.input;
       const path = this.restoredPath ?? this.view.key;
+      // An editor restored with the layout may already be bound to its file, which may have
+      // moved since.
+      const bound = this.editors.owners.get(this.view.instanceId);
       const data =
-        input instanceof DataObject ? input : path ? await this.dataObjects.findPath(path) : null;
+        input instanceof DataObject
+          ? input
+          : (bound ?? (path ? await this.dataObjects.findPath(path) : null));
       if (!data) {
         this.failure.set(this.i18n.format(msg('meridian.resources.missing', { path: path ?? '' })));
         return;

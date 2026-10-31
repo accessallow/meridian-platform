@@ -479,8 +479,10 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 **Known limitations**
 
-- Expanded nodes are matched by name, so a renamed node comes back collapsed.
-- Native checkboxes and radio buttons keep the browser's rendering.
+- Expanded nodes are matched by name, so a renamed node came back collapsed (fixed in a
+  follow-up, ADR 028).
+- Native checkboxes and radio buttons keep the browser's rendering (themed in a follow-up,
+  ADR 028).
 - The workflow has not run on GitHub yet (the repository has no remote). It targets
   `ubuntu-latest` with Node 24.
 
@@ -515,7 +517,7 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 - A DataObject keeps a copy of its saved text to compare with.
 - After a reload, a background editor tab that was never shown is taken to belong to the file
-  at its old path until it is first shown.
+  at its old path until it is first shown (fixed in a follow-up, ADR 028).
 
 ## Follow-up: a two-pane Contribution Inspector ✅
 
@@ -525,7 +527,8 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 **Known limitations**
 
-- `checkContrast` does not check muted text on the selection colour.
+- `checkContrast` does not check muted text on the selection colour (added in a follow-up,
+  ADR 028).
 
 ## Follow-up: minimised views on hover ✅
 
@@ -553,6 +556,22 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 
 - [x] Tab and Shift+Tab indent and outdent the line or the selected lines, in the file's own
       indent; Escape, then Tab, leaves the editor; the field's undo history is kept (ADR 027)
+
+## Follow-up: restored tabs, renamed nodes, themed check boxes ✅
+
+- [x] Renaming an expanded tree node saves the tree's expansion under the new name (ADR 028)
+- [x] Restored tabs show the title, tooltip and icon they had, before their components exist;
+      `WindowManager.savedState()` reads an unshown view's state
+- [x] Document editors restored with the layout are bound to their files: opening the file shows
+      its editor, a new file under the old path gets its own, and renames are followed and saved
+- [x] Check boxes and radio buttons drawn from the theme tokens, with the system's controls under
+      forced colours
+- [x] `checkContrast` checks secondary text on the selection colour; the dark theme's is lighter
+
+**Known limitations**
+
+- A file moved while its editor is in the background creates that editor's component then.
+- Saved tab titles are in the language they were shown in until the view is created.
 
 ## Suggested next steps
 

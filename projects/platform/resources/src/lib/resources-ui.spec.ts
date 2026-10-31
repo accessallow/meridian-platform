@@ -549,6 +549,83 @@ describe('resources', () => {
     nextFixture.destroy();
   });
 
+  it('binds a background editor to its file after a reload, before it is ever shown', async () => {
+    const readme = await find('/docs/readme.txt');
+    await readme.open();
+    await until(fixture, () => document.querySelector('mp-multiview-editor textarea'));
+    await readme.rename('intro.txt');
+    await (await find('/docs/data.json')).open();
+    await settle(fixture);
+    await windows.flush();
+    const storage = test.inject(StorageService);
+    fixture.destroy();
+
+    TestBed.resetTestingModule();
+    const next = await createTestPlatform({
+      storage,
+      modules: [
+        coreModule,
+        uiModule,
+        actionsModule,
+        nodesModule,
+        windowsModule,
+        dialogsModule,
+        explorerModule,
+        resourcesModule,
+        testModule,
+      ],
+      providers: [
+        provideMeridianActions({ isMac: false }),
+        provideMeridianWindows(),
+        { provide: RESOURCE_PROVIDER, useValue: provider },
+      ],
+    });
+    const nextWindows = next.inject(WindowManager);
+    await nextWindows.restore();
+    const nextFixture = TestBed.createComponent(Workspace);
+    document.body.appendChild(nextFixture.nativeElement as HTMLElement);
+    await until(nextFixture, () => document.querySelector('mp-multiview-editor textarea'));
+    const background = `${DOCUMENT_VIEW_ID}:/docs/readme.txt`;
+    const tab = nextWindows.contextOf(background);
+    // The tab shows the file it was saved with, although its editor has not been created.
+    expect(tab?.displayName()).toBe('intro.txt');
+    expect(tab?.tooltip()).toBe('/docs/intro.txt');
+    const editors = () =>
+      nextWindows.instances().filter((i) => i.context.viewId === DOCUMENT_VIEW_ID);
+    expect(editors().map((e) => e.context.displayName())).toEqual(['intro.txt', 'data.json']);
+
+    // A new file under the old name does not take over the background editor.
+    const nextData = next.inject(DataObjects);
+    const docs = await nextData.findPath('/docs');
+    await docs?.resource.createFile('readme.txt', 'new');
+    await (await nextData.findPath('/docs/readme.txt'))?.open();
+    await settle(nextFixture);
+    expect(editors().map((e) => e.context.key)).toEqual([
+      '/docs/readme.txt',
+      '/docs/data.json',
+      '/docs/readme.txt#2',
+    ]);
+    nextWindows.activate(`${DOCUMENT_VIEW_ID}:/docs/data.json`);
+
+    // Renamed again while in the background: the tab follows, and so does the saved path.
+    const intro = await nextData.findPath('/docs/intro.txt');
+    await intro?.rename('guide.txt');
+    await settle(nextFixture);
+    expect(tab?.displayName()).toBe('guide.txt');
+    await vi.waitFor(() => {
+      expect(nextWindows.savedState(background)).toEqual({
+        element: 'source',
+        path: '/docs/guide.txt',
+      });
+    });
+
+    // Opening the file shows its editor rather than a second one.
+    await intro?.open();
+    expect(editors()).toHaveLength(3);
+    expect(nextWindows.active()).toBe(background);
+    nextFixture.destroy();
+  });
+
   it('shows resources as live nodes that rename, delete, move and copy', async () => {
     const root = await dataObjects.find(await system.root());
     const docsData = await find('/docs');

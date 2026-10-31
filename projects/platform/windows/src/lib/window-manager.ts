@@ -42,15 +42,23 @@ import {
   setActive,
   setBounds,
   setMaximized,
+  setViewPresentation,
   setViewState,
   setVisibleWeights,
   setWeights,
   splitWithView,
+  ViewPresentation,
   visibleTree,
   WindowLayout,
 } from './layout/layout';
 import { modeDefinition, ViewDefinition, viewDefinition, ViewOpener } from './view';
-import { ViewContext, ViewContextImpl, ViewHost, ViewLifecycle } from './view-context';
+import {
+  componentState,
+  ViewContext,
+  ViewContextImpl,
+  ViewHost,
+  ViewLifecycle,
+} from './view-context';
 
 /** Options for {@link WindowManager.open}. */
 export interface OpenViewOptions {
@@ -380,6 +388,23 @@ export class WindowManager implements ViewHost, ViewOpener {
   /** The context of an open view instance. */
   contextOf(instanceId: string): ViewContext | null {
     return this.runtime.get(instanceId)?.context ?? null;
+  }
+
+  /**
+   * The component state of an open view instance: what its `serializeState()` returns now, or,
+   * for a view whose component has not been created since the layout was restored, the state it
+   * will be restored with. `undefined` when there is none.
+   */
+  savedState(instanceId: string): unknown {
+    const lifecycle = this.runtime.get(instanceId)?.component?.instance as
+      ViewLifecycle | undefined;
+    if (!lifecycle) return componentState(this.state().views[instanceId]?.state);
+    try {
+      return lifecycle.serializeState?.();
+    } catch (error) {
+      this.logger.error(`Saving the state of "${instanceId}" failed.`, error);
+      return undefined;
+    }
   }
 
   /** @internal A part of a view's state changed ({@link ViewContext.persistPart}): save soon. */
@@ -822,8 +847,12 @@ export class WindowManager implements ViewHost, ViewOpener {
     let layout = stored ? ensureModes(stored, this.modes()) : this.defaultLayout(roleId);
     for (const [instanceId, view] of Object.entries(layout.views)) {
       const definition = this.views().get(view.viewId);
-      if (definition) this.ensureRuntime(instanceId, definition, view.key, undefined);
-      else layout = removeView(layout, instanceId);
+      if (definition) {
+        const runtime = this.ensureRuntime(instanceId, definition, view.key, undefined);
+        showPresentation(runtime.context, view.presentation);
+      } else {
+        layout = removeView(layout, instanceId);
+      }
     }
     this.slid.set(null);
     this.mru = layout.active ? [layout.active] : [];
@@ -859,6 +888,8 @@ export class WindowManager implements ViewHost, ViewOpener {
       }
       const state = this.serialize(instanceId);
       if (state !== undefined) layout = setViewState(layout, instanceId, state);
+      const context = this.runtime.get(instanceId)?.context;
+      if (context) layout = setViewPresentation(layout, instanceId, this.presentationOf(context));
     }
     const data = layout;
     this.saving = this.saving
@@ -874,6 +905,21 @@ export class WindowManager implements ViewHost, ViewOpener {
       });
   }
 
+  /** What a view's tab shows where it differs from the view's definition. */
+  private presentationOf(context: ViewContextImpl): ViewPresentation | undefined {
+    const definition = context.definition;
+    const displayName = untracked(context.displayName);
+    const tooltip = untracked(context.tooltip);
+    const icon = untracked(context.icon);
+    const defaultTooltip = definition.tooltip ? this.i18n.format(definition.tooltip) : '';
+    const presentation: ViewPresentation = {
+      ...(displayName !== this.i18n.format(definition.displayName) ? { displayName } : {}),
+      ...(tooltip !== defaultTooltip ? { tooltip } : {}),
+      ...(icon !== definition.icon ? { icon } : {}),
+    };
+    return Object.keys(presentation).length > 0 ? presentation : undefined;
+  }
+
   private async read(key: string): Promise<unknown> {
     try {
       return await this.storage.get(NAMESPACE, key);
@@ -882,4 +928,13 @@ export class WindowManager implements ViewHost, ViewOpener {
       return undefined;
     }
   }
+}
+
+/** Shows a stored presentation in a restored view's tab, ignoring anything malformed. */
+function showPresentation(context: ViewContextImpl, presentation: unknown): void {
+  if (typeof presentation !== 'object' || presentation === null) return;
+  const { displayName, tooltip, icon } = presentation as Record<string, unknown>;
+  if (typeof displayName === 'string') context.displayName.set(displayName);
+  if (typeof tooltip === 'string') context.tooltip.set(tooltip);
+  if (typeof icon === 'string' || icon === null) context.icon.set(icon);
 }
