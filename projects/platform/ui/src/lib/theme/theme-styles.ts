@@ -33,6 +33,20 @@ import { platformThemeCss, themeRules } from './tokens';
       outline-offset: -2px;
     }
 
+    /*
+     * Fields measure their height from the border box, as selects already do, so a text, number
+     * or date field and a select with the same min-block-size are the same height. Zero
+     * specificity: a component's own rule always wins.
+     */
+    :where(.mp-root, .cdk-overlay-container)
+      :where(
+        input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+        select,
+        textarea
+      ) {
+      box-sizing: border-box;
+    }
+
     /* Check boxes and radio buttons in the theme's colours, at the size of the text. */
     :is(.mp-root, .cdk-overlay-container) :is(input[type='checkbox'], input[type='radio']) {
       appearance: none;

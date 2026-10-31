@@ -370,6 +370,8 @@ layer: mergeLayers(
   3:1), `--mp-color-border` for dividers and frames (ADR 018).
 - Check boxes and radio buttons are styled globally from the tokens (ADR 028). Do not restyle
   them in components.
+- Text fields, selects and textareas are `box-sizing: border-box` globally (ADR 029), so
+  `min-block-size: var(--mp-control-height)` is a field's whole height, whatever its type.
 - Applications brand through the `Branding` object (`bootstrapMeridian({ branding })`):
   messages, icons, tokens, favicon, splash image, version and tagline. Never edit platform
   strings for an application.

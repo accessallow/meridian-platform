@@ -106,6 +106,22 @@ test.describe('CRM Studio', () => {
     await expect(tree(page).getByRole('treeitem', { name: `${name} Renamed` })).toBeVisible();
   });
 
+  test('the customer form draws text, select, number and date fields at one height', async ({
+    page,
+  }) => {
+    await open(page);
+    const rows = await customers(page);
+    await rows.first().dblclick();
+    const editor = page.locator('mp-multiview-editor');
+    await expect(editor.getByLabel('Name', { exact: true })).toBeVisible();
+    const heights = await Promise.all(
+      ['Name', 'Kind', 'E-mail', 'Segment', 'Credit limit', 'Customer since'].map(
+        async (label) => (await editor.getByLabel(label, { exact: true }).boundingBox())?.height,
+      ),
+    );
+    expect(new Set(heights).size).toBe(1);
+  });
+
   test('the Navigator follows the selected customer, and Properties edit one or many', async ({
     page,
   }) => {

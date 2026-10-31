@@ -573,6 +573,11 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - A file moved while its editor is in the background creates that editor's component then.
 - Saved tab titles are in the language they were shown in until the view is created.
 
+## Follow-up: one height for every field ✅
+
+- [x] Text, number, date and select fields size from the border box, so a form's fields are one
+      height (ADR 029). The customer form had three heights before.
+
 ## Suggested next steps
 
 - A real pop-out window, once overlays, observers and key bindings work per window (ADR 026).
