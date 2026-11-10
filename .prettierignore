@@ -11,3 +11,8 @@ docs/spec/
 # Generated (docs/brain-book/build.mjs), and its parts hold raw code samples.
 docs/brain-book/*.html
 docs/brain-book/src/
+# Generated (docs/adr-atlas/build.mjs, docs/guide-atlas/build.mjs) from hand-drawn parts.
+docs/adr-atlas/*.html
+docs/adr-atlas/src/
+docs/guide-atlas/*.html
+docs/guide-atlas/src/

@@ -22,6 +22,9 @@ export default defineConfig(
     'tools/boundaries/fixtures/',
     // The Brain Book is a standalone page, not an Angular template.
     'docs/brain-book/**/*.html',
+    // So are the Decision Atlas and the Field Guide.
+    'docs/adr-atlas/**/*.html',
+    'docs/guide-atlas/**/*.html',
   ]),
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },

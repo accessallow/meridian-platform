@@ -1,0 +1,88 @@
+<footer class="colophon">
+  <span class="lbl">Colophon</span>
+  <p>Drawn from <code>docs/adr/001</code> to <code>029</code>. The ADR Markdown files remain the authoritative record: if this atlas and an ADR disagree, the ADR wins. Screenshots come from the Brain Book (<code>docs/brain-book/img/</code>) and are embedded, so this file works on its own.</p>
+  <p>Diagrams with numbers (contrast floors, timings, field heights, element positions) are drawn to scale. Everything else is schematic.</p>
+</footer>
+</main>
+
+<dialog class="lb" id="lb" aria-label="Enlarged screenshot">
+  <div class="lb-bar"><span id="lb-cap"></span><button type="button" id="lb-close">Close</button></div>
+  <img id="lb-img" alt="">
+</dialog>
+
+<script>
+(function () {
+  // Theme toggle: system -> light -> dark.
+  var root = document.documentElement;
+  var btn = document.getElementById('theme');
+  var modes = ['system', 'light', 'dark'];
+  var mode = 'system';
+  try { mode = localStorage.getItem('atlas-theme') || 'system'; } catch (e) {}
+  function apply() {
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    var label = 'Theme: ' + mode.charAt(0).toUpperCase() + mode.slice(1);
+    btn.textContent = label; btn.setAttribute('aria-label', label);
+  }
+  apply();
+  btn.addEventListener('click', function () {
+    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+    try { localStorage.setItem('atlas-theme', mode); } catch (e) {}
+    apply();
+  });
+
+  // Jump menu.
+  document.getElementById('jump').addEventListener('change', function (e) {
+    if (e.target.value) location.hash = e.target.value;
+  });
+
+  // Lightbox.
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  document.querySelectorAll('.shot .zoom').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var img = b.querySelector('img');
+      lbImg.src = img.src; lbImg.alt = img.alt;
+      var cap = b.parentElement.querySelector('figcaption');
+      lbCap.textContent = cap ? cap.textContent : '';
+      if (lb.showModal) lb.showModal(); else window.open(img.src);
+    });
+  });
+  document.getElementById('lb-close').addEventListener('click', function () { lb.close(); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+
+  // Revision map highlighting.
+  var map = document.getElementById('arcmap');
+  var caption = document.getElementById('arc-caption');
+  var resting = caption ? caption.innerHTML : '';
+  if (map) {
+    var nodes = map.querySelectorAll('.arc-node');
+    var paths = map.querySelectorAll('.arcs path');
+    function on(n) {
+      var id = n.getAttribute('data-n');
+      map.classList.add('dim');
+      n.classList.add('on');
+      paths.forEach(function (p) {
+        if (p.getAttribute('data-a') === id || p.getAttribute('data-b') === id) {
+          p.classList.add('on');
+          var other = p.getAttribute('data-a') === id ? p.getAttribute('data-b') : p.getAttribute('data-a');
+          var o = map.querySelector('.arc-node[data-n="' + other + '"]');
+          if (o) o.classList.add('on');
+        }
+      });
+      caption.innerHTML = n.getAttribute('data-cap');
+    }
+    function off() {
+      map.classList.remove('dim');
+      map.querySelectorAll('.on').forEach(function (x) { x.classList.remove('on'); });
+      caption.innerHTML = resting;
+    }
+    nodes.forEach(function (n) {
+      n.addEventListener('mouseenter', function () { on(n); });
+      n.addEventListener('mouseleave', off);
+      n.addEventListener('focus', function () { on(n); });
+      n.addEventListener('blur', off);
+    });
+  }
+})();
+</script>
+</body>
+</html>

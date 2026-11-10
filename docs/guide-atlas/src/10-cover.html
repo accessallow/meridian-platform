@@ -1,0 +1,76 @@
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="12" r="2.2" fill="currentColor"/><circle cx="17" cy="12" r="2.2" fill="currentColor"/><path d="M7 12h10M17 12v6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Field Guide
+    </a>
+    <label class="sr" for="jump">Go to chapter</label>
+    <select id="jump">
+      <option value="">Go to chapter…</option>
+      <option value="ch-1">1 · Getting started</option>
+      <option value="ch-2">2 · Your first module</option>
+      <option value="ch-3">3 · Lookup in depth</option>
+      <option value="ch-4">4 · The window system</option>
+      <option value="ch-5">5 · Nodes and explorer views</option>
+      <option value="ch-6">6 · Actions</option>
+      <option value="ch-7">7 · Writing a plugin</option>
+      <option value="ch-8">8 · Branding</option>
+      <option value="ch-9">9 · NetBeans → Meridian</option>
+      <option value="ref-keyboard">Reference · Keyboard</option>
+      <option value="ref-security">Reference · Plugin security</option>
+      <option value="ref-tour">Reference · Guided tour</option>
+    </select>
+    <button id="theme" type="button" aria-label="Theme: system">Theme: System</button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+<section class="cover">
+  <div class="cover-sheet">
+    <div class="cover-top">
+      <div>
+        <div class="kicker">Meridian Platform · docs/guide · Developer guide</div>
+        <h1>The Field <span>Guide</span></h1>
+      </div>
+      <p class="lede">All <b>14 pages of the developer guide</b> on one route, in the spirit of the NetBeans Platform tutorials: from a first run, through <b>nine chapters</b> that build up the platform, to publishing plugins. Three <b>reference</b> pages branch off the line. Every chapter keeps its code, now with diagrams, screenshots and a copy button.</p>
+    </div>
+    <div class="stats">
+      <div><b>9</b><span>chapters, read in order</span></div>
+      <div><b>3</b><span>reference pages: keyboard, security, tour</span></div>
+      <div><b>9</b><span>stops on the guided tour of CRM Studio</span></div>
+      <div><b>22</b><span>rows in the default keymap</span></div>
+      <div><b>1</b><span>command to run it all: <code>npm start</code></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="plate" aria-labelledby="route-h">
+  <div class="plate-head">
+    <h2 id="route-h">The route</h2>
+    <p>New here? The guide's own advice is to start with the Brain Book, an illustrated tour that takes CRM Studio apart with the app running beside it. Then ride the line from 1 to 9. Reference stops branch off where each chapter points to them. Click any station.</p>
+  </div>
+  <div class="route-box scroll">
+    <svg class="dwg route" viewBox="0 0 1320 310" role="group" aria-label="Route map of the developer guide">
+      <line x1="80" x2="1240" y1="150" y2="150" class="lna" style="stroke-width:8;stroke-linecap:round"/>
+      <path d="M170 150 V232" class="lnr dash" style="stroke-width:5"/>
+      <path d="M795 150 V232" class="lnr dash" style="stroke-width:5"/>
+      <path d="M920 150 V232" class="lnr dash" style="stroke-width:5"/>
+      <a href="../brain-book/index.html"><rect x="20" y="128" width="60" height="44" rx="4" class="bx" style="stroke-width:2"/><text x="50" y="155" text-anchor="middle" class="td" style="font-size:11px">START</text><text x="50" y="96" text-anchor="middle" class="st-t">Brain Book</text><text x="50" y="112" text-anchor="middle" class="ts">start here</text></a>
+      <a href="#ch-1"><circle cx="170" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="170" y="155" text-anchor="middle" class="td tc">1</text><text x="170" y="96" text-anchor="middle" class="st-t">Getting</text><text x="170" y="112" text-anchor="middle" class="st-t">started</text></a>
+      <a href="#ch-2"><circle cx="295" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="295" y="155" text-anchor="middle" class="td tc">2</text><text x="295" y="96" text-anchor="middle" class="st-t">Your first</text><text x="295" y="112" text-anchor="middle" class="st-t">module</text></a>
+      <a href="#ch-3"><circle cx="420" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="420" y="155" text-anchor="middle" class="td tc">3</text><text x="420" y="96" text-anchor="middle" class="st-t">Lookup</text><text x="420" y="112" text-anchor="middle" class="st-t">in depth</text></a>
+      <a href="#ch-4"><circle cx="545" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="545" y="155" text-anchor="middle" class="td tc">4</text><text x="545" y="96" text-anchor="middle" class="st-t">The window</text><text x="545" y="112" text-anchor="middle" class="st-t">system</text></a>
+      <a href="#ch-5"><circle cx="670" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="670" y="155" text-anchor="middle" class="td tc">5</text><text x="670" y="96" text-anchor="middle" class="st-t">Nodes and</text><text x="670" y="112" text-anchor="middle" class="st-t">explorer</text></a>
+      <a href="#ch-6"><circle cx="795" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="795" y="155" text-anchor="middle" class="td tc">6</text><text x="795" y="112" text-anchor="middle" class="st-t">Actions</text></a>
+      <a href="#ch-7"><circle cx="920" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="920" y="155" text-anchor="middle" class="td tc">7</text><text x="920" y="96" text-anchor="middle" class="st-t">Writing</text><text x="920" y="112" text-anchor="middle" class="st-t">a plugin</text></a>
+      <a href="#ch-8"><circle cx="1045" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="1045" y="155" text-anchor="middle" class="td tc">8</text><text x="1045" y="112" text-anchor="middle" class="st-t">Branding</text></a>
+      <a href="#ch-9"><circle cx="1170" cy="150" r="18" class="bxa" style="stroke-width:3"/><text x="1170" y="155" text-anchor="middle" class="td tc">9</text><text x="1170" y="96" text-anchor="middle" class="st-t">NetBeans →</text><text x="1170" y="112" text-anchor="middle" class="st-t">Meridian</text></a>
+      <a href="../adr-atlas/index.html"><rect x="1240" y="128" width="64" height="44" rx="4" class="bx" style="stroke-width:2"/><text x="1272" y="155" text-anchor="middle" class="td" style="font-size:11px">ADRs</text><text x="1272" y="96" text-anchor="middle" class="st-t">Decision</text><text x="1272" y="112" text-anchor="middle" class="st-t">Atlas</text></a>
+      <a href="#ref-tour"><rect x="152" y="232" width="36" height="36" class="bxr" style="stroke-width:2.5"/><text x="170" y="256" text-anchor="middle" class="td tr">T</text><text x="170" y="292" text-anchor="middle" class="st-t">Guided tour</text></a>
+      <a href="#ref-keyboard"><rect x="777" y="232" width="36" height="36" class="bxr" style="stroke-width:2.5"/><text x="795" y="256" text-anchor="middle" class="td tr">K</text><text x="795" y="292" text-anchor="middle" class="st-t">Keyboard</text></a>
+      <a href="#ref-security"><rect x="902" y="232" width="36" height="36" class="bxr" style="stroke-width:2.5"/><text x="920" y="256" text-anchor="middle" class="td tr">S</text><text x="920" y="292" text-anchor="middle" class="st-t">Plugin security</text></a>
+      <text x="20" y="30" class="ts"><tspan class="tc" style="font-weight:600">━━ </tspan>the chapters, in order   <tspan class="tr" style="font-weight:600">┅┅ </tspan>reference pages, where a chapter points to them</text>
+    </svg>
+  </div>
+</section>

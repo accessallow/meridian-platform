@@ -1,0 +1,423 @@
+<!-- ============================ 012 ============================ -->
+<article class="sheet" id="adr-012">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">012</span></div>
+    <div class="tb-title"><span class="lbl">Phase 6 · @meridian/resources</span><h3>Resources, DataObjects, MultiView, savables and undo</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-30</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-021">021</a><a class="delta" href="#adr-025">025</a><a class="delta" href="#adr-027">027</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A virtual file system with one live handle per path, one DataObject per file shared by every editor element, and a MIME chain that lets a custom type inherit the JSON and text editors for free.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Phase 6 builds spec section 7: <code>ResourceProvider</code>/<code>ResourceObject</code> with memory and IndexedDB providers, MIME resolution through the layer, DataObject factories with capabilities in their lookups, MultiView editors, a global <code>SavableRegistry</code>, and per-view undo. NetBeans uses <code>FileObject</code> listeners, <code>DataLoader</code>s, cookies and <code>MultiViewDescription</code>s.</p></div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 340" role="img" aria-label="From a path to an editor: path, ResourceObject, MIME resolver, then the MIME chain text/x-crm-customer+json to application/json to text/plain, each contributing factories and elements, feeding one MultiView document view.">
+          <rect x="20" y="16" width="240" height="50" class="bx"/><text x="140" y="38" text-anchor="middle" class="tms">/CRM/Customers/</text><text x="140" y="54" text-anchor="middle" class="tm">C-0012.customer.json</text>
+          <path d="M260 41 H296" class="ln" marker-end="url(#ar)"/>
+          <rect x="300" y="16" width="200" height="50" class="bxa"/><text x="400" y="38" text-anchor="middle" class="tm">ResourceObject</text><text x="400" y="55" text-anchor="middle" class="ts">one per path · compare with ===</text>
+          <path d="M500 41 H536" class="ln" marker-end="url(#ar)"/>
+          <rect x="540" y="16" width="200" height="50" class="bx"/><text x="640" y="38" text-anchor="middle" class="tm">MIMEResolvers</text><text x="640" y="55" text-anchor="middle" class="ts">full suffix first, then extension</text>
+          <path d="M640 66 V86 H160 V102" class="ln" marker-end="url(#ar)"/>
+          <text x="20" y="98" class="td tc">MIME CHAIN</text>
+          <rect x="50" y="106" width="230" height="40" class="bxa"/><text x="165" y="131" text-anchor="middle" class="tm">text/x-crm-customer+json</text>
+          <path d="M280 126 H316" class="ln" marker-end="url(#ar)"/>
+          <rect x="320" y="106" width="180" height="40" class="bx"/><text x="410" y="131" text-anchor="middle" class="tm">application/json</text>
+          <path d="M500 126 H536" class="ln" marker-end="url(#ar)"/>
+          <rect x="540" y="106" width="180" height="40" class="bx"/><text x="630" y="131" text-anchor="middle" class="tm">text/plain</text>
+          <path d="M165 146 V178" class="lns"/><path d="M410 146 V178" class="lns"/><path d="M630 146 V178" class="lns"/>
+          <rect x="50" y="178" width="230" height="64" class="bxp"/><text x="62" y="198" class="tms">CustomerDataObject factory</text><text x="62" y="214" class="tms">Form (100) · History (2000)</text><text x="62" y="230" class="tms">Insights (1500, plugin)</text>
+          <rect x="320" y="178" width="180" height="64" class="bxp"/><text x="332" y="198" class="tms">Format JSON</text><text x="332" y="214" class="tms">JSON colours (025)</text><text x="332" y="230" class="tms">"JSON Source" label</text>
+          <rect x="540" y="178" width="180" height="64" class="bxp"/><text x="552" y="198" class="tms">Source element</text><text x="552" y="214" class="tms">plain DataObject</text><text x="552" y="230" class="tms">(the defaults)</text>
+          <path d="M165 242 V270" class="ln"/><path d="M410 242 V270" class="ln"/><path d="M630 242 V270" class="ln"/>
+          <rect x="50" y="270" width="670" height="52" class="bx" style="stroke-width:2.2"/>
+          <text x="385" y="292" text-anchor="middle" class="td">MERIDIAN.DOCUMENT · ONE VIEW PER FILE</text>
+          <text x="385" y="310" text-anchor="middle" class="ts">tabs = elements along the chain, most specific registration wins each id, ordered by position · one shared DataObject</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 12.1</b> The MIME chain replaces NetBeans' MIME inheritance in <code>Editors/</code>. Factories in <code>Loaders/&lt;mime&gt;/Factories</code> run in their module's injection context and return a DataObject or <code>null</code> to let the next one try.</figcaption>
+    </figure>
+
+    <div class="two">
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: a customer document"><img src="img:multiview.png" alt="A customer document open with Form, JSON Source and History tabs; the tab shows a modified dot, Properties shows the file's path and MIME type, and the Navigator shows the customer's orders."></button>
+        <figcaption><b>Fig 12.2</b> A customer document. Form, JSON Source and History share one DataObject; the tab's dot is the modified marker, and Properties shows the file behind it.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>One DataObject per file</h4>
+        <p>It holds the file's text: <code>load()</code>, <code>setText()</code>, <code>save()</code>, <code>revert()</code>. It follows external changes while unmodified and closes its editor when the file is deleted.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>In the lookup</th><th class="c">clean</th><th class="c">modified •</th></tr></thead>
+          <tbody>
+            <tr><td>DataObject, <code>Openable</code>, <code>Editable</code>, <code>Closable</code>, <code>Renameable</code>, node</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+            <tr class="hlrow"><td><code>Savable</code> (the NetBeans <code>SaveCookie</code>)</td><td class="c nil">—</td><td class="c yes">✓</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>DataNode</b> follows the resource's name with the MIME icon, streams folder children, offers Open, Cut, Copy, Paste, Delete, Rename and <code>Loaders/&lt;mime&gt;/Actions</code>, and gives copies free names (<code>a (2).txt</code>).</p>
+      </div>
+    </div>
+
+    <dl class="specs">
+      <div><dt>Async, path-based provider</dt><dd><code>stat</code>, <code>list</code>, <code>read</code>, <code>write</code>, <code>createFolder</code>, <code>delete</code>, <code>move</code>, <code>setAttributes</code>, <code>watch</code>. Paths are absolute and normalised. Text only. The TSDoc maps each method to a REST request.</dd></div>
+      <div><dt>Two providers</dt><dd><code>MemoryResourceProvider</code> (a seeded map) and <code>StorageResourceProvider</code>, which persists through <code>StorageService</code> because only <code>core/storage</code> may touch IndexedDB. The default <code>RESOURCE_PROVIDER</code>.</dd></div>
+      <div><dt>Live handles</dt><dd>Signals for path, name, extension, size, modified, attributes, mimeType, valid, contentVersion and childrenVersion. Moves re-key handles synchronously; deleting invalidates everything below.</dd></div>
+      <div><dt>Per-element undo</dt><dd>Each element has its own <code>UndoRedoManager</code> and toolbar signal. The editor points <code>ViewContext.undoRedo</code> at the selected element. Visited elements stay alive, hidden.</dd></div>
+      <div><dt>Source element</dt><dd>A text area registered for <code>text/plain</code>, so every text type gets it. Typing within a second merges into one undo edit. JSON gets Format JSON. A code editor can replace it by registering <code>source</code> for a more specific type.</dd></div>
+      <div><dt>UndoRedoManager</dt><dd>100-edit limit, compound edits, merging with <code>seal()</code>, labels and a <code>history</code> signal. Edits recorded while undoing are ignored, so one code path applies and records.</dd></div>
+      <div><dt>SavableRegistry</dt><dd>Puts Save and Save All in <code>GlobalActionMap</code>; the active editor's map wins. <code>prompt()</code> asks Save, Discard or Cancel. Registered as an <code>ExitGuard</code>. A failed save rethrows after all were tried.</dd></div>
+      <div><dt>Files view and templates</dt><dd><code>meridian.files</code> shows the root folder. New… › Other gains Empty Text, JSON, Markdown and Folder via a reusable <code>fileTemplate()</code> whose location defaults to the selection.</dd></div>
+    </dl>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>A new file type gets a working editor by registering only what differs.</li>
+        <li>Save, Save All, the close prompt and the exit prompt agree, because they all read <code>SavableRegistry</code>.</li>
+      </ul></div>
+      <div class="cost"><h4>What it cost at first</h4><ul>
+        <li>Undo history is in memory per element, lost on close. <s>Undo after Save did not return to unmodified</s> (<a class="delta" href="#adr-021">021</a>).</li>
+        <li><s>A restored layout after a rename showed "no longer exists"</s> (<a class="delta" href="#adr-021">021</a>).</li>
+        <li>Files are text; binary would need a <code>Blob</code> API. The storage-backed tree loads at first use, which suits hundreds of files, not hundreds of thousands.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 013 ============================ -->
+<article class="sheet" id="adr-013">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">013</span></div>
+    <div class="tb-title"><span class="lbl">Phase 7 · options · ui · shell</span><h3>Options, branding and theming</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-30</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-018">018</a><a class="delta" href="#adr-024">024</a><a class="delta" href="#adr-028">028</a><a class="delta" href="#adr-029">029</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>An options panel is its own controller, design tokens are data that drive both the CSS and the contrast check, and branding is an overlay that changes no platform code.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Phase 7 builds an Options dialog contributed through <code>Options/*</code> with keyword search and a shared Apply/OK/Cancel transaction, typed preferences, the Appearance, Keymap and General panels, a branding overlay, light and dark themes, two densities and a high-contrast check. Customize Toolbars and Quick Search over options land here too.</p></div>
+
+    <div class="two">
+      <div class="prose">
+        <h4>The options transaction</h4>
+        <ol class="flow" aria-label="Options panel lifecycle">
+          <li><span class="st">first shown<small>panel created</small></span></li>
+          <li><span class="st">load()</span></li>
+          <li><span class="st">edits in signals</span></li>
+          <li><span class="st a">OK / Apply<small>apply() on changed panels, all shown valid</small></span></li>
+        </ol>
+        <ol class="flow" aria-label="Cancel path" style="margin-top:.4rem">
+          <li><span class="st r">Cancel / Esc<small>cancel() on each shown panel</small></span></li>
+        </ol>
+        <p>NetBeans splits controller and component. Here one class implements <code>OptionsPanel</code> (<code>load</code>, <code>isChanged</code>, <code>isValid</code>, <code>apply</code>, <code>cancel</code>), because the component already holds the edited state. Panels load when first shown, so unopened panels cannot have edits. A failed apply keeps the dialog open.</p>
+        <ul>
+          <li><b>Search</b> keeps panels whose category, name or keywords contain every word typed. Keywords are plain attributes, so nothing loads to search.</li>
+          <li>Opens from Tools › Options (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>) or a Quick Search result, at the chosen panel.</li>
+          <li>Categories arrive as dialog data (<code>OptionsSource</code>), so the dialog loads lazily with no import cycle.</li>
+        </ul>
+      </div>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: Options dialog"><img src="img:options.png" alt="The Options dialog on Appearance: theme Follow the system, Light or Dark; density Compact or Comfortable; font size 13 pixels within 11 to 20; a High contrast check box; OK, Cancel and Apply."></button>
+        <figcaption><b>Fig 13.1</b> Appearance: theme, density, font size (11–20 px) and high contrast. Keymap records shortcuts by pressing them; General holds the language and "Ask before deleting", a <code>meridian.explorer</code> preference, so options does not depend on the explorer.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 560 290" role="img" aria-label="Minimum contrast ratio for each colour pair checked by checkContrast, on a scale from 0 to 5 to 1: text pairs need 4.5, focus and control borders need 3.">
+                        <line x1="200" x2="200" y1="14" y2="262" class="ln" style="stroke-width:1"/>
+            <line x1="375" x2="375" y1="14" y2="262" class="lnr dash" style="stroke-width:1.2"/>
+            <line x1="506" x2="506" y1="14" y2="262" class="lna dash" style="stroke-width:1.2"/>
+            <text x="200" y="280" text-anchor="middle" class="tms">1:1</text>
+            <text x="375" y="280" text-anchor="middle" class="tms" style="fill:var(--rev)">3:1</text>
+            <text x="506" y="280" text-anchor="middle" class="tms" style="fill:var(--cobalt)">4.5:1</text>
+            <text x="190" y="34" text-anchor="end" class="ts">text, muted on every surface</text><rect x="200" y="22" width="306" height="16" class="fa"/>
+            <text x="190" y="62" text-anchor="end" class="ts">danger, warning, accent text</text><rect x="200" y="50" width="306" height="16" class="fa"/>
+            <text x="190" y="90" text-anchor="end" class="ts">text on the selection</text><rect x="200" y="78" width="306" height="16" class="fa"/>
+            <text x="190" y="118" text-anchor="end" class="ts">accent text on the accent</text><rect x="200" y="106" width="306" height="16" class="fa"/>
+            <text x="190" y="146" text-anchor="end" class="ts">syntax colours (025)</text><rect x="200" y="134" width="306" height="16" class="fa"/>
+            <text x="190" y="174" text-anchor="end" class="ts">secondary on selection (028)</text><rect x="200" y="162" width="306" height="16" class="fa"/>
+            <text x="190" y="202" text-anchor="end" class="ts">focus indicators</text><rect x="200" y="190" width="175" height="16" class="fr"/>
+            <text x="190" y="230" text-anchor="end" class="ts">control borders (018)</text><rect x="200" y="218" width="175" height="16" class="fr"/>
+            <text x="190" y="256" text-anchor="end" class="ts">dividers: color-border</text><rect x="200" y="244" width="2" height="16" class="fi"/><text x="208" y="256" class="tms">no floor: may stay subtle</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 13.2</b> The WCAG 2.2 AA floors <code>checkContrast(tokens)</code> enforces, drawn to scale from 1:1. Pairs added by later sheets are marked. Unit tests run it on every theme, and CRM Studio runs it on its branded tokens.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>Tokens are data</h4>
+        <p><code>tokens.ts</code> holds the light, dark, high-contrast and comfortable sets as objects. <code>ThemeStyles</code> writes them, plus branding overrides, into one <code>&lt;style id="mp-theme-tokens"&gt;</code>. The same objects feed the contrast check, so the check and the CSS cannot drift apart.</p>
+        <p><code>ThemeService</code> keeps theme, density, font size, high contrast and branding tokens as <code>meridian.ui</code> preferences and sets <code>data-mp-theme</code>, <code>data-mp-density</code> and <code>data-mp-contrast="high"</code> on the root.</p>
+        <p>High contrast is a token set per theme: black and white, strong borders, a yellow focus ring in dark.</p>
+        <h4 style="margin-top:.5rem">Branding is an overlay</h4>
+        <ul>
+          <li>The <code>Branding</code> object: <code>applicationName</code>, <code>messages</code>, <code>version</code>, <code>tagline</code>, <code>icons</code>, <code>splashImage</code>, <code>favicon</code>, <code>tokens</code>.</li>
+          <li>Messages, title, favicon and tokens apply before the platform starts; icons are a <code>branding</code> registry layer after the modules, so they win.</li>
+          <li>CRM Studio's <code>branding.ts</code>: an SVG logo, a teal accent for both themes and two message overrides. No platform change.</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure class="fig shot">
+      <button class="zoom" type="button" aria-label="Enlarge screenshot: dark theme"><img src="img:dark.png" alt="CRM Studio in the dark theme with the Sales Dashboard open: revenue, orders, average order and open orders tiles above teal bar charts."></button>
+      <figcaption><b>Fig 13.3</b> The dark theme with CRM Studio's teal branding, the same tokens driving the dashboard's charts.</figcaption>
+    </figure>
+
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Preferences needed no new API: <code>PreferencesService.forModule(id)</code> from Phase 1 is the spec's <code>Preferences.forModule</code>.</li>
+        <li>Customize Toolbars applies at once as user-overlay entries, so Reset Toolbars undoes it, and hidden buttons stay listed.</li>
+        <li>A module can add panels to another's category or replace one by id.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>A panel cannot react to another panel's unapplied edits.</li>
+        <li><s>The Keymap editor records single keystrokes only</s> (<a class="delta" href="#adr-024">024</a>).</li>
+        <li>Branding icons are a layer added after startup, so a later plugin could override them.</li>
+        <li>Only English bundles ship, so the language list has one entry.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 014 ============================ -->
+<article class="sheet" id="adr-014">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">014</span></div>
+    <div class="tb-title"><span class="lbl">Phase 8 · @meridian/plugins</span><h3>Plugins, the catalogue and the federation loader</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-30</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Implements</dt><dd><a class="delta" href="#adr-004">004</a></dd></div>
+      <div><dt>Plugin server</dt><dd>:4311</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The NetBeans update centre for the browser: allow-listed catalogues, a hash check before any plugin code runs, a dependency preview and licence step, and install, update and uninstall without a page reload.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>ADR 004 chose Native Federation and deferred it to Phase 8. Re-checked on 2026-10-30: still 22.2.4, peers <code>@angular/build ~22.2.0</code> and <code>@angular/localize ~22.2.0</code>. Localize is pinned to the installed Angular (22.2.3), because 22.2.4 would need a newer compiler.</p></div>
+
+    <div>
+      <h4>Fig 14.1 · Every gate a plugin passes</h4>
+      <ol class="flow" aria-label="Plugin trust pipeline">
+        <li><span class="st a">Allow-listed catalogue<small>PLUGIN_CATALOGS</small></span></li>
+        <li><span class="st">readCatalogue<small>bad id/version or no hash → skipped, with a reason; same origin only</small></span></li>
+        <li><span class="st">plan(id)<small>missing deps, conflicts, cycles → Next disabled</small></span></li>
+        <li><span class="st">Licences<small>accept each one</small></span></li>
+        <li><span class="st r">Fetch remoteEntry<small>digest ≠ integrity → refused</small></span></li>
+        <li><span class="st r">Import ./plugin<small>id or version differ → refused</small></span></li>
+        <li><span class="st a">Install + enable<small>persisted, restored at startup</small></span></li>
+      </ol>
+    </div>
+
+    <div class="two">
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: installing a plugin"><img src="img:plugin-install.png" alt="The Plugins view's Available tab lists CRM Reports 0.1.0, and the Install CRM Reports wizard shows the Plugins to Install step before Licence Agreements."></button>
+        <figcaption><b>Fig 14.2</b> Tools › Plugins: Available, Installed and Updates. Installing runs a wizard (<a class="ref" href="#adr-011">011</a>): Plugins to Install, Licence Agreements, then Finish with progress.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>A catalogue entry</h4>
+        <pre class="pre">{ <span class="m">"plugins"</span>: [{
+  <span class="m">"id"</span>: <span class="s">"crm.reports"</span>, <span class="m">"version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="m">"displayName"</span>, <span class="m">"description"</span>, <span class="m">"provider"</span>,
+  <span class="m">"licence"</span>: { <span class="m">"name"</span>, <span class="m">"text"</span>, <span class="m">"url"</span> },
+  <span class="m">"dependencies"</span>: { <span class="s">"crm.model"</span>: <span class="s">"^0.1.0"</span> },
+  <span class="m">"remoteEntry"</span>, <span class="m">"exposedModule"</span>: <span class="s">"./plugin"</span>,
+  <span class="m">"integrity"</span>: <span class="s">"sha384-…"</span>
+}] }</pre>
+        <p>Hashes may be <code>sha256-</code>, <code>sha384-</code> or <code>sha512-</code>. The plugin server computes each SHA-384 at request time from the build output and builds missing remotes first.</p>
+      </div>
+    </div>
+
+    <dl class="specs">
+      <div><dt>One federation runtime</dt><dd>Shared <code>@meridian/*</code> bundles carry their own copy of the federation helpers, so a module-level <code>loadRemoteModule</code> never sees the host's <code>initFederation()</code> and waits forever. The app passes its runtime in: <code>new FederationPluginLoader(federationImporter(federation))</code>.</dd></div>
+      <div><dt>Shared singletons</dt><dd><code>shareAll</code> (singleton, strict version) plus <code>@meridian/*</code> mappings. The e2e test proves it: the plugin's view renders inside the host's window system. <code>features.integrityHashes</code> is on; <code>@angular/cdk/schematics</code> is skipped as Node-only.</dd></div>
+      <div><dt>The plan comes from the catalogue</dt><dd>The module system's own plan needs loaded code, so the catalogue's <code>dependencies</code> are the source. The plugin server derives them from <code>plugin.ts</code>.</dd></div>
+      <div><dt>Operations</dt><dd><code>install()</code> loads every planned plugin; <code>uninstall</code>, <code>enable</code>, <code>disable</code> go through <code>ModuleManager</code>. <code>update()</code> disables the plugin and dependents, installs the new descriptor and re-enables them.</dd></div>
+      <div><dt>Restore is a <code>StartupTask</code></dt><dd>A new core capability. The shell awaits startup tasks after modules activate and before the layout restores, so plugin views can be in it. It cannot run in <code>activate</code>: enabling modules there would wait on itself.</dd></div>
+      <div><dt>Persistence</dt><dd>Installed entries go through <code>StorageService</code>. Entries whose catalogue is no longer allow-listed are dropped; failures land in <code>loadFailures</code>.</dd></div>
+    </dl>
+    <div>
+      <span class="lbl" style="margin-bottom:.5rem">Fig 14.3 · Startup order</span>
+      <ol class="flow">
+        <li><span class="st">splash</span></li>
+        <li><span class="st">load persisted state</span></li>
+        <li><span class="st">resolve + activate modules</span></li>
+        <li><span class="st a">StartupTasks<small>plugins restore</small></span></li>
+        <li><span class="st">restore window layout</span></li>
+        <li><span class="st">markShowing()</span></li>
+      </ol>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Plugins install, update and uninstall live. <code>PLUGIN_CATALOGS</code> moved to core, so plugins need not depend on the shell.</li>
+        <li>The remote-entry hash plus Native Federation's own chunk hashes cover the code.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Plugin code runs with the application's full privileges. The allow-list is the trust boundary; deployments should add HTTPS and a CSP (<code>docs/guide/security.md</code>).</li>
+        <li>Catalogue and descriptor dependencies can drift. The loader checks id and version; the resolver reports the rest.</li>
+        <li>Uninstall does not unload evaluated JavaScript until reload, though its module, contributions and services are gone.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 015 ============================ -->
+<article class="sheet" id="adr-015">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">015</span></div>
+    <div class="tb-title"><span class="lbl">Phase 9 · projects/crm</span><h3>The CRM Studio modules</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-30</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Modules</dt><dd>10 + the app</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>One library per CRM module, each showing off a platform feature. They never know each other: they meet only through <code>crm.model</code>'s capabilities, Lookup and registry folders.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Phase 9 builds the specification's sample application: <code>crm.model</code>, two repositories, explorer, editor, navigator, actions, branding, the remote <code>crm.reports</code> plugin and the eager navigator bridge.</p></div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 720 400" role="img" aria-label="CRM Studio's modules arranged around crm.model, the only thing they share.">
+          <g class="lns" style="stroke-width:1.4">
+            <line x1="360" y1="200" x2="360" y2="50"/><line x1="360" y1="200" x2="534" y2="85"/><line x1="360" y1="200" x2="626" y2="174"/>
+            <line x1="360" y1="200" x2="594" y2="275"/><line x1="360" y1="200" x2="452" y2="341"/><line x1="360" y1="200" x2="268" y2="341"/>
+            <line x1="360" y1="200" x2="126" y2="275"/><line x1="360" y1="200" x2="94" y2="174"/><line x1="360" y1="200" x2="186" y2="85"/>
+          </g>
+          <circle cx="360" cy="200" r="62" class="bxa"/>
+          <text x="360" y="194" text-anchor="middle" class="tm" style="font-weight:600">crm.model</text>
+          <text x="360" y="211" text-anchor="middle" class="ts">API only · autoload</text>
+          <text x="360" y="225" text-anchor="middle" class="tms">Customer · Order · Product</text>
+          <rect x="280" y="28" width="160" height="44" class="bx"/><text x="360" y="46" text-anchor="middle" class="tm">crm.data.memory</text><text x="360" y="62" text-anchor="middle" class="ts">3 IndexedDB records</text>
+          <rect x="454" y="63" width="160" height="44" class="bxp dash"/><text x="534" y="81" text-anchor="middle" class="tm">crm.data.rest</text><text x="534" y="97" text-anchor="middle" class="ts">off by default · supersedes</text>
+          <rect x="546" y="152" width="160" height="44" class="bx"/><text x="626" y="170" text-anchor="middle" class="tm">crm.explorer</text><text x="626" y="186" text-anchor="middle" class="ts">BeanNodes from signals</text>
+          <rect x="514" y="253" width="160" height="44" class="bx"/><text x="594" y="271" text-anchor="middle" class="tm">crm.editor</text><text x="594" y="287" text-anchor="middle" class="ts">customer documents</text>
+          <rect x="372" y="319" width="160" height="44" class="bx"/><text x="452" y="337" text-anchor="middle" class="tm">crm.navigator</text><text x="452" y="353" text-anchor="middle" class="ts">orders and totals</text>
+          <rect x="188" y="319" width="160" height="44" class="bx"/><text x="268" y="337" text-anchor="middle" class="tm">crm.actions</text><text x="268" y="353" text-anchor="middle" class="ts">menu · toolbar · keys</text>
+          <rect x="46" y="253" width="160" height="44" class="bx"/><text x="126" y="271" text-anchor="middle" class="tm">crm.branding</text><text x="126" y="287" text-anchor="middle" class="ts">icon + CRM_BRANDING</text>
+          <rect x="14" y="152" width="160" height="44" class="bxr dash"/><text x="94" y="170" text-anchor="middle" class="tm">crm.reports</text><text x="94" y="186" text-anchor="middle" class="ts">remote plugin</text>
+          <rect x="106" y="63" width="160" height="44" class="bxr"/><text x="186" y="81" text-anchor="middle" class="tm">…navigatorbridge</text><text x="186" y="97" text-anchor="middle" class="ts">eager · in the app</text>
+          <text x="360" y="392" text-anchor="middle" class="ts">Every line is a dependency on crm.model only. Package @crm/data-memory is module crm.data.memory.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 15.1</b> Native Federation cannot share path mappings with dots in their names, so packages use hyphens and <code>moduleIdOf</code> maps them. The navigator bridge depends on <code>crm.navigator</code> and <code>crm.reports</code>; it is installed from the start and activates by itself once the plugin arrives.</figcaption>
+    </figure>
+
+    <div class="tiles" aria-label="The deterministic seed">
+      <div><b>200</b><span>customers</span></div>
+      <div><b>1,500</b><span>orders, in the three years up to first start</span></div>
+      <div><b>60</b><span>products</span></div>
+      <div><b>2026</b><span>mulberry32 seed (the REST mock uses 7)</span></div>
+    </div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 740 120" role="img" aria-label="MultiView element positions on a scale from 0 to 2000: Form at 100, JSON Source at 1000, Insights from the plugin at 1500, History at 2000.">
+          <line x1="40" x2="680" y1="78" y2="78" class="ln" style="stroke-width:2"/>
+          <g class="ln"><line x1="40" x2="40" y1="72" y2="84"/><line x1="200" x2="200" y1="72" y2="84"/><line x1="360" x2="360" y1="72" y2="84"/><line x1="520" x2="520" y1="72" y2="84"/><line x1="680" x2="680" y1="72" y2="84"/></g>
+          <text x="40" y="102" text-anchor="middle" class="tms">0</text><text x="200" y="102" text-anchor="middle" class="tms">500</text><text x="360" y="102" text-anchor="middle" class="tms">1000</text><text x="520" y="102" text-anchor="middle" class="tms">1500</text><text x="680" y="102" text-anchor="middle" class="tms">2000</text>
+          <circle cx="72" cy="78" r="6" class="fa"/><rect x="22" y="22" width="100" height="32" class="bxa"/><text x="72" y="43" text-anchor="middle" class="tm">Form · 100</text><line x1="72" x2="72" y1="54" y2="72" class="lna"/>
+          <circle cx="360" cy="78" r="6" class="fa"/><rect x="290" y="22" width="140" height="32" class="bx"/><text x="360" y="43" text-anchor="middle" class="tm">JSON Source · 1000</text><line x1="360" x2="360" y1="54" y2="72" class="ln"/>
+          <circle cx="520" cy="78" r="6" class="fr"/><rect x="458" y="22" width="124" height="32" class="bxr dash"/><text x="520" y="43" text-anchor="middle" class="tm">Insights · 1500</text><line x1="520" x2="520" y1="54" y2="72" class="lnr"/>
+          <circle cx="680" cy="78" r="6" class="fa"/><rect x="620" y="22" width="114" height="32" class="bx"/><text x="677" y="43" text-anchor="middle" class="tm">History · 2000</text><line x1="680" x2="680" y1="54" y2="72" class="ln"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 15.2</b> The customer editor's tabs, drawn to scale by position. The plugin slots Insights in between without either side knowing the other. JSON Source is the platform's own Source element, relabelled.</figcaption>
+    </figure>
+
+    <dl class="specs">
+      <div><dt>Repositories</dt><dd><code>crm.data.memory</code> stores three records through <code>StorageService</code>. <code>crm.data.rest</code> supersedes it over a <code>RestTransport</code> with an in-page mock server. Views read <code>lookupSignal(CustomerRepository)</code>, so the swap is live.</dd></div>
+      <div><dt>Explorer</dt><dd>A <code>ChildFactory</code> streams keys from an <code>effect</code>; customers sort by name and reuse nodes by id. Customers are <code>BeanNode</code>s over a <code>linkedSignal</code>, so the property sheet edits them live.</dd></div>
+      <div><dt>Customer documents</dt><dd>Opening writes <code>/CRM/Customers/&lt;id&gt;.customer.json</code> (unless it has unsaved changes). <code>CustomerDataObject</code> parses it, puts the customer in its lookup so the Navigator follows the editor, keeps a history, and saves into the repository first.</dd></div>
+      <div><dt><code>crm.actions</code></dt><dd>A Customers menu and CRM toolbar: New Customer (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd>, also a template), Delete Customer, Export to CSV with cancellable progress into Output, Refresh (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>), an Eclipse-like keymap and Quick Search for customers and orders.</dd></div>
+      <div><dt><code>crm.reports</code> plugin</dt><dd>Sales Dashboard, a Reports options panel, a <code>reports</code> role and Insights. Dependency-free SVG charts: an image with a summary, or buttons named by label and value, plus a hidden data table. Compares periods and ignores future orders.</dd></div>
+      <div><dt>The app</dt><dd>Bundles <code>crm.data.rest</code> without depending on it (a dependency would force it on); the Plugin Manager's Installed tab enables it. Earlier Phase 4–6 samples remain as platform-only demos.</dd></div>
+    </dl>
+
+    <div class="two">
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: the Sales Dashboard"><img src="img:dashboard.png" alt="The Sales Dashboard for the last 12 months: revenue 5,420,135 euros, 417 orders, average order 12,998 euros, 91 open orders, with bar charts of monthly revenue, orders by status, top customers and revenue by country."></button>
+        <figcaption><b>Fig 15.3</b> The plugin's Sales Dashboard. Clicking a month, status or country lists its orders; clicking a customer opens it through <code>CustomerOpener</code>.</figcaption>
+      </figure>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: swapping to the REST repository"><img src="img:rest-swap.png" alt="The Plugins view's Installed tab with CRM Data (REST API) enabled; the Customers explorer now reads Data: REST API and shows a different seeded customer list."></button>
+        <figcaption><b>Fig 15.4</b> Enabling <code>crm.data.rest</code> in Installed. The explorer swaps to the REST data live: different customers, same views.</figcaption>
+      </figure>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Context menus include <code>Crm/Customer/Actions</code>, which <code>crm.actions</code> and <code>crm.editor</code> fill without the explorer knowing them.</li>
+        <li><code>CustomerOpener</code> in the lookup lets Quick Search and the wizard open customers without depending on the editor.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>UI libraries are covered by Playwright (<code>e2e/crm.spec.ts</code>), not unit thresholds; model and data have 90/80/90/90.</li>
+        <li>A customer document is a file copy of the repository entry, so edits made elsewhere show the next time it opens.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 016 ============================ -->
+<article class="sheet" id="adr-016">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">016</span></div>
+    <div class="tb-title"><span class="lbl">Phase 10 · polish</span><h3>Storage fallback, accessibility and performance checks</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-30</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Guide</dt><dd>docs/guide/</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The application always starts, even when IndexedDB never answers. Accessibility and performance stop being promises and become CI tests with hard numbers.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Phase 10 asks for an axe pass, startup under 2 seconds with every CRM module, 10,000-node virtualisation and a lazy-chunk test. Separately, a user's browser hung on the splash at "Loading settings…": opening IndexedDB never answered, and startup waited forever.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 720 170" role="img" aria-label="Timeline: opening IndexedDB is given five seconds; at five seconds storage falls back to memory and the app starts with a warning.">
+          <line x1="40" x2="680" y1="110" y2="110" class="ln" style="stroke-width:2"/>
+          <g class="ln"><line x1="40" x2="40" y1="104" y2="116"/><line x1="147" x2="147" y1="104" y2="116"/><line x1="253" x2="253" y1="104" y2="116"/><line x1="360" x2="360" y1="104" y2="116"/><line x1="467" x2="467" y1="104" y2="116"/><line x1="573" x2="573" y1="104" y2="116"/><line x1="680" x2="680" y1="104" y2="116"/></g>
+          <text x="40" y="134" text-anchor="middle" class="tms">0 s</text><text x="147" y="134" text-anchor="middle" class="tms">1</text><text x="253" y="134" text-anchor="middle" class="tms">2</text><text x="360" y="134" text-anchor="middle" class="tms">3</text><text x="467" y="134" text-anchor="middle" class="tms">4</text><text x="573" y="134" text-anchor="middle" class="tms">5</text><text x="680" y="134" text-anchor="middle" class="tms">6</text>
+          <rect x="40" y="70" width="533" height="26" class="bxp"/>
+          <text x="52" y="88" class="tm">indexedDB.open(…)  waiting · openTimeoutMs = 5000</text>
+          <rect x="573" y="70" width="107" height="26" class="bxr"/><text x="626" y="88" text-anchor="middle" class="tm">memory</text>
+          <line x1="573" x2="573" y1="20" y2="104" class="lnr" style="stroke-width:2.5"/>
+          <text x="565" y="28" text-anchor="end" class="td tr">TIME LIMIT OR OPEN ERROR</text>
+          <text x="565" y="46" text-anchor="end" class="ts">values kept in memory · StorageService.unavailable says why</text>
+          <text x="40" y="160" class="ts">Status bar: "Settings could not be loaded. Changes in this session will not be saved." A database that opens late is closed again.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 16.1</b> The storage fallback. Without IndexedDB the app is usable but forgets everything at reload, and says so.</figcaption>
+    </figure>
+    <div class="tiles" aria-label="Performance budgets">
+      <div><b>≤ 2 s</b><span>navigation to <code>meridian:ready</code> (layout restored)</span></div>
+      <div><b>≤ 2 s</b><span>resolving and activating 23 modules</span></div>
+      <div><b>10,000</b><span>nodes in one tree, only visible rows rendered</span></div>
+      <div><b>0</b><span>lazy features in the startup scripts</span></div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <h4>Not loaded at startup</h4>
+        <p><code>e2e/performance.spec.ts</code> records every script the page loads and checks that none contains these, by their component selectors. The Options dialog's code must arrive when it opens.</p>
+        <div class="btns">
+          <span class="chip">Options dialog</span><span class="chip">Plugin Manager</span><span class="chip">wizard frame</span><span class="chip">Output window</span><span class="chip">MultiView editor</span><span class="chip">customer form</span><span class="chip">Sales Dashboard</span>
+        </div>
+      </div>
+      <div class="prose">
+        <h4>axe on every surface</h4>
+        <p><code>e2e/accessibility.spec.ts</code> runs WCAG 2.0, 2.1 and 2.2 A and AA rules on: the workbench in light and dark with explorer, customer editor, Properties and Navigator; the New wizard, Options with Keymap, and About; the Plugin Manager, Output, a balloon and the notification centre.</p>
+        <p class="callout">The one finding: the bell's visible count did not match its accessible name. Fixed by drawing the count with CSS.</p>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Startup can no longer hang on storage.</li>
+        <li>Limits are measured against the slower dev server, so production holds them with margin.</li>
+      </ul></div>
+      <div class="cost"><h4>What it relies on</h4><ul>
+        <li>The lazy-chunk test needs component selectors to appear in scripts. Angular keeps selectors as strings in development and production builds.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

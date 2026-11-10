@@ -11,21 +11,22 @@ Studio is the sample app built on it.
 
 ## Commands
 
-| Command                           | What it does                                                                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `npm start`                       | The plugin server (port 4311) and the CRM Studio dev server (port 4200) together                                                   |
-| `npm run plugins`                 | Only the plugin server: built remote plugins and `/catalog.json` with integrity hashes (`--build` rebuilds)                        |
-| `npm test`                        | Unit tests (Vitest) for every project. Use `npx ng test @meridian/core --no-watch` for one project.                                |
-| `npm run test:coverage`           | Unit tests with v8 coverage, written to `coverage/`                                                                                |
-| `npm run lint`                    | ESLint, zero warnings allowed (`npm run lint:fix` to autofix)                                                                      |
-| `npm run format` / `format:check` | Prettier                                                                                                                           |
-| `npm run typecheck`               | `tsc --noEmit` for every project tsconfig and `e2e/`                                                                               |
-| `npm run book` / `book:check`     | Builds the Brain Book (`docs/brain-book/index.html`) / fails if it is out of date with `src/` or the CRM code it quotes            |
-| `npm run boundaries`              | Module boundary check (ADR 003)                                                                                                    |
-| `npm run boundaries:selftest`     | Proves every boundary rule still fires                                                                                             |
-| `npm run build`                   | Packages all libraries in dependency order, then builds the app. Pass names to build only some: `npm run build -- @meridian/core`. |
-| `npm run e2e`                     | Playwright against the dev server on port 4310 (first run `npm run e2e:install`)                                                   |
-| `npm run ci`                      | **The quality gate.** Everything above, in order.                                                                                  |
+| Command                             | What it does                                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm start`                         | The plugin server (port 4311) and the CRM Studio dev server (port 4200) together                                                           |
+| `npm run plugins`                   | Only the plugin server: built remote plugins and `/catalog.json` with integrity hashes (`--build` rebuilds)                                |
+| `npm test`                          | Unit tests (Vitest) for every project. Use `npx ng test @meridian/core --no-watch` for one project.                                        |
+| `npm run test:coverage`             | Unit tests with v8 coverage, written to `coverage/`                                                                                        |
+| `npm run lint`                      | ESLint, zero warnings allowed (`npm run lint:fix` to autofix)                                                                              |
+| `npm run format` / `format:check`   | Prettier                                                                                                                                   |
+| `npm run typecheck`                 | `tsc --noEmit` for every project tsconfig and `e2e/`                                                                                       |
+| `npm run book` / `book:check`       | Builds the Brain Book (`docs/brain-book/index.html`) / fails if it is out of date with `src/` or the CRM code it quotes                    |
+| `npm run adr-atlas` / `guide-atlas` | Builds the Decision Atlas / the Field Guide (`docs/adr-atlas/`, `docs/guide-atlas/`). `:check` fails if one is out of date with its `src/` |
+| `npm run boundaries`                | Module boundary check (ADR 003)                                                                                                            |
+| `npm run boundaries:selftest`       | Proves every boundary rule still fires                                                                                                     |
+| `npm run build`                     | Packages all libraries in dependency order, then builds the app. Pass names to build only some: `npm run build -- @meridian/core`.         |
+| `npm run e2e`                       | Playwright against the dev server on port 4310 (first run `npm run e2e:install`)                                                           |
+| `npm run ci`                        | **The quality gate.** Everything above, in order.                                                                                          |
 
 ## Layout
 
@@ -442,6 +443,11 @@ layer: mergeLayers(
   - After changing quoted CRM code, run `npm run book` and commit `index.html`. `book:check` in
     CI fails until you do, and the build fails if an anchor is gone.
   - Never put `>` in a `code-file` attribute: it ends the tag early.
+- The Decision Atlas (`docs/adr-atlas/`) and the Field Guide (`docs/guide-atlas/`) are illustrated
+  companions to `docs/adr/` and `docs/guide/`, hand-written in `src/*.html`. When you add an ADR or
+  change a guide page, update them too: a new ADR needs a row in `ADRS` in `build.mjs` and a sheet.
+  Run `npm run adr-atlas` / `npm run guide-atlas` and commit `index.html`; the `:check` scripts in
+  CI fail while it is out of date with `src/`.
 - The `@angular/build:unit-test` builder reads a library's `build:development` configuration. Every
   library needs one.
 - TypeScript 6 defaults `rootDir` to the folder of each tsconfig. The root tsconfig sets `rootDir: "."`.

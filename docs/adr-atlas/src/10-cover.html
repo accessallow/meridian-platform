@@ -1,0 +1,63 @@
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 16h20M14 16v6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M6 6l4 6 3-4 5 6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+      Decision Atlas
+    </a>
+    <label class="sr" for="jump">Go to sheet</label>
+    <select id="jump">
+      <option value="">Go to sheet…</option>
+      <!--JUMP-->
+    </select>
+    <button id="theme" type="button" aria-label="Theme: system">Theme: System</button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+<section class="cover">
+  <div class="cover-sheet">
+    <div class="cover-top">
+      <div>
+        <div class="kicker">Meridian Platform · docs/adr · Drawing set</div>
+        <h1>The Decision <span>Atlas</span></h1>
+      </div>
+      <p class="lede">All <b>29 architecture decision records</b> behind Meridian Platform and CRM Studio, redrawn as one set of sheets. Each sheet gives <b>the call</b> that was made, <b>why</b> it came up, a drawing of <b>how it works</b>, and a ledger of <b>what it buys and what it costs</b>. Every point from the original records is kept.</p>
+    </div>
+    <div class="stats">
+      <div><b>29</b><span>decisions, all accepted</span></div>
+      <div><b>4</b><span>days, 29 Oct to 1 Nov 2026</span></div>
+      <div><b>11</b><span>build phases (0 to 10)</span></div>
+      <div><b>12</b><span>follow-up ADRs that amend earlier ones</span></div>
+      <div><b>0</b><span>superseded; decisions change only by amendment</span></div>
+    </div>
+  </div>
+
+  <div class="legend" aria-label="How to read a sheet">
+    <div><span class="stamp">Accepted</span><span>The status stamp. Every record in the set is accepted. One (026) accepts a decision <em>not</em> to build something yet.</span></div>
+    <div><a class="delta" href="#adr-009" tabindex="-1">009</a><span>A revision delta. It names an earlier sheet that this one amends, or a later sheet that amended this one.</span></div>
+    <div><a class="ref" href="#adr-019" tabindex="-1">019</a><span>A cross-reference to another sheet that finishes or depends on this work.</span></div>
+    <div><span class="chip lint">lint rule</span><span>Something a tool enforces in CI. A grey chip is enforced by code review.</span></div>
+  </div>
+</section>
+
+<section class="plate" aria-labelledby="map-h">
+  <div class="plate-head">
+    <h2 id="map-h">Revision map</h2>
+    <p>The 29 sheets in order. Each arc joins a follow-up ADR to the earlier decision it amends. The window system (009) was revised five times, and options and theming (013) four times. Hover over or focus a sheet to trace its arcs, and click it to open the sheet.</p>
+  </div>
+  <div class="arc-box scroll">
+    <!--ARC-->
+  </div>
+  <p id="arc-caption" aria-live="polite">Solid arcs: <b>amends</b>. Dashed: <b>implements</b> (014 carries out 004). Dotted: <b>relates to</b> (026). The size of a circle shows how often later sheets revised it.</p>
+</section>
+
+<section class="plate" aria-labelledby="idx-h">
+  <div class="plate-head">
+    <h2 id="idx-h">Sheet index</h2>
+    <p>The set falls into three volumes: ground rules set before any code, the platform built phase by phase, and the revisions that followed real use.</p>
+  </div>
+  <div class="vol-index">
+    <!--INDEX-->
+  </div>
+</section>

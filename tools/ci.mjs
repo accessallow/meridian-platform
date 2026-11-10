@@ -8,6 +8,8 @@ const steps = [
   'lint',
   'typecheck',
   'book:check',
+  'adr-atlas:check',
+  'guide-atlas:check',
   'boundaries:selftest',
   'boundaries',
   'test:coverage',

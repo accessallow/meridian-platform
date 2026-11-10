@@ -5,6 +5,9 @@ exercise-driven tour that takes CRM Studio apart chapter by chapter, with the ap
 it. Its listings are pulled from `projects/crm/` when it is built. Rebuild it with
 `node docs/brain-book/build.mjs` after editing `docs/brain-book/src/` or the code it quotes.
 
+Prefer pictures? [The Field Guide](../guide-atlas/index.html) is this whole guide on one illustrated
+page, and [The Decision Atlas](../adr-atlas/index.html) does the same for the ADRs.
+
 In the spirit of the NetBeans Platform tutorials, from a first run to publishing plugins.
 
 1. [Getting started](getting-started.md): install, run, and what an application is.

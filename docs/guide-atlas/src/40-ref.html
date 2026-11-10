@@ -1,0 +1,357 @@
+<section class="vol" id="reference">
+  <div class="kicker">Branch lines · Reference</div>
+  <h2>Reference</h2>
+  <p>Three pages the chapters point to: every shortcut and how bindings work, the plugin trust model with a deployment checklist, and a guided tour of CRM Studio in nine stops.</p>
+</section>
+
+<!-- ============================ KEYBOARD ============================ -->
+<article class="sheet" id="ref-keyboard">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Reference</span><span class="no" style="color:var(--rev)">K</span></div>
+    <div class="tb-title"><span class="lbl">Keyboard-first, with substitutes for what browsers keep</span><h3>Keyboard</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>keyboard.md</dd></div>
+      <div><dt>Profile</dt><dd>Meridian Default · Eclipse-like</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-008">008</a><a class="ref" href="../adr-atlas/index.html#adr-024">024</a><a class="ref" href="../adr-atlas/index.html#adr-027">027</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Every command has a key. Shortcuts that browsers keep for themselves get substitutes, and <b>Help › Keyboard Shortcuts</b> (<kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>Ctrl</kbd>+<kbd>S</kbd>) lists the complete, current set, including shortcuts added by modules.</p>
+    <figure class="fig">
+      <div class="kb-box scroll">
+        <!--KEYBOARD-->
+      </div>
+      <figcaption><b>Fig K.1</b> The keys behind the default profile. Teal keys start a shortcut (hover one for the full list), grey keys are the modifiers, dashed keys move around tabs and splitters.</figcaption>
+    </figure>
+
+    <div class="kcards">
+      <div class="kcard"><h4>Editing</h4>
+        <div class="krow"><span>Undo / Redo</span><span><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd> <kbd>Ctrl+Shift+Z</kbd></span></div>
+        <div class="krow"><span>Cut / Copy / Paste</span><span><kbd>Ctrl+X</kbd> <kbd>Ctrl+C</kbd> <kbd>Ctrl+V</kbd></span></div>
+        <div class="krow"><span>Delete</span><span><kbd>Delete</kbd></span></div>
+        <div class="krow"><span>Rename</span><span><kbd>F2</kbd></span></div>
+        <div class="krow"><span>Select All</span><span><kbd>Ctrl+A</kbd></span></div>
+        <div class="krow"><span>Find</span><span><kbd>Ctrl+F</kbd></span></div>
+        <div class="krow"><span>Refresh</span><span><kbd>F5</kbd></span></div>
+      </div>
+      <div class="kcard"><h4>Files and documents</h4>
+        <div class="krow"><span>New… (from a template)</span><span><kbd>Ctrl+Alt+N</kbd></span></div>
+        <div class="krow"><span>Save / Save All</span><span><kbd>Ctrl+S</kbd> <kbd>Ctrl+Shift+S</kbd></span></div>
+        <div class="krow"><span>Close</span><span><kbd>Ctrl+Alt+W</kbd></span></div>
+        <div class="krow"><span>Close all documents</span><span><kbd>Ctrl+Alt+Shift+W</kbd></span></div>
+        <div class="krow"><span>Exit</span><span><kbd>Ctrl+Q</kbd></span></div>
+      </div>
+      <div class="kcard"><h4>Finding things</h4>
+        <div class="krow"><span>Quick Search</span><span><kbd>Ctrl+I</kbd></span></div>
+        <div class="krow"><span>Command Palette</span><span><kbd>Ctrl+Shift+P</kbd></span></div>
+        <div class="krow"><span>Keyboard Shortcuts</span><span><kbd>Ctrl+K</kbd> <kbd>Ctrl+S</kbd></span></div>
+        <div class="krow"><span>Options</span><span><kbd>Ctrl+Alt+S</kbd></span></div>
+      </div>
+      <div class="kcard"><h4>Windows, menus and dialogs</h4>
+        <div class="krow"><span>Next / previous window</span><span><kbd>Ctrl+F6</kbd> <kbd>Ctrl+Shift+F6</kbd></span></div>
+        <div class="krow"><span>Maximize or restore</span><span><kbd>Shift+Escape</kbd></span></div>
+        <div class="krow"><span>Open a menu</span><span><kbd>Alt</kbd> + letter</span></div>
+        <div class="krow"><span>Focus the menu bar</span><span><kbd>F10</kbd></span></div>
+        <div class="krow"><span>Context menu</span><span><kbd>Shift+F10</kbd> <kbd>Menu</kbd></span></div>
+        <div class="krow"><span>Press a dialog button</span><span><kbd>Alt</kbd> + letter, <kbd>Enter</kbd>, <kbd>Esc</kbd></span></div>
+      </div>
+    </div>
+    <div class="callout">The Eclipse-like profile changes three: Rename is <kbd>Alt+Shift+R</kbd>, Quick Search <kbd>Ctrl+3</kbd>, Command Palette <kbd>Ctrl+Shift+L</kbd>.</div>
+
+    <div>
+      <h4>Shortcuts browsers reserve, and their substitutes</h4>
+      <p style="font-size:.88rem;color:var(--ink-soft);margin-bottom:.6rem">A web page cannot override these; the browser handles them first. Meridian ignores bindings to them, logs a warning, and uses substitutes. <code>RESERVED_KEY_STROKES</code> in <code>@meridian/actions</code> holds the list.</p>
+      <div class="blocked">
+        <span class="h">Reserved</span><span class="h mean">Browser meaning</span><span class="h"></span><span class="h">Meridian substitute</span>
+        <span><kbd class="x">Ctrl+N</kbd> <kbd class="x">Ctrl+Shift+N</kbd></span><span class="mean">new window, new private window</span><span class="arw">→</span><span><kbd>Ctrl+Alt+N</kbd> for "New…"</span>
+        <span><kbd class="x">Ctrl+T</kbd> <kbd class="x">Ctrl+Shift+T</kbd></span><span class="mean">new tab, reopen closed tab</span><span class="arw">→</span><span class="nil">none by default</span>
+        <span><kbd class="x">Ctrl+W</kbd> <kbd class="x">Ctrl+F4</kbd></span><span class="mean">close tab</span><span class="arw">→</span><span><kbd>Ctrl+Alt+W</kbd> Close</span>
+        <span><kbd class="x">Ctrl+Shift+W</kbd></span><span class="mean">close window</span><span class="arw">→</span><span><kbd>Ctrl+Alt+Shift+W</kbd> Close All</span>
+        <span><kbd class="x">Ctrl+Tab</kbd> <kbd class="x">Ctrl+PageUp</kbd> …</span><span class="mean">switch tabs</span><span class="arw">→</span><span><kbd>Ctrl+F6</kbd> / <kbd>Ctrl+Shift+F6</kbd></span>
+        <span><kbd class="x">Alt+F4</kbd></span><span class="mean">close window</span><span class="arw">→</span><span class="nil">none</span>
+        <span><kbd class="x">Cmd+N</kbd> <kbd class="x">Cmd+W</kbd> <kbd class="x">Cmd+Q</kbd> …</span><span class="mean">macOS, same as above</span><span class="arw">→</span><span>same substitutes, with <kbd>Ctrl</kbd></span>
+      </div>
+      <p style="font-size:.84rem;color:var(--ink-soft);margin-top:.6rem">Shortcuts browsers use but let pages override, such as <kbd>Ctrl+S</kbd> (save page), <kbd>Ctrl+F</kbd> (find) and <kbd>Ctrl+P</kbd> (print), work normally: Meridian prevents the browser default when it handles them.</p>
+    </div>
+
+    <div class="two">
+      <div>
+        <h4>How bindings work</h4>
+        <div class="funnel">
+          <div><b>1</b>A focused view handles keys first. <code>event.preventDefault()</code> stops global handling.</div>
+          <div><b>2</b>Bindings with a <code>scope</code> work inside <code>mpKeyScope="&lt;scope&gt;"</code>; the innermost wins.</div>
+          <div><b>3</b>Global bindings. Same keys in one scope: the last registered wins, unless only another is enabled.</div>
+        </div>
+        <dl class="specs" style="margin-top:.8rem">
+          <div><dt>Where they come from</dt><dd>An action's <code>keybinding</code> becomes a <code>Shortcuts</code> entry: <code>{ id, attrs: { keys: 'Ctrl+S', action: 'meridian.save' } }</code>. Modules can add entries directly.</dd></div>
+          <div><dt>Syntax</dt><dd>Modifiers <code>Ctrl</code>, <code>Alt</code>, <code>Shift</code>, <code>Meta</code> (<code>Cmd</code>, <code>Win</code> work too). <code>Mod</code> is Meta on macOS, Ctrl elsewhere. Keys use <code>KeyboardEvent.key</code> names. Chord strokes are space-separated. Letters and digits match the physical key, so <code>Alt+S</code> works where Alt changes the character.</dd></div>
+          <div><dt>Profiles</dt><dd>A <code>Keymaps/&lt;profile&gt;</code> entry with a <code>Shortcuts</code> entry's id overrides it; <code>keys: ''</code> removes it. Keymap edits are user-overlay entries; Restore Defaults removes them.</dd></div>
+          <div><dt>Text fields</dt><dd>Plain keys and text-editing shortcuts (<kbd>Ctrl+C</kbd>, <kbd>Ctrl+Z</kbd>, <kbd>Ctrl+A</kbd>, <kbd>Ctrl+←</kbd>…) stay with the field. Function keys and <kbd>Esc</kbd> still reach the bindings.</dd></div>
+        </dl>
+      </div>
+      <div class="prose">
+        <h4>Chords</h4>
+        <div class="pre" style="white-space:normal;font-family:var(--body);font-size:.82rem">
+          <div style="display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding-top:.4rem"><span>Ctrl+K was pressed. Waiting for the next key…</span><span class="nil">status bar</span></div>
+        </div>
+        <p><kbd>Esc</kbd>, a non-matching stroke or three seconds without a key cancels a chord.</p>
+        <h4>Changing shortcuts</h4>
+        <p>In <b>Tools › Options › Keymap</b>, focus an action's shortcut and press the keys. A second key within two seconds makes a two-step shortcut; <kbd>Enter</kbd> keeps the first key alone, and <kbd>Backspace</kbd> removes the shortcut. Shortcuts that clash or overlap are flagged.</p>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h4>In the window system</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Where</th><th>Keys</th><th>Does</th></tr></thead>
+          <tbody>
+            <tr><td>A tab</td><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd> <kbd>End</kbd></td><td>Previous, next, first or last tab</td></tr>
+            <tr><td>A tab</td><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Move the focus into the view</td></tr>
+            <tr><td>A tab</td><td><kbd>Alt+Shift+←</kbd> / <kbd>→</kbd></td><td>Move the tab</td></tr>
+            <tr><td>A tab</td><td><kbd>Shift+F10</kbd> or <kbd>Menu</kbd></td><td>Tab menu: close, maximize, minimize, float, move, split, clone</td></tr>
+            <tr><td>A splitter</td><td>Arrows, <kbd>Home</kbd> <kbd>End</kbd></td><td>Resize the panes</td></tr>
+            <tr><td>A Source editor</td><td><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd>; <kbd>Esc</kbd> then <kbd>Tab</kbd></td><td>Indent or outdent; leave the editor</td></tr>
+            <tr><td>Floating window's Move or Resize button</td><td>Arrows; <kbd>Shift</kbd> + arrows</td><td>Move; resize (10 px, or 1 with <kbd>Ctrl</kbd>)</td></tr>
+            <tr><td>A slid-in window</td><td><kbd>Esc</kbd></td><td>Slide it out</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h4>Dialogs, wizards and popups</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Where</th><th>Keys</th><th>Does</th></tr></thead>
+          <tbody>
+            <tr><td>A dialog</td><td><kbd>Enter</kbd></td><td>Default button (not inside buttons or text areas)</td></tr>
+            <tr><td>A dialog</td><td><kbd>Esc</kbd></td><td>Close with no answer (<code>'closed'</code>); focus goes back</td></tr>
+            <tr><td>A wizard</td><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>Next (Finish on the last panel) / Cancel</td></tr>
+            <tr><td>New… template lists</td><td>Arrows, <kbd>Home</kbd> <kbd>End</kbd></td><td>Choose a category or template</td></tr>
+            <tr><td>Output window</td><td><kbd>Ctrl+F</kbd>, then <kbd>Enter</kbd> / <kbd>Shift+Enter</kbd></td><td>Find next or previous; <kbd>Esc</kbd> closes</td></tr>
+            <tr><td>Output tabs</td><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd> <kbd>End</kbd></td><td>Switch tabs</td></tr>
+            <tr><td>Tasks, Notifications</td><td><kbd>Esc</kbd></td><td>Close; focus returns to the status bar button</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:.84rem;color:var(--ink-soft);margin-top:.5rem">Dialogs trap the focus while open. Every button in dialogs, balloons and status-bar popups is reachable with <kbd>Tab</kbd>.</p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ SECURITY ============================ -->
+<article class="sheet" id="ref-security">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Reference</span><span class="no" style="color:var(--rev)">S</span></div>
+    <div class="tb-title"><span class="lbl">Which code may run, and what a deployment must add</span><h3>Plugin security</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>security.md</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-014">014</a><a class="ref" href="../adr-atlas/index.html#adr-011">011</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>A plugin runs in the application's page with the application's privileges: it can read its data, call its services and change its UI. So the platform decides very carefully which code may run at all.</p>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 800 190" role="img" aria-label="The chain of trust: allow-listed catalogue, same origin, integrity hash, matching id and version, user consent. Break any link and the plugin does not run.">
+          <g>
+            <rect x="20" y="40" width="160" height="70" rx="35" class="bxa" style="stroke-width:5;fill-opacity:.6"/>
+            <rect x="170" y="40" width="160" height="70" rx="35" class="bx" style="stroke-width:5;fill:none"/>
+            <rect x="320" y="40" width="160" height="70" rx="35" class="bxa" style="stroke-width:5;fill-opacity:.6"/>
+            <rect x="470" y="40" width="160" height="70" rx="35" class="bx" style="stroke-width:5;fill:none"/>
+            <rect x="620" y="40" width="160" height="70" rx="35" class="bxa" style="stroke-width:5;fill-opacity:.6"/>
+          </g>
+          <text x="95" y="72" text-anchor="middle" class="td tc">ALLOW-LIST</text><text x="95" y="90" text-anchor="middle" class="tms">catalogs: [...]</text>
+          <text x="250" y="72" text-anchor="middle" class="td">SAME ORIGIN</text><text x="250" y="90" text-anchor="middle" class="tms">remoteEntry</text>
+          <text x="400" y="72" text-anchor="middle" class="td tc">INTEGRITY</text><text x="400" y="90" text-anchor="middle" class="tms">sha384-… · Web Crypto</text>
+          <text x="550" y="72" text-anchor="middle" class="td">ID + VERSION</text><text x="550" y="90" text-anchor="middle" class="tms">descriptor matches</text>
+          <text x="700" y="72" text-anchor="middle" class="td tc">CONSENT</text><text x="700" y="90" text-anchor="middle" class="tms">plan + licence</text>
+          <text x="20" y="150" class="ts">Checked at install and again at every startup, before any of the plugin's code is imported.</text>
+          <text x="20" y="168" class="ts">Native Federation's integrityHashes extend the chain from the remote entry to each chunk it lists.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig S.1</b> The chain of trust. Break any link and the plugin does not run.</figcaption>
+    </figure>
+    <dl class="specs">
+      <div><dt>Only allow-listed catalogues are trusted</dt><dd><code>bootstrapMeridian({ catalogs: ['https://plugins.example.com/catalog.json'] })</code>. <code>PluginService</code> reads only these URLs. Installed plugins whose catalogue is later removed are not loaded at the next startup. A catalogue is an endorsement: whoever controls it can run code in the application.</dd></div>
+      <div><dt>Code comes from the catalogue's origin</dt><dd><code>readCatalogue</code> skips entries whose <code>remoteEntry</code> is elsewhere, so a compromised CDN outside that origin cannot substitute code.</dd></div>
+      <div><dt>Every entry carries an integrity hash</dt><dd>A subresource-integrity value of <code>remoteEntry.json</code>. The loader fetches the entry, computes its digest with Web Crypto, and refuses the plugin if it differs.</dd></div>
+      <div><dt>The loaded module must be the one listed</dt><dd>The exported descriptor must have the catalogue entry's id and version, or loading fails.</dd></div>
+      <div><dt>The user consents</dt><dd>Installing shows what will be installed and enabled, and each plugin's licence, which the user must accept.</dd></div>
+    </dl>
+    <div>
+      <h4>What the platform does not do</h4>
+      <div class="rules">
+        <div class="rule" style="border-color:var(--bad)"><span class="nm" style="color:var(--bad)">No sandbox</span><p>Plugins are not isolated from the application or each other. Code review and control of the catalogue keep malicious code out.</p></div>
+        <div class="rule" style="border-color:var(--bad)"><span class="nm" style="color:var(--bad)">No code signing</span><p>Hashes prove the files match the catalogue, not who wrote them. A signed catalogue (a detached signature checked with a public key built into the app) would add publisher authenticity.</p></div>
+        <div class="rule" style="border-color:var(--bad)"><span class="nm" style="color:var(--bad)">No unloading</span><p>Uninstalling removes a plugin's module, contributions and services. JavaScript already evaluated stays in memory until the page reloads.</p></div>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <h4>Deployment checklist</h4>
+        <ul class="checklist" id="deploy-checklist">
+          <li><input type="checkbox" id="dc1"><label for="dc1">Serve the application, the catalogues and the plugins over <b>HTTPS</b> only.</label></li>
+          <li><input type="checkbox" id="dc2"><label for="dc2">Allow-list catalogues on origins you control. Keep the list in the application build, not in user-editable settings.</label></li>
+          <li><input type="checkbox" id="dc3"><label for="dc3">Generate integrity hashes from the files you publish, in the release pipeline. <code>tools/plugin-server.mjs</code> shows how: SHA-384 of each <code>remoteEntry.json</code>.</label></li>
+          <li><input type="checkbox" id="dc4"><label for="dc4">Set a <b>Content Security Policy</b> (example alongside).</label></li>
+          <li><input type="checkbox" id="dc5"><label for="dc5">Serve plugin files with <code>Cache-Control</code> that matches your release process. A changed file with a cached, outdated catalogue fails the integrity check: safe, but it blocks the plugin.</label></li>
+          <li><input type="checkbox" id="dc6"><label for="dc6">Review every plugin version before adding it to a catalogue, and keep the catalogue under change control.</label></li>
+        </ul>
+        <p style="font-size:.8rem;color:var(--ink-soft);margin-top:.5rem">Ticks are remembered in this browser only.</p>
+      </div>
+      <div class="prose">
+<!--CODE text Content Security Policy (example)
+default-src 'self';
+script-src 'self' https://plugins.example.com;
+connect-src 'self' https://plugins.example.com;
+worker-src 'self' blob:;
+style-src 'self' 'unsafe-inline';
+img-src 'self' data:;
+-->
+        <ul>
+          <li><code>connect-src</code> must allow the catalogue and plugin origins, because the loader fetches the remote entry to check its hash.</li>
+          <li><code>worker-src blob:</code> is needed only if you use <code>runInWorker</code> (ADR 011).</li>
+          <li><code>'unsafe-inline'</code> styles cover Angular's component styles; drop it if you use a CSP nonce.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Reporting a problem.</b> Plugin-load failures are logged under <code>meridian.plugins</code>, shown as "Failed to load" in the Plugin Manager, and appear in the log. An integrity failure always means the published files and the catalogue disagree: investigate before republishing either.</div>
+  </div>
+</article>
+
+<!-- ============================ TOUR ============================ -->
+<article class="sheet" id="ref-tour">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Reference</span><span class="no" style="color:var(--rev)">T</span></div>
+    <div class="tb-title"><span class="lbl">Every feature, the module behind it, in nine stops</span><h3>A guided tour of CRM Studio</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>tour.md</dd></div>
+      <div><dt>Start</dt><dd>npm start → localhost:4200</dd></div>
+      <div><dt>Covered by</dt><dd>e2e/crm.spec.ts · e2e/plugins.spec.ts</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Each stop names the platform feature it shows and the module that provides it. Every step is also covered by an end-to-end test.</p>
+    <div class="stops">
+      <section class="stop"><span class="num">1</span><div>
+        <h4>The workbench <span class="chip">crm.branding</span></h4>
+        <div class="two">
+          <ul>
+            <li>The splash screen shows the CRM branding (ADR 013) while modules start. The workbench opens with the <b>Customers</b> explorer on the left and the Welcome document.</li>
+            <li>Menu bar, toolbars, status bar and Quick Search come from the shell. <kbd>Alt</kbd> + a mnemonic letter, or <kbd>F10</kbd>, works the menus.</li>
+            <li>Drag a tab onto another area to dock it, double-click a tab to maximise it, and use <b>Window › Reset Windows</b> to restore the layout. The layout persists across reloads.</li>
+          </ul>
+          <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: the workbench"><img src="img:workbench.png" alt="CRM Studio at startup: menu bar, toolbar, the Customers explorer and the Welcome tab with buttons for Search, Run a command and Keyboard shortcuts."></button><figcaption>The workbench at startup.</figcaption></figure>
+        </div>
+      </div></section>
+      <section class="stop"><span class="num">2</span><div>
+        <h4>Explore customers <span class="chip">crm.explorer</span></h4>
+        <div class="two">
+          <div class="prose">
+            <p>Expand <b>CRM (IndexedDB) › Customers</b>. The 200 customers, 1,500 orders and 60 products are generated deterministically (<code>crm.model</code>) and stored in IndexedDB (<code>crm.data.memory</code>).</p>
+            <ul>
+              <li>Expand a customer to load its orders (an async <code>ChildFactory</code>).</li>
+              <li>Arrow keys, type-ahead and <kbd>Shift+F10</kbd> for the context menu. Rename in place with <kbd>F2</kbd>.</li>
+              <li><kbd>Delete</kbd> asks for confirmation first.</li>
+              <li><b>Drag an order onto another customer</b> to reassign it.</li>
+              <li><b>Show as table</b> on the toolbar switches to an outline view: sortable segment, city, country, credit limit and status.</li>
+            </ul>
+          </div>
+          <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: delete confirmation"><img src="img:delete-confirm.png" alt="Delete Customer dialog: Delete the customer Acme Foods and its orders? with Yes and No buttons."></button><figcaption>Delete asks first.</figcaption></figure>
+        </div>
+      </div></section>
+      <section class="stop"><span class="num">3</span><div>
+        <h4>Properties and the Navigator: selection as context <span class="chip">crm.navigator</span></h4>
+        <div class="two">
+          <ul>
+            <li>Open <b>Window › Properties</b> and <b>Window › Navigator</b>, then select a customer. Properties edits it live; the explorer follows.</li>
+            <li><b>Select several customers</b> (<kbd>Ctrl</kbd>+click) to edit their shared properties at once.</li>
+            <li>The Navigator shows the customer's orders and totals. It knows nothing about the explorer: it reads the <code>Customer</code> in the global context (<a href="#ch-3">chapter 3</a>).</li>
+          </ul>
+          <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: Properties and Navigator"><img src="img:selection.png" alt="Ada Knuth selected in the Customers tree; the Properties sheet shows her fields and the Navigator lists her five orders."></button><figcaption>One selection, three views.</figcaption></figure>
+        </div>
+      </div></section>
+      <section class="stop"><span class="num">4</span><div>
+        <h4>Customer documents <span class="chip">crm.editor</span></h4>
+        <div class="two">
+          <ul>
+            <li>Double-click a customer (or <kbd>Enter</kbd>) to open it as a MultiView with <b>Form</b>, <b>JSON Source</b> and <b>History</b>.</li>
+            <li><b>Form</b> validates as you type, for example an invalid e-mail address. Edit a field and the tab shows a modified marker; JSON Source shows the same document.</li>
+            <li>Each element has its own Undo and Redo. <b>History</b> logs each edit and save.</li>
+            <li><b>Save</b> with <kbd>Ctrl+S</kbd>, <b>Save All</b> with <kbd>Ctrl+Shift+S</kbd>. Closing a modified document asks Save, Discard or Cancel, and so does <b>File › Exit</b>.</li>
+          </ul>
+          <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: customer document"><img src="img:multiview.png" alt="A customer document with Form, JSON Source and History tabs; the tab shows a modified dot."></button><figcaption>The tab's dot is the modified marker.</figcaption></figure>
+        </div>
+      </div></section>
+      <section class="stop"><span class="num">5</span><div>
+        <h4>Actions and wizards <span class="chip">crm.actions</span></h4>
+        <div class="two">
+          <ul>
+            <li><b>Customers › New Customer…</b> (<kbd>Ctrl+Alt+C</kbd>, or <b>File › New… › CRM › Customer</b>) runs a three-step wizard. Choosing <b>A person</b> replaces the Company step with Person.</li>
+            <li><b>Delete Customer</b> works on one or many selected customers.</li>
+            <li><b>Export to CSV</b> writes the selection to the Output window's "Export" tab, with progress in the status bar. Cancel it from the progress popup.</li>
+            <li><b>Refresh Customers</b> (<kbd>Ctrl+Alt+R</kbd>) reloads the data.</li>
+            <li><kbd>Ctrl+I</kbd> and a customer name or an order id (<code>O-00042</code>) opens it from Quick Search.</li>
+          </ul>
+          <div style="display:grid;gap:.8rem">
+            <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: New Customer wizard"><img src="img:wizard.png" alt="The New Customer wizard: steps Customer Type, Company, Contact and Credit."></button><figcaption>The New Customer wizard branches on its first answer.</figcaption></figure>
+            <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: Export to CSV"><img src="img:export.png" alt="Export to CSV running: CSV rows stream into the Output window's Export tab and a progress bar shows in the status bar."></button><figcaption>Export to CSV, with progress in the status bar.</figcaption></figure>
+          </div>
+        </div>
+      </div></section>
+      <section class="stop"><span class="num">6</span><div>
+        <h4>Swap the data source live <span class="chip">crm.data.rest</span></h4>
+        <div class="two">
+          <ul>
+            <li>Open <b>Tools › Plugins › Installed</b>. <b>CRM Data (REST API)</b> is installed but disabled.</li>
+            <li>Click <b>Enable</b>. The explorer now reads "Data: REST API" and shows other customers, from an in-page mock REST server.</li>
+            <li>Its service <code>supersedes</code> the IndexedDB repository, and every view follows the lookup, with no reload (<a href="#ch-3">chapter 3</a>). <b>Disable</b> it to switch back.</li>
+          </ul>
+          <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: REST data enabled"><img src="img:rest-swap.png" alt="The Installed tab with CRM Data (REST API) enabled; the explorer reads Data: REST API with a different customer list."></button><figcaption>Same views, different repository.</figcaption></figure>
+        </div>
+      </div></section>
+      <section class="stop"><span class="num">7</span><div>
+        <h4>Install a plugin at runtime <span class="chip">crm.reports</span></h4>
+        <div class="prose" style="max-width:none">
+          <p>On the <b>Available</b> tab, install <b>CRM Reports</b>. It is built and served separately (port 4311) and loaded with Native Federation. The wizard previews what will be installed, then asks you to accept the licence. The remote entry's integrity hash is checked before any of its code runs (<a href="#ref-security">Plugin security</a>). Without a reload, the plugin adds:</p>
+        </div>
+        <div class="two">
+          <ul>
+            <li>A <b>Reports</b> menu with the <b>Sales Dashboard</b>: revenue, orders, average order and open orders against the previous period, with a <b>Period</b> picker (3 to 36 months); SVG charts of revenue per month, orders per status, top customers and revenue per country. Hover or focus a bar for its value; click (or <kbd>Enter</kbd>) a month, status or country to list its orders, and a top customer to open it.</li>
+            <li>An <b>Insights</b> element in every customer document, next to Form and JSON Source, which belong to another module.</li>
+            <li>A <b>Reports</b> panel in Tools › Options: the dashboard's period and whether cancelled orders count.</li>
+            <li>A <b>Reports</b> layout under Window › Layouts.</li>
+            <li>The eager <b>crm.reports.navigatorbridge</b>, active only while <code>crm.navigator</code> and <code>crm.reports</code> are both enabled, adds a <b>Sales Trend</b> panel to the Navigator.</li>
+          </ul>
+          <div style="display:grid;gap:.8rem">
+            <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: Sales Dashboard"><img src="img:dashboard.png" alt="The Sales Dashboard for the last 12 months with revenue, orders, average order and open orders tiles and four bar charts."></button><figcaption>The Sales Dashboard.</figcaption></figure>
+            <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: Reports options"><img src="img:reports-options.png" alt="Tools › Options with a new Reports category: months on the revenue chart and Count cancelled orders."></button><figcaption>The plugin's own Options panel.</figcaption></figure>
+          </div>
+        </div>
+        <p style="font-size:.88rem;color:var(--ink-soft)">Reload the page: the plugin loads again. Uninstall it from the Installed tab, and everything it added disappears.</p>
+      </div></section>
+      <section class="stop"><span class="num">8</span><div>
+        <h4>Options, theming and keys <span class="chip">meridian.options</span></h4>
+        <div class="two">
+          <ul>
+            <li><b>Appearance:</b> light, dark or system theme, density, font size and high contrast.</li>
+            <li><b>Keymap:</b> record new shortcuts, or switch to the Eclipse-like profile.</li>
+            <li><b>General:</b> the language, and whether deletes ask for confirmation.</li>
+            <li>Search options from the dialog's search box or from Quick Search. <b>View › Customize Toolbars</b> hides and reorders toolbar buttons.</li>
+          </ul>
+          <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: Options Appearance"><img src="img:options.png" alt="The Options dialog on Appearance: theme, density, font size and high contrast."></button><figcaption>Tools › Options › Appearance.</figcaption></figure>
+        </div>
+      </div></section>
+      <section class="stop"><span class="num">9</span><div>
+        <h4>More platform services</h4>
+        <div class="two">
+          <ul>
+            <li><b>File › New… › Other</b> creates text, JSON or Markdown files, which open in the MultiView editor from <b>Window › Files</b>.</li>
+            <li><b>Tools › Samples</b> runs a cancellable task with coloured output, counts primes in a Web Worker, and throws an error to show the "Unexpected exception" notification.</li>
+            <li>The bell in the status bar opens the notification centre.</li>
+          </ul>
+          <figure class="fig shot"><button class="zoom" type="button" aria-label="Enlarge screenshot: notification centre"><img src="img:notifications.png" alt="The notification centre showing Export finished with a Show Output action."></button><figcaption>The notification centre.</figcaption></figure>
+        </div>
+      </div></section>
+    </div>
+  </div>
+</article>

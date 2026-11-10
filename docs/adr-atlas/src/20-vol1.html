@@ -1,0 +1,412 @@
+<section class="vol" id="vol-1">
+  <div class="kicker">Volume I · Sheets 001–006 · Phase 0</div>
+  <h2>Ground rules</h2>
+  <p>Six decisions taken on day one, before any platform code existed: how decisions are recorded, how the workspace is laid out, how module privacy survives without class loaders, how plugins will load, how everything is tested, and which Angular idioms are allowed.</p>
+</section>
+
+<!-- ============================ 001 ============================ -->
+<article class="sheet" id="adr-001">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">001</span></div>
+    <div class="tb-title"><span class="lbl">Process</span><h3>Record architecture decisions</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Applies to</dt><dd>every sheet in this set</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Every significant decision is written down as a short, numbered Architecture Decision Record in <code>docs/adr/</code>. A decision that is not written down is not a decision.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Meridian translates the Apache NetBeans Platform into Angular. The specification leaves many choices open and asks for each to be recorded. The work spans many sessions, human and AI, so the reasoning has to live in the repository rather than in anyone's memory.</p></div>
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 640 160" role="img" aria-label="ADR lifecycle: Proposed, then Accepted, then either Superseded by a later ADR or Deprecated.">
+            <rect x="10" y="50" width="130" height="44" class="bx"/><text x="75" y="77" text-anchor="middle" class="td">PROPOSED</text>
+            <rect x="200" y="50" width="130" height="44" class="bxa"/><text x="265" y="77" text-anchor="middle" class="td tc">ACCEPTED</text>
+            <rect x="420" y="10" width="210" height="44" class="bxr"/><text x="525" y="37" text-anchor="middle" class="td tr">SUPERSEDED BY NNN</text>
+            <rect x="420" y="100" width="210" height="44" class="bxp"/><text x="525" y="127" text-anchor="middle" class="td">DEPRECATED</text>
+            <path d="M140 72 H196" class="ln" marker-end="url(#ar)"/>
+            <path d="M330 66 L416 36" class="ln" marker-end="url(#ar)"/>
+            <path d="M330 80 L416 118" class="ln" marker-end="url(#ar)"/>
+            <text x="265" y="118" text-anchor="middle" class="ts">its decision is never edited</text>
+            <text x="265" y="134" text-anchor="middle" class="ts">a new ADR replaces it</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 1.1</b> The lifecycle. An accepted record is frozen. Changing it takes a new ADR, and the old one gets a "Superseded by" line.</figcaption>
+      </figure>
+      <figure class="fig">
+        <pre class="pre"><span class="c"># docs/adr/</span><span class="m">NNN-kebab-case-title</span>.md
+<span class="c">  numbered in order, never renumbered</span>
+
+<span class="b"># ADR 009: The window system</span>
+- <span class="b">Status:</span> <span class="ok">Accepted</span>
+- <span class="b">Date:</span> 2026-10-29
+
+<span class="k">## Context</span>        <span class="c">why it came up</span>
+<span class="k">## Decision</span>       <span class="c">what was decided</span>
+<span class="k">## Consequences</span>   <span class="c">what follows from it</span></pre>
+        <figcaption><b>Fig 1.2</b> The anatomy of every record. Short: what was decided and why, not a tutorial.</figcaption>
+      </figure>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Future sessions read <code>docs/adr/</code> before changing an area. <code>CLAUDE.md</code> points there.</li>
+        <li>Reviewers can ask for an ADR before accepting a change.</li>
+      </ul></div>
+      <div class="cost"><h4>What it demands</h4><ul>
+        <li>Renaming or reshaping a contract from the specification's "Core API design" section needs an ADR (see <a class="ref" href="#adr-007">007</a>).</li>
+        <li>Decisions change only by a new record, never by editing an old one.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 002 ============================ -->
+<article class="sheet" id="adr-002">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">002</span></div>
+    <div class="tb-title"><span class="lbl">Phase 0 · Workspace</span><h3>Workspace layout and toolchain</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Runtime</dt><dd>Node 24+, npm 10</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>One Angular CLI multi-project workspace plus npm workspaces, at the repository root. Code imports live sources during development and packages with ng-packagr only to prove each public API stands alone.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The specification asks for Angular 22, strict TypeScript with <code>noUncheckedIndexedAccess</code>, and a <code>projects/{platform,crm}</code> layout. Every version was checked with <code>npm view</code> on 2026-10-29.</p></div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <caption class="lbl" style="text-align:left;padding-bottom:.4rem">Fig 2.1 · Version pins, checked 2026-10-29</caption>
+        <thead><tr><th>Package</th><th>Latest</th><th>Adopted</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>@angular/core</code></td><td>22.2.3</td><td><code>~22.2.0</code></td><td>Minors move together with Native Federation.</td></tr>
+          <tr><td><code>@angular/cli</code>, <code>build</code>, <code>cdk</code></td><td>22.2.5</td><td><code>~22.2.0</code></td><td></td></tr>
+          <tr><td><code>@angular-architects/native-federation</code></td><td>22.2.4</td><td>see <a class="ref" href="#adr-004">004</a></td><td>Declares <code>@angular/build ~22.2.0</code>.</td></tr>
+          <tr class="hlrow"><td><code>typescript</code></td><td><b>7.0.2</b></td><td><b><code>~6.0.3</code></b></td><td>Angular 22.2 and typescript-eslint 8.72 need <code>&lt;6.1</code>. Revisit in a new ADR when Angular supports 7.</td></tr>
+          <tr><td><code>vitest</code></td><td>5.0.5</td><td><code>^5.0.5</code></td><td></td></tr>
+          <tr><td><code>@playwright/test</code></td><td>1.64.1</td><td><code>^1.64.1</code></td><td></td></tr>
+          <tr><td>eslint · angular-eslint · typescript-eslint</td><td>10.13 · 22.6 · 8.72.1</td><td>same</td><td></td></tr>
+          <tr><td><code>dependency-cruiser</code></td><td>18.7.0</td><td><code>^18.7.0</code></td><td>The boundary checker (<a class="ref" href="#adr-003">003</a>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 740 190" role="img" aria-label="Two import paths. In development, tsconfig.json maps @meridian/core to its src/public-api.ts. For packaging, tsconfig.lib.prod.json maps it to dist.">
+          <text x="10" y="50" class="td tc">DEVELOP</text>
+          <rect x="100" y="25" width="170" height="40" class="bx"/><text x="185" y="50" text-anchor="middle" class="tm">import '@meridian/core'</text>
+          <rect x="310" y="25" width="170" height="40" class="bxa"/><text x="395" y="50" text-anchor="middle" class="tm">tsconfig.json paths</text>
+          <rect x="520" y="25" width="210" height="40" class="bx"/><text x="625" y="50" text-anchor="middle" class="tm">…/core/src/public-api.ts</text>
+          <path d="M270 45 H306" class="ln" marker-end="url(#ar)"/><path d="M480 45 H516" class="ln" marker-end="url(#ar)"/>
+          <text x="100" y="86" class="ts">App, unit tests, lint, typecheck and the IDE all see live sources. No build-before-use.</text>
+          <line x1="10" x2="730" y1="104" y2="104" class="lns dash"/>
+          <text x="10" y="145" class="td tr">PACKAGE</text>
+          <rect x="100" y="120" width="170" height="40" class="bx"/><text x="185" y="145" text-anchor="middle" class="tm">npm run build</text>
+          <rect x="310" y="120" width="170" height="40" class="bxr"/><text x="395" y="145" text-anchor="middle" class="tm">tsconfig.lib.prod.json</text>
+          <rect x="520" y="120" width="210" height="40" class="bx"/><text x="625" y="145" text-anchor="middle" class="tm">dist/meridian/core</text>
+          <path d="M270 140 H306" class="ln" marker-end="url(#ar)"/><path d="M480 140 H516" class="ln" marker-end="url(#ar)"/>
+          <text x="100" y="181" class="ts">tools/build.mjs packages libraries in dependency order with ng-packagr (partial compilation).</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 2.2</b> Sources in development, builds only for packaging. ng-packagr cannot compile sources outside a library, so packaging uses its own tsconfig.</figcaption>
+    </figure>
+
+    <dl class="specs">
+      <div><dt>Root is the workspace</dt><dd>The spec's <code>meridian/</code> folder is this repository. Specifications live verbatim in <code>docs/spec/</code>.</dd></div>
+      <div><dt>Package names</dt><dd><code>@meridian/&lt;name&gt;</code> in <code>projects/platform</code>, <code>@crm/&lt;name&gt;</code> in <code>projects/crm</code>, the host app is <code>@crm/studio</code>. All <code>private: true</code>, never published.</dd></div>
+      <div><dt>npm workspaces</dt><dd>Each project has its own <code>package.json</code>. The lockfile holds only <code>"link": true</code> entries for workspace packages.</dd></div>
+      <div><dt><code>rootDir: "."</code></dt><dd>TypeScript 6 defaults <code>rootDir</code> per tsconfig, which breaks sibling-source imports with TS6059. Anchored once at the root.</dd></div>
+      <div><dt>Strictness</dt><dd><code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>noImplicitOverride</code>, <code>noPropertyAccessFromIndexSignature</code>, <code>noImplicitReturns</code>, <code>noFallthroughCasesInSwitch</code>, plus Angular's strict template and injection checks.</dd></div>
+      <div><dt>Tooling scripts</dt><dd>Plain <code>.mjs</code> in <code>tools/</code> with JSDoc types. No build step, no extra dependencies.</dd></div>
+    </dl>
+
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Adding a library is one line in each of <code>tsconfig.json</code> and <code>tsconfig.lib.prod.json</code> (full checklist in <code>CLAUDE.md</code>).</li>
+        <li>Packaging proves each public API is self-contained.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>TypeScript stays a major version behind until Angular catches up.</li>
+        <li>Early library scaffolds exported a <code>&lt;NAME&gt;_PACKAGE</code> placeholder to give the boundary check real edges until module descriptors replaced it.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 003 ============================ -->
+<article class="sheet" id="adr-003">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">003</span></div>
+    <div class="tb-title"><span class="lbl">Phase 0 · Architecture</span><h3>Module boundary enforcement</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Command</dt><dd>npm run boundaries</dd></div>
+      <div><dt>Table updated by</dt><dd><a class="ref" href="#adr-011">011</a><a class="ref" href="#adr-012">012</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>NetBeans hides a module's private packages with class loaders. The web has none, so dependency-cruiser plus a declared-dependency check does the same job at build time and fails CI.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>In NetBeans only packages listed in <code>OpenIDE-Module-Public-Packages</code> are visible, and only to modules that declare a dependency. The specification asks for the build-time equivalent: import another library only through its <code>public-api.ts</code>, and only if declared.</p></div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 430" role="img" aria-label="Elevation of the platform layering. Core at the ground floor, then ui and testing, actions and progress, dialogs notifications windows and nodes, explorer output options plugins and shell, then resources. CRM sits on top, separated by a line that platform code never crosses.">
+          <!-- roof: CRM -->
+          <rect x="70" y="10" width="680" height="42" class="bxr dash"/>
+          <text x="410" y="29" text-anchor="middle" class="tm">projects/crm/*  ·  @crm/model + CRM modules + the app</text>
+          <text x="410" y="44" text-anchor="middle" class="ts">may import any platform package they declare</text>
+          <text x="34" y="36" text-anchor="middle" class="td tr">CRM</text>
+          <line x1="64" x2="756" y1="63" y2="63" class="lnr" style="stroke-width:3"/>
+          <rect x="262" y="55" width="296" height="16" class="fs"/>
+          <text x="410" y="67" text-anchor="middle" class="tms" style="fill:var(--rev)">platform-not-to-crm: never crossed upward</text>
+          <!-- L5 -->
+          <text x="34" y="101" text-anchor="middle" class="td">L5</text>
+          <rect x="70" y="76" width="335" height="44" class="bx"/><text x="237" y="96" text-anchor="middle" class="tm">resources</text><text x="237" y="112" text-anchor="middle" class="ts">files · DataObjects · MultiView</text>
+          <!-- L4 -->
+          <text x="34" y="155" text-anchor="middle" class="td">L4</text>
+          <rect x="70" y="130" width="128" height="44" class="bx"/><text x="134" y="150" text-anchor="middle" class="tm">explorer</text><text x="134" y="166" text-anchor="middle" class="ts">views · sheet</text>
+          <rect x="208" y="130" width="128" height="44" class="bx"/><text x="272" y="150" text-anchor="middle" class="tm">output</text><text x="272" y="166" text-anchor="middle" class="ts">IO tabs</text>
+          <rect x="346" y="130" width="128" height="44" class="bx"/><text x="410" y="150" text-anchor="middle" class="tm">options</text><text x="410" y="166" text-anchor="middle" class="ts">dialog · panels</text>
+          <rect x="484" y="130" width="128" height="44" class="bx"/><text x="548" y="150" text-anchor="middle" class="tm">plugins</text><text x="548" y="166" text-anchor="middle" class="ts">catalogue · loader</text>
+          <rect x="622" y="130" width="128" height="44" class="bx"/><text x="686" y="150" text-anchor="middle" class="tm">shell</text><text x="686" y="166" text-anchor="middle" class="ts">bootstrap · bars</text>
+          <!-- L3 -->
+          <text x="34" y="209" text-anchor="middle" class="td">L3</text>
+          <rect x="70" y="184" width="162" height="44" class="bx"/><text x="151" y="204" text-anchor="middle" class="tm">dialogs</text><text x="151" y="220" text-anchor="middle" class="ts">notify · wizards</text>
+          <rect x="242" y="184" width="163" height="44" class="bx"/><text x="323" y="204" text-anchor="middle" class="tm">notifications</text><text x="323" y="220" text-anchor="middle" class="ts">balloons · centre</text>
+          <rect x="415" y="184" width="162" height="44" class="bx"/><text x="496" y="204" text-anchor="middle" class="tm">windows</text><text x="496" y="220" text-anchor="middle" class="ts">views · modes · docking</text>
+          <rect x="587" y="184" width="163" height="44" class="bx"/><text x="668" y="204" text-anchor="middle" class="tm">nodes</text><text x="668" y="220" text-anchor="middle" class="ts">Node · Children</text>
+          <!-- L2 -->
+          <text x="34" y="263" text-anchor="middle" class="td">L2</text>
+          <rect x="70" y="238" width="335" height="44" class="bx"/><text x="237" y="258" text-anchor="middle" class="tm">actions</text><text x="237" y="274" text-anchor="middle" class="ts">actions · key bindings · menus</text>
+          <rect x="415" y="238" width="335" height="44" class="bx"/><text x="582" y="258" text-anchor="middle" class="tm">progress</text><text x="582" y="274" text-anchor="middle" class="ts">handles · TaskRunner · workers</text>
+          <!-- L1 -->
+          <text x="34" y="317" text-anchor="middle" class="td">L1</text>
+          <rect x="70" y="292" width="335" height="44" class="bx"/><text x="237" y="312" text-anchor="middle" class="tm">ui</text><text x="237" y="328" text-anchor="middle" class="ts">tokens · icons · buttons</text>
+          <rect x="415" y="292" width="335" height="44" class="bxp dash"/><text x="582" y="312" text-anchor="middle" class="tm">testing</text><text x="582" y="328" text-anchor="middle" class="ts">createTestPlatform · spec files only</text>
+          <!-- L0 -->
+          <text x="34" y="371" text-anchor="middle" class="td tc">L0</text>
+          <rect x="70" y="346" width="680" height="44" class="bxa"/><text x="410" y="366" text-anchor="middle" class="tm">core</text><text x="410" y="382" text-anchor="middle" class="ts">modules · Lookup · contribution registry · storage · i18n · logging</text>
+          <!-- ground -->
+          <line x1="60" x2="760" y1="398" y2="398" class="ln" style="stroke-width:2"/>
+          <rect x="60" y="399" width="700" height="14" fill="url(#hatch)"/>
+          <text x="410" y="427" text-anchor="middle" class="ts">A package may import only the packages it declares, all of them on lower floors.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 3.1</b> Elevation of the intended layering, as the table in ADR 003 lists it. ADR 011 later added <code>actions</code> under <code>dialogs</code> and <code>dialogs</code> under <code>explorer</code>. ADR 012 added <code>ui</code>, <code>dialogs</code> and <code>explorer</code> under <code>resources</code>.</figcaption>
+    </figure>
+
+    <div>
+      <h4>Seven rules, one pass over the whole import graph</h4>
+      <div class="rules">
+        <div class="rule"><span class="nm">public-api-only</span><p>An import into another project lands on its <code>src/public-api.ts</code>.</p><div class="ex"><div class="ok">@meridian/core</div><div class="bad">@meridian/core/src/lib/lookup</div></div></div>
+        <div class="rule"><span class="nm">package-imports-only</span><p>Other projects are imported by package name, never by a relative path.</p><div class="ex"><div class="bad">../../core/src/public-api</div></div></div>
+        <div class="rule"><span class="nm">declared-dependencies-only</span><p>The package is in the importer's <code>dependencies</code> or <code>peerDependencies</code>. Specs may also use <code>devDependencies</code>.</p><div class="ex"><div class="bad">import not listed in package.json</div></div></div>
+        <div class="rule"><span class="nm">platform-not-to-crm</span><p><code>projects/platform/**</code> never imports <code>projects/crm/**</code>.</p><div class="ex"><div class="bad">@meridian/windows → @crm/model</div></div></div>
+        <div class="rule"><span class="nm">no-testing-in-production</span><p>Only spec files import <code>@meridian/testing</code>.</p><div class="ex"><div class="ok">tree-view.spec.ts</div><div class="bad">tree-view.ts</div></div></div>
+        <div class="rule"><span class="nm">no-circular</span><p>No import cycles, within or across projects. Type-only imports count.</p><div class="ex"><div class="bad">a.ts → b.ts → a.ts</div></div></div>
+        <div class="rule"><span class="nm">no-unresolvable</span><p>Every import resolves. This also catches deep imports.</p><div class="ex"><div class="bad">@meridian/core/src/…</div></div></div>
+        <div class="rule" style="background:var(--cobalt-soft);border-color:var(--cobalt)"><span class="nm">boundaries:selftest</span><p>A fixture workspace plants one violation per rule beside clean files. The test asserts the exact findings, so a rule that silently stops firing fails CI.</p></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Why <code>package.json</code> declares dependencies</h4>
+        <p>A module descriptor is runtime TypeScript and cannot be read reliably without running code. <code>package.json</code> is the static declaration the checker reads. A unit test then asserts that each descriptor's <code>dependencies</code> match its <code>package.json</code>, which together satisfy "import only if declared in the descriptor".</p>
+        <p>Library dependencies are <code>peerDependencies</code>, so every package shares one instance at runtime. Native Federation's shared singletons rely on that.</p>
+      </div>
+      <div class="prose">
+        <h4>Why not eslint-plugin-boundaries</h4>
+        <p>It works per file. Expressing "declared in this project's package.json" would need custom settings for every project, and it cannot see cycles across projects. dependency-cruiser checks the whole graph in one pass, in about a second.</p>
+        <p>ESLint's <code>no-restricted-imports</code> still bans <code>@meridian/*/**</code> deep imports for editor feedback. dependency-cruiser is the authority.</p>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>A cross-project import is a deliberate two-step change: declare, then import. The checker's message says what to add.</li>
+        <li>Runtime singletons are guaranteed by the peer-dependency shape.</li>
+      </ul></div>
+      <div class="cost"><h4>Open ends</h4><ul>
+        <li>The <code>friends</code> list (semi-public APIs) is not enforced at build time yet. A friend API would get its own entry point, such as <code>@meridian/windows/friend</code>, and its own ADR.</li>
+        <li>The tsconfig-paths resolver works relative to the working directory, so the checker changes into the root while it runs.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 004 ============================ -->
+<article class="sheet" id="adr-004">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">004</span></div>
+    <div class="tb-title"><span class="lbl">Phase 0 · Plugins</span><h3>Native Federation for runtime plugins</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Implemented by</dt><dd><a class="ref" href="#adr-014">014</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Adopt <code>@angular-architects/native-federation</code> 22.2.x, the web's answer to NetBeans' <code>.nbm</code> and Auto Update, and hide it behind Meridian's own loader interface.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>A plugin installed after deployment is a separately built bundle. It only sees the same Lookup and registries if it shares the host's singletons: Angular, the CDK, RxJS and every <code>@meridian/*</code> package. The spec preferred Native Federation if it supported Angular 22, and a hand-written import-map loader otherwise.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 300" role="img" aria-label="Host and remote each connect to the same shared singletons. Below them, the @meridian/plugins loader interface can sit on Native Federation (adopted) or an import-map fallback.">
+          <rect x="20" y="20" width="230" height="150" class="bx"/>
+          <text x="35" y="44" class="td tc">CRM STUDIO · HOST</text>
+          <text x="35" y="72" class="tm">initFederation()</text>
+          <text x="35" y="94" class="tm">PLUGIN_LOADER</text>
+          <text x="35" y="116" class="ts">allow-listed catalogue</text>
+          <text x="35" y="134" class="ts">the window system, Lookup,</text>
+          <text x="35" y="150" class="ts">registries live here</text>
+          <rect x="510" y="20" width="230" height="150" class="bxr dash"/>
+          <text x="525" y="44" class="td tr">CRM.REPORTS · REMOTE</text>
+          <text x="525" y="72" class="tm">exposes ./plugin</text>
+          <text x="525" y="94" class="tm">plugin = defineModule()</text>
+          <text x="525" y="116" class="ts">built and served separately</text>
+          <text x="525" y="134" class="ts">brings its own message</text>
+          <text x="525" y="150" class="ts">bundles at runtime</text>
+          <rect x="285" y="20" width="190" height="150" class="bxp"/>
+          <text x="380" y="40" text-anchor="middle" class="td">SHARED SINGLETONS</text>
+          <rect x="300" y="52" width="160" height="24" rx="12" class="bxa"/><text x="380" y="69" text-anchor="middle" class="tm">Angular</text>
+          <rect x="300" y="82" width="160" height="24" rx="12" class="bxa"/><text x="380" y="99" text-anchor="middle" class="tm">Angular CDK</text>
+          <rect x="300" y="112" width="160" height="24" rx="12" class="bxa"/><text x="380" y="129" text-anchor="middle" class="tm">RxJS</text>
+          <rect x="300" y="142" width="160" height="24" rx="12" class="bxa"/><text x="380" y="159" text-anchor="middle" class="tm">@meridian/*</text>
+          <path d="M250 95 H281" class="lna" marker-end="url(#ara)"/><path d="M510 95 H479" class="lna" marker-end="url(#ara)"/>
+          <rect x="20" y="198" width="720" height="34" class="bxa"/>
+          <text x="380" y="220" text-anchor="middle" class="tm">@meridian/plugins · loader interface (catalogue and Plugin Manager never see the mechanism)</text>
+          <path d="M240 232 V252" class="ln"/><path d="M560 232 V252" class="ln dash"/>
+          <rect x="110" y="252" width="260" height="34" class="bx"/><text x="240" y="274" text-anchor="middle" class="tm">Native Federation 22.2.x  ✓</text>
+          <rect x="420" y="252" width="280" height="34" class="bxp dash"/><text x="560" y="274" text-anchor="middle" class="tm">import map + import()  (fallback)</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 4.1</b> One Angular, one CDK, one platform. Native Federation shares tsconfig path-mapped libraries, which matches the source-path layout of <a class="ref" href="#adr-002">002</a>.</figcaption>
+    </figure>
+    <dl class="specs">
+      <div><dt>Version found</dt><dd>22.2.4, the latest on 2026-10-29. Peers: <code>@angular/build ~22.2.0</code>, <code>@angular/localize ~22.2.0</code>. Uses <code>@softarc/native-federation ~4.9</code> and <code>es-module-shims ^2.8</code>.</dd></div>
+      <div><dt>When</dt><dd>Installed in Phase 8, with the version and peers re-checked then. Nothing earlier depends on it.</dd></div>
+      <div><dt><code>@angular/localize</code></dt><dd>Installed only for the peer dependency. Meridian's i18n stays runtime and ICU-based, because plugins bring their own message bundles.</dd></div>
+    </dl>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Remote plugins share the host's Lookup and registries.</li>
+        <li>The federation mechanism can be swapped without touching the catalogue or the Plugin Manager.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Angular and Native Federation upgrade together (both <code>~22.2</code>).</li>
+        <li>If Native Federation lags an Angular release, the fallback loader needs a superseding ADR.</li>
+        <li>The security model (allow-listed catalogues, integrity hashes) is documented in <code>docs/guide/security.md</code>.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 005 ============================ -->
+<article class="sheet" id="adr-005">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">005</span></div>
+    <div class="tb-title"><span class="lbl">Phase 0 · Quality</span><h3>Testing strategy</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Gate</dt><dd>npm run ci</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Vitest unit tests that boot real platform modules, Playwright for anything that needs a real browser, <code>node:test</code> for tools, and one ordered CI command that must pass before a phase is done.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The specification requires Vitest (the Angular CLI default), Playwright for end-to-end tests, at least 90% coverage of <code>@meridian/core</code>, the most thorough tests on Lookup, and a green check at the end of every phase.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 830 280" role="img" aria-label="Test pyramid: unit tests with Vitest and jsdom at the base, platform tests with createTestPlatform in the middle, Playwright end-to-end at the top, and node:test tooling tests as the ground strip.">
+          <polygon points="280,20 360,90 200,90" class="bxr"/>
+          <polygon points="200,90 360,90 440,160 120,160" class="bxa"/>
+          <polygon points="120,160 440,160 520,230 40,230" class="bx"/>
+          <rect x="40" y="238" width="480" height="26" class="bxp"/>
+          <text x="280" y="78" text-anchor="middle" class="td tr">E2E</text>
+          <text x="280" y="132" text-anchor="middle" class="td tc">PLATFORM</text>
+          <text x="280" y="202" text-anchor="middle" class="td">UNIT</text>
+          <text x="280" y="256" text-anchor="middle" class="tms">tools/**/*.test.mjs · node:test</text>
+          <line x1="330" y1="62" x2="470" y2="62" class="lns"/>
+          <text x="478" y="58" class="tm">Playwright · Chromium · port 4310</text>
+          <text x="478" y="74" class="ts">docking, demo flows, axe, layout, drag geometry</text>
+          <line x1="402" y1="125" x2="500" y2="125" class="lns"/>
+          <text x="508" y="121" class="tm">createTestPlatform({ modules })</text>
+          <text x="508" y="137" class="ts">boots real modules headless, no platform mocks</text>
+          <line x1="482" y1="195" x2="540" y2="195" class="lns"/>
+          <text x="548" y="191" class="tm">Vitest · jsdom · globals</text>
+          <text x="548" y="207" class="ts">*.spec.ts next to the code, ng test per project</text>
+          <line x1="520" y1="251" x2="540" y2="251" class="lns"/>
+          <text x="548" y="255" class="ts">tooling: no extra dependencies</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 5.1</b> The test rigs. <code>@meridian/testing</code> is spec-only, which the boundary check enforces (<a class="ref" href="#adr-003">003</a>).</figcaption>
+    </figure>
+    <div>
+      <span class="lbl" style="margin-bottom:.5rem">Fig 5.2 · The quality gate, in order</span>
+      <ol class="flow mono">
+        <li><span class="st">format:check</span></li>
+        <li><span class="st">lint</span></li>
+        <li><span class="st">typecheck</span></li>
+        <li><span class="st">boundaries:selftest</span></li>
+        <li><span class="st">boundaries</span></li>
+        <li><span class="st a">test:coverage<small>core ≥ 90%</small></span></li>
+        <li><span class="st">build</span></li>
+        <li><span class="st r">e2e</span></li>
+      </ol>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Module tests exercise the real platform, so they catch integration mistakes.</li>
+        <li>A phase is complete only when the whole gate passes.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li><code>ng test</code> runs projects one after another: about 55 s for the 16 Phase 0 projects. A Vitest workspace or affected-only runs would need an ADR.</li>
+        <li>Anything jsdom lacks (layout, drag-and-drop geometry) goes to Playwright instead of being mocked.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 006 ============================ -->
+<article class="sheet" id="adr-006">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">006</span></div>
+    <div class="tb-title"><span class="lbl">Phase 0 · Code style</span><h3>Angular conventions</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Applies to</dt><dd>platform and CRM Studio alike</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Modern Angular only: standalone, zoneless, OnPush, signals, <code>inject()</code> and built-in control flow, with a lint rule behind almost every convention.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The specification requires all of these and forbids NgModules. Angular 22 already defaults to several, so the decision is mostly about what never to write.</p></div>
+    <div class="rules">
+      <div class="rule"><span class="nm">Zoneless</span><p>Angular 22's default. <code>zone.js</code> is not installed.</p><div class="ex"><div class="bad">provideZoneChangeDetection()</div></div><span class="chip">no zone.js dependency</span></div>
+      <div class="rule"><span class="nm">OnPush</span><p>The Angular 22 default, so it is never written. Opting out is forbidden.</p><div class="ex"><div class="bad">changeDetection: Eager</div></div><span class="chip lint">prefer-on-push-component-change-detection</span></div>
+      <div class="rule"><span class="nm">Standalone only</span><p>The default. Turning it off is forbidden.</p><div class="ex"><div class="bad">standalone: false</div></div><span class="chip lint">prefer-standalone</span></div>
+      <div class="rule"><span class="nm">No NgModules</span><p>Importing <code>NgModule</code> is banned outright.</p><div class="ex"><div class="bad">import { NgModule }</div></div><span class="chip lint">no-restricted-imports</span></div>
+      <div class="rule"><span class="nm">Signals</span><p><code>input()</code>, <code>output()</code>, <code>model()</code>, <code>viewChild()</code>; <code>signal</code>, <code>computed</code>, <code>linkedSignal</code>, <code>resource</code>.</p><div class="ex"><div class="ok">name = input&lt;string&gt;()</div><div class="bad">@Input() name</div></div><span class="chip lint">prefer-signals</span></div>
+      <div class="rule"><span class="nm">inject()</span><p>No constructor parameter injection.</p><div class="ex"><div class="ok">repo = inject(Repo)</div><div class="bad">constructor(private repo: Repo)</div></div><span class="chip lint">prefer-inject</span></div>
+      <div class="rule"><span class="nm">Control flow</span><p>Built-in blocks only.</p><div class="ex"><div class="ok">@if / @for / @switch</div><div class="bad">*ngIf / *ngFor</div></div><span class="chip lint">template/prefer-control-flow</span></div>
+      <div class="rule"><span class="nm">Selector prefixes</span><p><code>mp-</code> and <code>mp</code> in platform code, <code>crm-</code> and <code>crm</code> in CRM code.</p><div class="ex"><div class="ok">&lt;mp-tree-view&gt;</div></div><span class="chip lint">component-selector · directive-selector</span></div>
+      <div class="rule"><span class="nm">No unexplained any</span><p>Every <code>eslint-disable</code> must give its reason.</p><div class="ex"><div class="ok">-- reason</div></div><span class="chip lint">no-explicit-any · require-description</span></div>
+      <div class="rule"><span class="nm">No direct browser storage</span><p>Only <code>core/src/lib/storage/</code> may touch it.</p><div class="ex"><div class="ok">StorageService</div><div class="bad">localStorage.setItem</div></div><span class="chip lint">no-restricted-globals</span></div>
+      <div class="rule"><span class="nm">No direct DOM work</span><p>Only directives, and platform internals that wrap the DOM in a directive or service.</p><span class="chip">code review</span></div>
+      <div class="rule"><span class="nm">Component files</span><p>Inline templates while small, separate files past about 40 lines. <code>tree-view.ts</code> exports <code>TreeView</code>, with no <code>.component</code> suffix.</p><span class="chip">code review</span></div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>One idiom everywhere. CRM Studio uses only platform widgets, with no Angular Material.</li>
+      </ul></div>
+      <div class="cost"><h4>What it demands</h4><ul>
+        <li>Any Angular upgrade that changes a default is re-checked against this table.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

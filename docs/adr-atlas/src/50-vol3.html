@@ -1,0 +1,654 @@
+<section class="vol" id="vol-3">
+  <div class="kicker">Volume III · Sheets 017–029 · Follow-ups</div>
+  <h2>Revisions</h2>
+  <p>Thirteen smaller decisions taken once the platform was in use. Each closes a gap that an earlier sheet named, or one that users found. All but one amend an earlier sheet; none replaces one.</p>
+</section>
+
+<!-- ============================ 017 ============================ -->
+<article class="sheet" id="adr-017">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">017</span></div>
+    <div class="tb-title"><span class="lbl">Nodes · context menus</span><h3>Every node gets its standard actions</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-30</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-010">010</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The platform appends the standard actions a node supports to every context menu, in a fixed order. Nodes list only their domain actions.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Under ADR 010 a node showed exactly the actions it listed. Orders, products and folders listed none and had no menu, though they could be cut, copied, refreshed or shown in Properties. A customer showed Open twice and two Deletes; sample accounts spelled out Cut, Copy, Delete and Rename by hand. In NetBeans every node repeats the same <code>SystemAction</code>s; Meridian does it once.</p></div>
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art menu-wrap">
+          <div class="mock-menu" role="img" aria-label="Context menu anatomy: domain actions, then Cut Copy Paste, then Delete Rename, then Refresh, then Properties.">
+            <div class="grp"><div class="it"><span>Open</span></div><div class="it"><span>Export to CSV</span></div><span class="tag">node's own</span></div>
+            <div class="grp"><div class="it"><span>Cut</span><kbd>Ctrl+X</kbd></div><div class="it"><span>Copy</span><kbd>Ctrl+C</kbd></div><div class="it"><span>Paste</span><kbd>Ctrl+V</kbd></div><span class="tag">1 · clipboard</span></div>
+            <div class="grp"><div class="it"><span>Delete</span><kbd>Delete</kbd></div><div class="it"><span>Rename</span><kbd>F2</kbd></div><span class="tag">2 · edit</span></div>
+            <div class="grp"><div class="it"><span>Refresh</span><kbd>F5</kbd></div><span class="tag">3 · refresh</span></div>
+            <div class="grp"><div class="it"><span>Properties</span></div><span class="tag">4 · properties</span></div>
+          </div>
+        </div>
+        <figcaption><b>Fig 17.1</b> The groups <code>NodeActions.menuItems</code> appends, split by separators.</figcaption>
+      </figure>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: a customer's context menu"><img src="img:context-menu.png" alt="Right-click on Acme Systems: Open, Export to CSV, then Copy, then Delete and Rename, then Refresh, then Properties."></button>
+        <figcaption><b>Fig 17.2</b> A customer's menu in CRM Studio. Cut and Paste are absent because customers do not allow them.</figcaption>
+      </figure>
+    </div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Group</th><th>Shows when</th></tr></thead>
+      <tbody>
+        <tr><td>Cut, Copy</td><td>every selected node allows it (<code>canCut</code>, <code>canCopy</code>)</td></tr>
+        <tr><td>Paste</td><td>one node, while the clipboard holds nodes it accepts</td></tr>
+        <tr><td>Delete</td><td><code>canDestroy</code> on every node</td></tr>
+        <tr><td>Rename</td><td>one node with <code>canRename</code></td></tr>
+        <tr><td>Refresh</td><td>one node with children; runs <code>Node.refresh()</code> (a <code>refresh</code> option reloads a data source; <code>FilterNode</code> delegates)</td></tr>
+        <tr><td>Properties</td><td>the node has property sets; opens the Properties window</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>The same operation is always in the same place and order. An action shows once; a node that lists a standard action keeps its position for it.</li>
+        <li>Domain actions live in a folder per type (<code>Crm/Customer/Actions</code>, <code>Crm/Order/Actions</code>, <code>Crm/Customers/Actions</code>), so other modules can add to them.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Nodes cannot opt out of standard actions; they control them through capabilities, which also decide enablement.</li>
+        <li>A node that supports nothing still has no menu, because an empty menu helps no one.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 018 ============================ -->
+<article class="sheet" id="adr-018">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">018</span></div>
+    <div class="tb-title"><span class="lbl">Theming · WCAG 1.4.11</span><h3>A control border token that meets 3:1</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-013">013</a></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-028">028</a><a class="delta" href="#adr-029">029</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Split one border colour into two. <code>color-control-border</code> outlines anything a user operates and meets 3:1. <code>color-border</code> stays subtle for dividers.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The default themes' field, select and button edges fell short of WCAG 2.2 1.4.11; only high contrast met it. Darkening the one border token everywhere would make every divider in a dense workbench shout. 1.4.11 asks for 3:1 only for what identifies a control, and a line between panels identifies nothing.</p></div>
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art" style="display:grid;gap:1rem">
+          <div style="display:grid;gap:.35rem">
+            <span class="lbl">Control edge · color-control-border</span>
+            <div style="border:1px solid var(--ctl);background:var(--sheet);padding:.35rem .6rem;font-size:.9rem;max-width:18rem">Acme Foods</div>
+          </div>
+          <div style="display:grid;gap:.35rem">
+            <span class="lbl">Divider · color-border</span>
+            <div style="border-top:1px solid var(--line);padding-top:.35rem;font-size:.85rem;color:var(--ink-soft)">Panels, rows, sections, grid lines</div>
+          </div>
+          <div class="btns"><span class="chip">light #808085</span><span class="chip">dark #7c7c84</span><span class="chip">high contrast: black / white</span></div>
+        </div>
+        <figcaption><b>Fig 18.1</b> Two roles, two tokens. The control values meet 3:1 on the background, surface and chrome colours.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>Where the control border goes</h4>
+        <p>Text fields, selects, text areas, buttons, the Quick Search box, the explorer's choice view, the hover edge of property-sheet editors and pressed slide buttons.</p>
+        <p>Property-sheet editors keep a borderless resting state, as in NetBeans: the sheet's grid identifies the value cell, and the edge appears on hover and focus.</p>
+        <p><code>CONTRAST_REQUIREMENTS</code> now checks <code>color-control-border</code> at 3:1 in every theme, so <code>checkContrast</code> catches a branding that breaks it.</p>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>The default themes meet 1.4.11 for controls and keep their restrained look.</li>
+      </ul></div>
+      <div class="cost"><h4>What it demands</h4><ul>
+        <li>Every new component must choose: control border for anything operable, border for structure.</li>
+        <li>Native check boxes kept the browser's rendering, which meets 3:1 (themed later in <a class="delta" href="#adr-028">028</a>).</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 019 ============================ -->
+<article class="sheet" id="adr-019">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">019</span></div>
+    <div class="tb-title"><span class="lbl">Windows · explorer · persistence</span><h3>View parts keep state; trees keep their expansion</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-009">009</a><a class="delta" href="#adr-010">010</a></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-028">028</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Any component inside a view can save its own slice of state with the window layout, under a key. Trees use it to remember which nodes were expanded, with no code in the view.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Explorer trees forgot their expansion on every reload. NetBeans saves expanded paths in the TopComponent's state, but here a view's state is whatever <code>serializeState()</code> returns. The tree is a reusable component, and it is the one that knows what is expanded.</p></div>
+    <div class="two">
+      <div class="prose">
+        <h4>Stored view state, with parts</h4>
+        <pre class="pre">{
+  <span class="m">"meridian.viewParts"</span>: <span class="n">1</span>,
+  <span class="m">"view"</span>:  { <span class="c">/* serializeState() */</span> },
+  <span class="m">"parts"</span>: {
+    <span class="m">"explorer.tree"</span>: [
+      [<span class="s">"CRM"</span>],
+      [<span class="s">"CRM"</span>, <span class="s">"Customers"</span>],
+      [<span class="s">"CRM"</span>, <span class="s">"Customers"</span>, <span class="s">"Acme Foods"</span>]
+    ]
+  }
+}</pre>
+        <p style="font-size:.86rem;color:var(--ink-soft)">Illustrative shape. The component still gets only its own <code>view</code> state in <code>restoreState()</code>, and views without parts store exactly what they did before.</p>
+      </div>
+      <div class="prose">
+        <h4><code>ViewContext.persistPart(key, { save, restore })</code></h4>
+        <ul>
+          <li><code>restore</code> runs at once with the last state saved under the key.</li>
+          <li>The handle's <code>changed()</code> asks for a save soon (the usual debounce); <code>dispose()</code> keeps the last state for when the part registers again.</li>
+          <li>Trees and outlines save under <code>explorer.&lt;stateKey&gt;</code> (<code>tree</code>, <code>outline</code>). Two trees in a view need different keys; an empty key opts out.</li>
+          <li>A node is saved as its <b>path of names</b> below the root, because nodes are rebuilt on reload. Restored paths expand as their nodes load; gone ones are dropped.</li>
+          <li>Expansion inside a collapsed node is kept. Trees outside a window-system view save nothing.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Every explorer tree remembers its expansion for free.</li>
+        <li>Scroll positions, split sizes and sort orders can use the same mechanism.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Names identify nodes, so a renamed node or same-named siblings can restore the wrong expansion, or none. Renames were fixed in <a class="delta" href="#adr-028">028</a>.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 020 ============================ -->
+<article class="sheet" id="adr-020">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">020</span></div>
+    <div class="tb-title"><span class="lbl">ui · output · notifications · dialogs</span><h3>Large lists, notification history, dialog mnemonics</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-010">010</a><a class="delta" href="#adr-011">011</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Four gaps closed at once: the icon view and Output render only what is visible, the notification centre survives reloads, and dialog buttons get <kbd>Alt</kbd>+letter mnemonics like menus.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The icon view and Output rendered every item, so big folders and long logs were slow. The notification centre forgot everything on reload. Dialog buttons had no mnemonics while menus did.</p></div>
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 420 200" role="img" aria-label="Icon view virtualisation: tiles of fixed size form lines; only the lines inside the viewport are rendered.">
+            <g>
+              <rect x="20" y="14" width="56" height="40" class="bxp"/><rect x="86" y="14" width="56" height="40" class="bxp"/><rect x="152" y="14" width="56" height="40" class="bxp"/><rect x="218" y="14" width="56" height="40" class="bxp"/>
+              <rect x="20" y="64" width="56" height="40" class="bxa"/><rect x="86" y="64" width="56" height="40" class="bxa"/><rect x="152" y="64" width="56" height="40" class="bxa"/><rect x="218" y="64" width="56" height="40" class="bxa"/>
+              <rect x="20" y="114" width="56" height="40" class="bxa"/><rect x="86" y="114" width="56" height="40" class="bxa"/><rect x="152" y="114" width="56" height="40" class="bxa"/><rect x="218" y="114" width="56" height="40" class="bxa"/>
+              <rect x="20" y="164" width="56" height="30" class="bxp"/><rect x="86" y="164" width="56" height="30" class="bxp"/><rect x="152" y="164" width="56" height="30" class="bxp"/><rect x="218" y="164" width="56" height="30" class="bxp"/>
+            </g>
+            <rect x="12" y="58" width="270" height="102" fill="none" class="lna" style="stroke-width:3"/>
+            <text x="296" y="104" class="td tc">VIEWPORT</text><text x="296" y="120" class="ts">lines of N tiles</text><text x="296" y="136" class="ts">fixed tile size,</text><text x="296" y="152" class="ts">labels clamped to 2 lines</text>
+            <text x="296" y="36" class="ts">not rendered</text><text x="296" y="184" class="ts">not rendered</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 20.1</b> <code>VirtualViewport</code> moved to <code>@meridian/ui</code>. With <code>columns</code>, <code>TreeController</code> treats each viewport row as a line of that many tiles.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>Output renders only visible lines</h4>
+        <ul>
+          <li>Line height follows the user's font size. The current Find match is scrolled into view so it is rendered.</li>
+          <li>Following the end reacts to new output only, not to highlighting.</li>
+          <li><b>Word Wrap</b> makes heights vary. There every line stays in the DOM with <code>content-visibility: auto</code>, which skips layout and paint off screen. Measuring wrapped lines was not worth it under the 10,000-line cap.</li>
+        </ul>
+        <h4 style="margin-top:.5rem">Notification history</h4>
+        <div class="btns"><span class="chip lint">title</span><span class="chip lint">detail</span><span class="chip lint">details</span><span class="chip lint">category</span><span class="chip lint">time</span><span class="chip lint">read</span><span class="chip rv">actions ✗</span></div>
+        <p>Stored at <code>meridian.notifications/history</code>. Actions are code that belongs to the session that added them. Restored entries show no balloon; the new session's come first. It loads before it first saves, so an early notification cannot overwrite history.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <h4>Dialog mnemonics</h4>
+        <div class="btns" aria-label="Example dialog buttons with mnemonics">
+          <span class="fake-btn"><u>B</u>ack</span><span class="fake-btn def"><u>N</u>ext</span><span class="fake-btn"><u>F</u>inish</span><span class="fake-btn">Cancel</span>
+        </div>
+        <div class="btns" style="margin-top:.5rem">
+          <span class="fake-btn def"><u>Y</u>es</span><span class="fake-btn"><u>N</u>o</span><span class="fake-btn">OK</span>
+        </div>
+        <ul>
+          <li><code>&amp;</code> in a label marks the letter; <kbd>Alt</kbd> with it presses the button. <code>mpMnemonic</code> sets <code>aria-keyshortcuts</code>; <code>DialogMnemonics</code> on the dialog presses the enabled match.</li>
+          <li>Plain letters are not used, because panels have fields and type-ahead lists.</li>
+          <li>A modal dialog stops every <kbd>Alt</kbd>+letter, so the menu bar behind it never opens.</li>
+          <li>Yes, No, Back, Next, Finish, Save, Discard and Apply gain letters. OK and Cancel get none: <kbd>Enter</kbd> and <kbd>Esc</kbd> press them.</li>
+        </ul>
+      </div>
+      <div class="ledger" style="align-self:start">
+        <div class="gain"><h4>What it buys</h4><ul>
+          <li>Folders and logs of any length within the caps stay fast.</li>
+          <li>Apps get dialog mnemonics by adding <code>&amp;</code> to option labels.</li>
+        </ul></div>
+        <div class="cost"><h4>What it costs</h4><ul>
+          <li>Wrapped output is bounded by the cap, not by virtualisation.</li>
+          <li>Old error notifications and their stack traces stay in browser storage until the centre is cleared.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 021 ============================ -->
+<article class="sheet" id="adr-021">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">021</span></div>
+    <div class="tb-title"><span class="lbl">resources · windows</span><h3>Undo to saved text, editors follow renames, keyboard floating windows</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-009">009</a><a class="delta" href="#adr-012">012</a></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-028">028</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A document is unmodified whenever its text equals the last saved text, however it got there. Editors remember their file's current path, and floating windows move and resize from the keyboard.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Undoing back to the saved text left a document marked modified. A saved layout found editors by the path they were opened with, so after a rename a reload said "no longer exists". Floating windows were mouse-only.</p></div>
+    <div>
+      <span class="lbl" style="margin-bottom:.5rem">Fig 21.1 · Text compared, not undo positions</span>
+      <ol class="flow mono">
+        <li><span class="st a">"Acme"<small>saved · clean</small></span></li>
+        <li><span class="st r">"Acme Foods" •<small>typed · Savable in lookup</small></span></li>
+        <li><span class="st a">"Acme"<small>Undo · clean · Savable withdrawn</small></span></li>
+        <li><span class="st r">"Acme!" •</span></li>
+        <li><span class="st a">"Acme"<small>Backspace · clean too</small></span></li>
+      </ol>
+      <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.5rem">Simpler than tracking undo positions, and it also covers typing the text back. A save clears the modified state only if no edit arrived while writing.</p>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <h4>Editors that follow renames</h4>
+        <ul>
+          <li>Document editors save the file's <b>current path</b> in their view state and open it on restore, ahead of the view's key.</li>
+          <li>The key, and so the instance id, stays the original path, because the window system cannot re-key a view.</li>
+          <li>The editor looks for its file in <code>onViewOpened</code>, which runs after <code>restoreState</code>.</li>
+          <li>DataObjects record which file each editor shows. A new file under a path whose editor shows another file uses a new key: <code>path#2</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Floating windows from the keyboard</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <tbody>
+            <tr><td>Focus the title bar's <b>Move or Resize</b> button</td><td></td></tr>
+            <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></td><td>move 10 px</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + arrows</td><td>move 1 px</td></tr>
+            <tr><td><kbd>Shift</kbd> + arrows</td><td>resize from the bottom-right corner</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.5rem">Stays within the docking area and above the minimum size. A polite live region announces position and size. A button, not a focusable title bar, keeps a real role and name.</p>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Undo, Save and the close and exit prompts agree on what is unsaved.</li>
+        <li>Layouts survive renames and moves. Every floating-window operation has a keyboard path (WCAG 2.1.1).</li>
+      </ul></div>
+      <div class="cost"><h4>What it left</h4><ul>
+        <li>An editor tab never shown after a reload is assumed to show the file at its key until created (fixed in <a class="delta" href="#adr-028">028</a>).</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 022 ============================ -->
+<article class="sheet" id="adr-022">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">022</span></div>
+    <div class="tb-title"><span class="lbl">Developer tools</span><h3>A two-pane Contribution Inspector</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-007">007</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Rebuild the registry browser like NetBeans' System FileSystem browser: folders on the left, the selected folder's entries in a table on the right, styled only with the theme's custom properties.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Written in Phase 1 before the theme existed, the inspector printed every folder one after another with attributes as raw JSON, and ignored dark mode and high contrast. It lives in <code>@meridian/core</code>, which cannot depend on <code>@meridian/ui</code>.</p></div>
+    <figure class="fig shot">
+      <button class="zoom" type="button" aria-label="Enlarge screenshot: Contribution Inspector"><img src="img:inspector.png" alt="Contribution Inspector filtered to Menu/Customers: four entries with id, position, the contributing module crm.actions, the Actions folder each links to, lazy code, and attributes such as displayName and icon."></button>
+      <figcaption><b>Fig 22.1</b> Filtered to <code>Menu/Customers</code>: ids and links monospaced, contributors as chips, attributes as a key–value list. Messages show as <code>msg('key')</code> and functions as <code>ƒ()</code>.</figcaption>
+    </figure>
+    <dl class="specs">
+      <div><dt>Left pane</dt><dd>A <code>listbox</code> of folders with entry counts. The parent path is muted so the folder's own name stands out. Arrows, Home, End, PageUp and PageDown move.</dd></div>
+      <div><dt>Right pane</dt><dd>A table with a sticky header. It takes the focus, so the keyboard can scroll a long table.</dd></div>
+      <div><dt>One filter</dt><dd>Matches folder paths and entry ids. A folder that matches only through entries shows only those entries.</dd></div>
+      <div><dt>Contrast note</dt><dd><code>color-text-muted</code> was not checked on <code>color-selected</code>, so the selected row uses full-strength text. (The pair was added in <a class="delta" href="#adr-028">028</a>.)</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- ============================ 023 ============================ -->
+<article class="sheet" id="adr-023">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">023</span></div>
+    <div class="tb-title"><span class="lbl">Windows · sliding sides</span><h3>Minimised views slide in on hover</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-009">009</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Resting the mouse on a minimised view's button for 300 ms peeks the view in without activating it. It slides out 500 ms after the pointer leaves, unless it was used.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Minimised views slid in only on click. In NetBeans, resting the pointer is enough, and the view slides out when the pointer leaves.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 720 190" role="img" aria-label="Timeline in milliseconds: pointer enters at 0, view peeks in at 300, pointer leaves at 900, view slides out at 1400.">
+          <line x1="40" x2="690" y1="150" y2="150" class="ln" style="stroke-width:2"/>
+          <g class="ln"><line x1="40" x2="40" y1="144" y2="156"/><line x1="175" x2="175" y1="144" y2="156"/><line x1="445" x2="445" y1="144" y2="156"/><line x1="670" x2="670" y1="144" y2="156"/></g>
+          <text x="40" y="174" text-anchor="middle" class="tms">0 ms</text><text x="175" y="174" text-anchor="middle" class="tms">300</text><text x="445" y="174" text-anchor="middle" class="tms">900</text><text x="670" y="174" text-anchor="middle" class="tms">1400</text>
+          <text x="10" y="58" class="td">POINTER</text>
+          <rect x="40" y="66" width="405" height="22" class="bxp"/><text x="52" y="82" class="ts">resting on the button or the panel</text>
+          <text x="10" y="112" class="td tc">VIEW</text>
+          <rect x="175" y="118" width="495" height="22" class="bxa"/><text x="187" y="134" class="ts">slid in · not activated · focus and context unchanged</text>
+          <path d="M40 30 V146" class="lns dash"/><text x="44" y="24" class="ts">enters</text>
+          <path d="M175 30 V146" class="lna dash"/><text x="179" y="24" class="ts" style="fill:var(--cobalt)">+300 ms: peek</text>
+          <path d="M445 30 V146" class="lns dash"/><text x="449" y="24" class="ts">leaves</text>
+          <path d="M670 30 V146" class="lnr dash"/><text x="666" y="24" text-anchor="end" class="ts" style="fill:var(--rev)">+500 ms: out</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 23.1</b> A peek, to scale. <code>WindowManager.slide(id, { activate: false })</code>.</figcaption>
+    </figure>
+    <dl class="specs">
+      <div><dt>Using a peek keeps it</dt><dd>A click on its button, or focus entering the panel, activates it. From then on it stays until <kbd>Esc</kbd>, the button, or focus leaving.</dd></div>
+      <div><dt>No hover takeovers</dt><dd>A view slid in by a click or the keyboard is never replaced by resting on another button.</dd></div>
+      <div><dt>Mouse only</dt><dd>Touch and pen have no hover, so a tap is a click.</dd></div>
+    </dl>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul><li>Glancing at a minimised view no longer changes the active view or the selection.</li></ul></div>
+      <div class="cost"><h4>What it leaves alone</h4><ul><li>Keyboard and touch use are unchanged.</li></ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 024 ============================ -->
+<article class="sheet" id="adr-024">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">024</span></div>
+    <div class="tb-title"><span class="lbl">Options · Keymap</span><h3>Recording two-step shortcuts</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-013">013</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>In the Keymap editor, a second key within two seconds of the first records a chord. A shortcut that is the first step of another one is flagged as a conflict.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The key binding service has run chords such as <kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>Ctrl</kbd>+<kbd>S</kbd> since Phase 2, but Options › Keymap recorded one keystroke. Setting a chord meant editing code or <code>Keymaps/&lt;profile&gt;</code> entries.</p></div>
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art" style="display:grid;gap:.8rem">
+          <div style="display:grid;gap:.3rem"><span class="lbl">1 · First key</span>
+            <div style="border:1.5px dashed var(--cobalt);padding:.35rem .6rem;font:500 .9rem var(--mono);max-width:16rem">Ctrl+K …</div>
+            <span style="font-size:.8rem;color:var(--ink-soft)">Live region: "Ctrl+K: press a second key for a two-step shortcut, or Enter to keep it"</span></div>
+          <div style="display:grid;gap:.3rem"><span class="lbl">2a · Second key within 2 s</span>
+            <div style="border:1px solid var(--ctl);padding:.35rem .6rem;font:500 .9rem var(--mono);max-width:16rem">Ctrl+K Ctrl+S</div></div>
+          <div style="display:grid;gap:.3rem"><span class="lbl">2b · Enter, Tab, Esc, blur or 2 s pass</span>
+            <div style="border:1px solid var(--ctl);padding:.35rem .6rem;font:500 .9rem var(--mono);max-width:16rem">Ctrl+K</div></div>
+        </div>
+        <figcaption><b>Fig 24.1</b> Recording. Tab and Escape also keep their usual meaning. Lone modifiers and browser-reserved keys are ignored at either step. At most two steps, as in NetBeans.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>Overlaps are conflicts</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+          <tbody>
+            <tr><td>Keyboard Shortcuts</td><td><kbd>Ctrl+K</kbd> <kbd>Ctrl+S</kbd></td></tr>
+            <tr class="hlrow"><td>Your new binding</td><td><kbd>Ctrl+K</kbd> <span class="chip rv">Overlaps with Keyboard Shortcuts (Ctrl+K Ctrl+S)</span></td></tr>
+          </tbody>
+        </table></div>
+        <p>The first step would run its own action, so the chord could never be completed. Same-shortcut clashes were already flagged.</p>
+        <div class="ledger">
+          <div class="gain"><h4>What it buys</h4><ul><li>Every binding the platform can run can be set in the editor.</li></ul></div>
+          <div class="cost"><h4>What it costs</h4><ul><li>Pressing two shortcuts quickly to try them records a chord; the dashed border and live region make it visible, and Backspace or re-recording fixes it.</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 025 ============================ -->
+<article class="sheet" id="adr-025">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">025</span></div>
+    <div class="tb-title"><span class="lbl">resources · Source element</span><h3>Syntax highlighting</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-012">012</a></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-027">027</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>No CodeMirror, no Monaco. The plain text area stays the editor, and a coloured copy of its text lies underneath it. The text area's own text is transparent.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>NetBeans colours source through lexers per MIME type. A full code editor would bring its own keyboard model, undo, accessibility and theming, all of which the platform already has, plus a large dependency.</p></div>
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 520 250" role="img" aria-label="Two stacked layers: a transparent text area on top owns caret, selection, typing and undo; a coloured, aria-hidden copy underneath shows the colours.">
+            <g transform="translate(40 120) skewX(-25)">
+              <rect x="40" y="0" width="300" height="100" class="bxp"/>
+              <text x="60" y="34" class="tm" style="fill:var(--syn-name)">"name"<tspan style="fill:var(--ink)">: </tspan><tspan style="fill:var(--syn-str)">"Ada Knuth"</tspan><tspan style="fill:var(--ink)">,</tspan></text>
+              <text x="60" y="58" class="tm" style="fill:var(--syn-name)">"creditLimit"<tspan style="fill:var(--ink)">: </tspan><tspan style="fill:var(--syn-num)">1000</tspan><tspan style="fill:var(--ink)">,</tspan></text>
+              <text x="60" y="82" class="tm" style="fill:var(--syn-name)">"active"<tspan style="fill:var(--ink)">: </tspan><tspan style="fill:var(--syn-key)">true</tspan></text>
+            </g>
+            <g transform="translate(40 20) skewX(-25)">
+              <rect x="40" y="0" width="300" height="100" class="bxa" style="fill-opacity:.55"/>
+              <line x1="190" y1="28" x2="190" y2="46" class="ln" style="stroke-width:2"/>
+              <rect x="64" y="52" width="96" height="16" class="fa" style="fill-opacity:.25"/>
+            </g>
+            <text x="400" y="56" class="td tc">TEXT AREA</text><text x="400" y="72" class="ts">transparent text</text><text x="400" y="88" class="ts">caret · selection</text><text x="400" y="104" class="ts">typing · undo · AT</text>
+            <text x="400" y="160" class="td">COLOURED COPY</text><text x="400" y="176" class="ts">aria-hidden</text><text x="400" y="192" class="ts">follows scrolling</text><text x="400" y="208" class="ts">same layout props</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 25.1</b> Both layers share every text layout property and reserve the scroll-bar gutter, so lines wrap at the same places.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>Tokenizers per MIME type</h4>
+        <pre class="pre"><span class="m">registerHighlighters</span>({
+  mimeType: <span class="s">'application/json'</span>,
+  tokenizer: () =&gt; <span class="k">import</span>(<span class="s">'./json-tokens'</span>),
+})  <span class="c">// Editors/&lt;mime&gt;/Highlighting</span></pre>
+        <p>A tokenizer maps text to ordered, non-overlapping tokens of a few kinds: <span style="color:var(--syn-key)">keyword</span>, <span style="color:var(--syn-str)">string</span>, <span style="color:var(--syn-num)">number</span>, <span style="color:var(--syn-com)">comment</span>, <span style="color:var(--syn-name)">name</span>, punctuation, heading and emphasis. The first one along the MIME chain wins, so <code>text/x-crm-customer+json</code> gets the JSON colours. Small linear tokenizers ship for JSON, XML and Markdown, lazily loaded.</p>
+        <p>Colours are tokens (<code>color-syntax-keyword</code>, <code>-string</code>, <code>-number</code>, <code>-comment</code>, <code>-name</code>) for light, dark and both high-contrast themes, each at 4.5:1 on the surface.</p>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>No editor dependency. The editor behaves like every other text field, with the browser's caret, selection, spellcheck and assistive technology.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Colours only: no folding, bracket matching or completion. Those would need a real code editor behind the same MultiView element.</li>
+        <li>Every keystroke re-tokenizes the whole text; over 200,000 characters it stays plain. A throwing tokenizer is logged and the text shows plain.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 026 ============================ -->
+<article class="sheet" id="adr-026">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">026</span></div>
+    <div class="tb-title"><span class="lbl">Windows · a decision not to build</span><h3>No pop-out windows yet</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span> <span class="stamp hold">Not now</span></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-009">009</a><a class="delta" href="#adr-021">021</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Do not offer windows that pop out into a second browser window. In-page floating windows already move a view out of the layout, with menus, dialogs, theme and keyboard all still working.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>NetBeans can undock into an OS window. In a browser that means <code>window.open</code> and moving the view's elements into the new document. The code would keep running, but the platform assumes one document.</p></div>
+    <div>
+      <h4>What would break in a second window</h4>
+      <div class="rules">
+        <div class="rule"><span class="nm">Overlays</span><p>Menus, context menus, dialogs, tooltips and drag previews are CDK overlays attached to the main document. They would open in the main window, in the wrong place.</p></div>
+        <div class="rule"><span class="nm">Measuring</span><p>Virtual lists and floating windows use <code>ResizeObserver</code>s created in the main window, which do not see a second window resize.</p></div>
+        <div class="rule"><span class="nm">Key bindings</span><p>Global bindings listen on the main document only.</p></div>
+        <div class="rule"><span class="nm">Restore</span><p>Browsers open windows only in response to a click, so pop-outs could not come back after a reload.</p></div>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it keeps</h4><ul>
+        <li>Every window-system operation works the same for every view, with full accessibility.</li>
+      </ul></div>
+      <div class="cost"><h4>What it gives up</h4><ul>
+        <li>Users cannot put a view on a second monitor.</li>
+        <li>A future pop-out needs a CDK <code>OverlayContainer</code> and <code>ViewportRuler</code> per window, observers created from the target window, forwarded key bindings, views created with that window's injector, and a placeholder in the layout. Mark it <code>@experimental</code> until it does.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 027 ============================ -->
+<article class="sheet" id="adr-027">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">027</span></div>
+    <div class="tb-title"><span class="lbl">Source element · WCAG 2.1.2</span><h3>Tab indents in the Source editor</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-012">012</a><a class="delta" href="#adr-025">025</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Tab indents and Shift+Tab outdents, as users of a code editor expect. Escape, then Tab, leaves the editor, so keyboard users are never trapped.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>In the Source element Tab moved focus, as in any text area. Taking Tab away from focus navigation must not break WCAG 2.1.2, No Keyboard Trap.</p></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Keys</th><th>In the Source editor</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Tab</kbd></td><td>Inserts an indent at the caret, replacing a one-line selection. Across lines, indents every selected non-empty line.</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Removes one indent from the line, or from each selected line.</td></tr>
+        <tr class="hlrow"><td><kbd>Esc</kbd> then <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Moves the focus, as in CodeMirror and VS Code. The description says "Press Escape, then Tab, to leave the editor". Escape still does its other jobs, such as closing a slid-in window.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Tab</kbd> and other Tab chords</td><td>Left to the browser and the key bindings.</td></tr>
+      </tbody>
+    </table></div>
+    <dl class="specs">
+      <div><dt>The indent follows the text</dt><dd>A tab where lines are indented with tabs, otherwise the smallest leading run of spaces, and a tab for text that has no indentation yet.</dd></div>
+      <div><dt>Native history</dt><dd>Changes go through the browser's <code>insertText</code> command, so the field's Ctrl+Z and <code>input</code> events behave as for typing. Where it is missing, the text is set directly and an <code>input</code> event is sent.</dd></div>
+      <div><dt>Reusable</dt><dd><code>IndentKeys</code> (<code>textarea[mpIndentKeys]</code>) holds the behaviour for any text area.</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- ============================ 028 ============================ -->
+<article class="sheet" id="adr-028">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">028</span></div>
+    <div class="tb-title"><span class="lbl">windows · resources · explorer · ui</span><h3>Restored tabs, renamed nodes, themed check boxes</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-31</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-009">009</a><a class="delta" href="#adr-013">013</a><a class="delta" href="#adr-018">018</a><a class="delta" href="#adr-019">019</a><a class="delta" href="#adr-021">021</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A restored layout shows the right title on every tab before any component exists, binds document tabs to their files at startup, keeps renamed nodes expanded, and draws check boxes from the theme.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The most-amending sheet in the set: four gaps left by five earlier decisions, listed below.</p></div>
+    <div class="rules" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))">
+      <div class="rule">
+        <span class="nm">1 · Renamed nodes stay expanded</span>
+        <p><b>Gap:</b> trees saved only when expansion changed, so a renamed expanded node came back collapsed.</p>
+        <p><b>Fix:</b> trees also save when an expanded node, or one above it, is renamed. Still by name path (<a class="delta" href="#adr-019">019</a>).</p>
+      </div>
+      <div class="rule">
+        <span class="nm">2 · Tabs keep their presentation</span>
+        <p><b>Gap:</b> an unshown restored tab said "Document", nothing knew its file, opening the file made a second editor, and a new file at its old path took it over.</p>
+        <p><b>Fix:</b> the layout stores each view's title, tooltip and icon (<code>OpenView.presentation</code>) where they differ from the definition. <code>WindowManager.savedState(id)</code> reads an unshown view's state.</p>
+      </div>
+      <div class="rule">
+        <span class="nm">3 · Editors bound at startup</span>
+        <p>The resources module watches open views, reads each document editor's saved path (or key) and attaches that file's DataObject. The DataObject keeps title, tooltip, icon and modified marker in step for every editor.</p>
+        <p>Opening the file waits for the binding, then activates the bound editor. A new file under a bound key gets <code>path#2</code>. A file moved before its editor shows creates the component so the layout saves the new path.</p>
+      </div>
+      <div class="rule">
+        <span class="nm">4 · Themed check boxes, one more contrast pair</span>
+        <p>Global rules in <code>ThemeStyles</code> draw check boxes and radios from tokens: control border box (3:1), accent fill with accent-text mark (4.5:1), disabled colour. Forced-colours mode gets the system controls back.</p>
+        <p>Secondary text on the selection colour must meet 4.5:1. Dark theme failed at 4.05:1.</p>
+      </div>
+    </div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 620 110" role="img" aria-label="Contrast of dark-theme secondary text on the selection colour: 4.05 to 1 before, failing the 4.5 threshold; 4.65 after on the platform selection and 4.75 on CRM Studio's.">
+          <line x1="40" x2="560" y1="70" y2="70" class="ln" style="stroke-width:2"/>
+          <g class="ln"><line x1="40" x2="40" y1="64" y2="76"/><line x1="213" x2="213" y1="64" y2="76"/><line x1="387" x2="387" y1="64" y2="76"/><line x1="560" x2="560" y1="64" y2="76"/></g>
+          <text x="40" y="94" text-anchor="middle" class="tms">3.5</text><text x="213" y="94" text-anchor="middle" class="tms">4.0</text><text x="387" y="94" text-anchor="middle" class="tms">4.5</text><text x="560" y="94" text-anchor="middle" class="tms">5.0</text>
+          <rect x="387" y="20" width="173" height="62" class="fa" style="fill-opacity:.12"/>
+          <text x="473" y="16" text-anchor="middle" class="ts" style="fill:var(--cobalt)">passes AA</text>
+          <circle cx="230" cy="70" r="8" class="fr"/><text x="230" y="48" text-anchor="middle" class="tm" style="fill:var(--rev)">4.05 before</text>
+          <circle cx="439" cy="70" r="8" class="fa"/><text x="425" y="48" text-anchor="end" class="tm" style="fill:var(--cobalt)">4.65</text>
+          <circle cx="474" cy="70" r="8" class="fa" style="fill-opacity:.6"/><text x="488" y="48" class="tm" style="fill:var(--cobalt)">4.75 CRM</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 28.1</b> Dark secondary text became <code>#b4b4b9</code>: 4.65:1 on the platform selection, 4.75:1 on CRM Studio's. Drawn to scale.</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Restoring a layout shows the right names on every tab without creating components.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Document editors resolve their files at startup; with the storage provider that loads the file tree (the Files view loads it anyway).</li>
+        <li>A file moved while its editor is in the background loads the editor then.</li>
+        <li>Stored tab titles are in the language they were shown in, until the view sets its own.</li>
+        <li>Components styling their own check boxes need a more specific selector than the global rules.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 029 ============================ -->
+<article class="sheet" id="adr-029">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">029</span></div>
+    <div class="tb-title"><span class="lbl">ui · forms</span><h3>Fields size from the border box</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-11-01</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-013">013</a><a class="delta" href="#adr-018">018</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Every text-like input, select and text area measures from its border box, so <code>min-block-size: var(--mp-control-height)</code> is the field's whole height whatever its type. One form, one height.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Browsers measure a <code>&lt;select&gt;</code> from its border box but text, number and date inputs from their content box, so padding and border were added on top. The customer form had 24 px selects and 28–30 px text and date fields. Options panels, the Output find field and file templates copied the same rules.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 210" role="img" aria-label="Field heights to scale. Before: select 24 pixels, text 30, date 28. After: select, text, number and date all 24.">
+          <line x1="20" x2="620" y1="170" y2="170" class="ln" style="stroke-width:1.6"/>
+          <line x1="20" x2="620" y1="74" y2="74" class="lna dash" style="stroke-width:1.2"/>
+          <text x="620" y="68" text-anchor="end" class="tms" style="fill:var(--cobalt)">--mp-control-height = 24 px</text>
+          <text x="40" y="26" class="td tr">BEFORE</text>
+          <rect x="40" y="74" width="60" height="96" class="bxp"/><text x="70" y="126" text-anchor="middle" class="tm">24</text>
+          <rect x="120" y="50" width="60" height="120" class="bxr"/><text x="150" y="114" text-anchor="middle" class="tm">30</text>
+          <rect x="200" y="58" width="60" height="112" class="bxr"/><text x="230" y="118" text-anchor="middle" class="tm">28</text>
+          <text x="70" y="188" text-anchor="middle" class="tms">select</text><text x="150" y="188" text-anchor="middle" class="tms">text</text><text x="230" y="188" text-anchor="middle" class="tms">date</text>
+          <line x1="300" x2="300" y1="20" y2="190" class="lns dash"/>
+          <text x="340" y="26" class="td tc">AFTER</text>
+          <rect x="340" y="74" width="56" height="96" class="bxa"/><rect x="410" y="74" width="56" height="96" class="bxa"/><rect x="480" y="74" width="56" height="96" class="bxa"/><rect x="550" y="74" width="56" height="96" class="bxa"/>
+          <text x="368" y="126" text-anchor="middle" class="tm">24</text><text x="438" y="126" text-anchor="middle" class="tm">24</text><text x="508" y="126" text-anchor="middle" class="tm">24</text><text x="578" y="126" text-anchor="middle" class="tm">24</text>
+          <text x="368" y="188" text-anchor="middle" class="tms">select</text><text x="438" y="188" text-anchor="middle" class="tms">text</text><text x="508" y="188" text-anchor="middle" class="tms">number</text><text x="578" y="188" text-anchor="middle" class="tms">date</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 29.1</b> Heights in the customer form, drawn to scale (4 drawing units per CSS pixel). An end-to-end test now checks that text, select, number and date fields are one height.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="c">/* ThemeStyles, in every .mp-root and overlay */</span>
+:<span class="k">where</span>(.mp-root, overlays)
+  :<span class="k">where</span>(input<span class="c">[text-like]</span>, select, textarea) {
+  box-sizing: <span class="s">border-box</span>;
+}
+<span class="c">/* sketch, not the literal selector */</span></pre>
+      <dl class="specs">
+        <div><dt>Left alone</dt><dd>Check boxes, radio buttons, ranges, colour and file inputs.</dd></div>
+        <div><dt>Zero specificity</dt><dd><code>:where()</code> means a component that sets its own <code>box-sizing</code> keeps it. Dialog inputs and property editors that already did are unchanged.</dd></div>
+        <div><dt>Consequence</dt><dd>Text fields that were a few pixels taller than the control height are now exactly that height, and components no longer need to set <code>box-sizing</code>.</dd></div>
+      </dl>
+    </div>
+  </div>
+</article>

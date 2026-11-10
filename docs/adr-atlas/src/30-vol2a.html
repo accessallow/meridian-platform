@@ -1,0 +1,621 @@
+<section class="vol" id="vol-2">
+  <div class="kicker">Volume II · Sheets 007–016 · Phases 1–10</div>
+  <h2>The platform, phase by phase</h2>
+  <p>One sheet per build phase. Each translates a NetBeans concept into Angular: Lookup and the layer, actions, TopComponents, Nodes, dialogs, DataObjects, options, the update centre, and finally the CRM Studio sample and the accessibility and performance checks.</p>
+  <ol class="flow" style="margin-top:1rem" aria-label="Phases and their sheets">
+    <li><a class="st" href="#adr-007">P1 core<small>007</small></a></li>
+    <li><a class="st" href="#adr-008">P2 actions<small>008</small></a></li>
+    <li><a class="st" href="#adr-009">P3 windows<small>009</small></a></li>
+    <li><a class="st" href="#adr-010">P4 nodes<small>010</small></a></li>
+    <li><a class="st" href="#adr-011">P5 dialogs<small>011</small></a></li>
+    <li><a class="st" href="#adr-012">P6 files<small>012</small></a></li>
+    <li><a class="st" href="#adr-013">P7 options<small>013</small></a></li>
+    <li><a class="st" href="#adr-014">P8 plugins<small>014</small></a></li>
+    <li><a class="st" href="#adr-015">P9 CRM<small>015</small></a></li>
+    <li><a class="st" href="#adr-016">P10 polish<small>016</small></a></li>
+  </ol>
+</section>
+
+<!-- ============================ 007 ============================ -->
+<article class="sheet" id="adr-007">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">007</span></div>
+    <div class="tb-title"><span class="lbl">Phase 1 · @meridian/core</span><h3>Core API refinements</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-022">022</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The module system, Lookup and the contribution registry, adjusted where the specification's shapes did not fit Angular: messages are data, every lookup is reactive, registries merge by clear rules, and a failing module rolls back cleanly.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Phase 1 implements spec sections 1 to 3 plus lifecycle, storage, i18n, logging and the test harness. Some contracts had to change to work in Angular or were left open, and the spec requires an ADR whenever a name or shape changes.</p></div>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Messages: <code>msg()</code> returns data</h4>
+        <p>The spec said <code>msg()</code> "returns a signal", but descriptors call it at module top level, where there is no injection context and no platform.</p>
+        <ol class="flow mono" aria-label="Message flow">
+          <li><span class="st">msg('crm.delete')</span></li>
+          <li><span class="st">LocalizedMessage<small>plain data</small></span></li>
+          <li><span class="st a">i18n.text(ref)<small>Signal&lt;string&gt;</small></span></li>
+        </ol>
+        <p><code>MessageRef = LocalizedMessage | string</code>: a plain string is literal text. <code>format()</code> formats now, the impure <code>mpMessage</code> pipe formats in templates, and parameter values may be signals.</p>
+      </div>
+      <div class="prose">
+        <h4>Locale fallback</h4>
+        <ol class="flow mono" aria-label="Locale fallback chain">
+          <li><span class="st a">de-CH</span></li>
+          <li><span class="st">de</span></li>
+          <li><span class="st">default locale</span></li>
+          <li><span class="st">message fallback</span></li>
+          <li><span class="st r">the key</span></li>
+        </ol>
+        <p>Keys are global, prefixed with the module id by convention. When two modules define a key, the one enabled later wins with a warning, and branding's <code>setOverrides()</code> beats every module.</p>
+        <p>ICU is built into core with no dependency: <code>number</code>, <code>date</code>, <code>time</code>, <code>plural</code> (<code>=N</code>, <code>offset:</code>, <code>#</code>), <code>selectordinal</code>, <code>select</code>, nesting and apostrophe quoting.</p>
+      </div>
+    </div>
+
+    <div>
+      <h4>Lookup semantics</h4>
+      <dl class="specs">
+        <div><dt>Tokens are interned by name</dt><dd><code>capability('x')</code> always returns the same token, so a separately built plugin shares keys with the host, and <code>provides: ['x']</code> strings match.</dd></div>
+        <div><dt>Reactive by construction</dt><dd>Every <code>lookupAll</code> reads signals. <code>result(key)</code> is cached per key and notifies only when the matching set or its order changes.</dd></div>
+        <div><dt>ProxyLookup</dt><dd>An object found in several delegates appears once, at its first position. Adding an object already present merges its capabilities.</dd></div>
+        <div><dt>No global singleton</dt><dd><code>defaultLookup()</code>, <code>injectLookup()</code>, <code>lookupSignal()</code> use <code>inject()</code>, so several platforms can coexist, for example in tests.</dd></div>
+        <div><dt><code>injectLookup(key)</code></dt><dd>Throws when nothing matches. <code>{ optional: true }</code> returns <code>null</code>. <code>provideFromLookup</code> resolves once; code that must follow a replaced service uses <code>lookupSignal()</code>.</dd></div>
+        <div><dt>Services match their declared token</dt><dd>Not the implementation class, so nothing is created to answer <code>instanceof</code>. <code>supersedes</code> hides registrations by id; a service whose creation throws is logged and left out.</dd></div>
+        <div><dt><code>Lookups.forPath(folder)</code></dt><dd>Class keys match with <code>instanceof</code> (which creates instances). Capability tokens match the <code>instanceOf</code> attribute with no instance, as in NetBeans.</dd></div>
+        <div><dt>Descriptor additions</dt><dd><code>description</code> (Plugin Manager), <code>enabledByDefault</code> (so <code>crm.data.rest</code> ships off), and <code>providers</code> for the module's own injector.</dd></div>
+      </dl>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <caption class="lbl" style="text-align:left;padding-bottom:.4rem">Fig 7.1 · Registry merge: two modules contribute entry <code>export</code> to <code>Menu/File</code></caption>
+        <thead><tr><th>Layer</th><th>position</th><th>attrs</th><th>instance</th></tr></thead>
+        <tbody>
+          <tr><td>module A (enabled first)</td><td>300</td><td><code>{ label: 'Export', icon: 'save' }</code></td><td>A's loader</td></tr>
+          <tr><td>module B (enabled later)</td><td>250</td><td><code>{ label: 'Export…' }</code></td><td>B's loader</td></tr>
+          <tr class="hlrow"><td><b>merged</b></td><td><b>250</b></td><td><code>{ label: 'Export…', icon: 'save' }</code></td><td><b>B's loader</b></td></tr>
+          <tr><td>user overlay</td><td colspan="3"><code>hidden</code>, <code>order</code>, <code>added</code> links and <code>attrs</code> overrides per folder, stored at <code>meridian.registry/overlay</code>. It survives modules coming and going.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="notes" style="font-size:.86rem;color:var(--ink-soft)">Attributes merge shallowly in module order; the later contributor's position, <code>ref</code> and instance win. An entry with only <code>id</code> and <code>hidden</code> is a hiding marker. Links take the target's attributes, overridden by their own; broken or cyclic links are dropped with a warning. Order is ascending position, then contribution order, unpositioned last.</p>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Module resolution</h4>
+        <ul>
+          <li>The <b>requested</b> set is the default-enabled modules plus the user's choices (<code>meridian.modules/overrides</code>).</li>
+          <li><b>Enabling</b> pulls in regular and autoload dependencies, and autoload providers of capabilities it <code>requires</code>. <code>ModuleManager.plan()</code> previews this.</li>
+          <li><b>Disabling</b> removes every module that depends on it. A module whose required capability has no provider is refused but stays requested, and returns when a provider does.</li>
+          <li>Eager modules follow their dependencies. <code>friends</code> is enforced at resolution.</li>
+          <li>If <code>activate</code> throws, the module <b>rolls back</b> (contributions removed, injector destroyed) and its dependents are not enabled. The next change retries.</li>
+          <li>Changes are serialised. <code>ModuleDisableGuard</code>s can veto a change.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <h4>Exit sequence</h4>
+        <ol class="flow" aria-label="Exit sequence">
+          <li><span class="st">modules' <code>canExit</code><small>last enabled first</small></span></li>
+          <li><span class="st">ExitGuards</span></li>
+          <li><span class="st">disable everything</span></li>
+          <li><span class="st r">onExit</span></li>
+        </ol>
+        <p>A <code>canExit</code> that throws is logged and ignored, so a broken module cannot trap the user. <code>beforeunload</code> cannot await, so it asks only the synchronous <code>ExitGuard.hasUnsavedChanges()</code>.</p>
+        <h4 style="margin-top:.6rem">Smaller decisions</h4>
+        <ul>
+          <li><b>Preferences live in core</b>, as <code>PreferencesService.forModule(id)</code>, because <code>ModuleContext</code> needs them and core cannot depend on options. A preference is typed by its default; a stored value of another type is ignored.</li>
+          <li>A built-in <b>semver</b>, so plugins share no extra dependency.</li>
+          <li><code>StorageService.get</code> returns <b><code>unknown</code></b>; callers validate. IndexedDB uses one store keyed by <code>[namespace, key]</code>.</li>
+          <li><code>LogService</code> keeps the last 500 records in a signal and is safe inside a <code>computed</code>.</li>
+          <li><code>MeridianPlatform.start()</code> loads state, then resolves and activates modules; the shell restores the layout and calls <code>markShowing()</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Descriptors stay plain data, usable at module top level.</li>
+        <li>Everything a template or <code>computed</code> reads from Lookup or the registry is tracked.</li>
+        <li><code>expectDescriptorMatchesPackage</code> checks each library's descriptor against its <code>package.json</code>.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>The DI helpers need an injection context; outside one they fail with Angular's standard error.</li>
+        <li>Platform descriptors start minimal. Each phase picks its library's activation type and contributions.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 008 ============================ -->
+<article class="sheet" id="adr-008">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">008</span></div>
+    <div class="tb-title"><span class="lbl">Phase 2 · @meridian/actions · shell</span><h3>Actions, key bindings and the shell</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Followed by</dt><dd><a class="ref" href="#adr-013">013</a><a class="ref" href="#adr-024">024</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>An action is small metadata with lazy code inside <code>perform</code>. Menus are data rather than components, and a key press goes to the focused view first, then the nearest key scope, then the global bindings.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Phase 2 builds the action registry, context-aware and callback actions, presenters, key bindings, Quick Search, the command palette, menu bar, toolbars, status bar and <code>bootstrapMeridian</code>. Two details collided with how the Angular CDK works.</p></div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 740 240" role="img" aria-label="registerActions turns one action definition into four registry entries: the action, a Menu link, a context-menu link and a Shortcuts entry.">
+          <rect x="10" y="80" width="210" height="76" class="bxa"/>
+          <text x="115" y="106" text-anchor="middle" class="tm">defineAction({ … })</text>
+          <text x="115" y="126" text-anchor="middle" class="ts">id · category · label · icon</text>
+          <text x="115" y="142" text-anchor="middle" class="ts">context · keybinding · perform</text>
+          <path d="M220 118 H256" class="ln" marker-end="url(#ar)"/>
+          <rect x="260" y="98" width="140" height="40" class="bx"/>
+          <text x="330" y="123" text-anchor="middle" class="tm">registerActions()</text>
+          <path d="M400 118 C420 118 420 37 440 37" class="ln" marker-end="url(#ar)"/>
+          <path d="M400 118 C420 118 420 89 440 89" class="ln" marker-end="url(#ar)"/>
+          <path d="M400 118 C420 118 420 141 440 141" class="ln" marker-end="url(#ar)"/>
+          <path d="M400 118 C420 118 420 193 440 193" class="ln" marker-end="url(#ar)"/>
+          <rect x="444" y="18" width="290" height="38" class="bxa"/><text x="456" y="35" class="tm">Actions/Edit/crm.customer.delete</text><text x="456" y="50" class="ts">the action itself</text>
+          <rect x="444" y="70" width="290" height="38" class="bx"/><text x="456" y="87" class="tm">Menu/Edit  (position 330)</text><text x="456" y="102" class="ts">a link</text>
+          <rect x="444" y="122" width="290" height="38" class="bx"/><text x="456" y="139" class="tm">Loaders/text/x-customer/Actions</text><text x="456" y="154" class="ts">a link</text>
+          <rect x="444" y="174" width="290" height="38" class="bx"/><text x="456" y="191" class="tm">Shortcuts → Delete</text><text x="456" y="206" class="ts">its default key</text>
+          <text x="10" y="232" class="ts">Labels and icons are entry attributes, so menus render without running any action code.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 8.1</b> The <code>@ActionRegistration</code> / <code>@ActionReference</code> equivalent. Heavy code is imported inside <code>perform</code> and loads on first use.</figcaption>
+    </figure>
+
+    <div class="two">
+      <div>
+        <h4>Context cardinality</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>cardinality</th><th class="c">0 selected</th><th class="c">1</th><th class="c">2+</th></tr></thead>
+          <tbody>
+            <tr><td><code>one</code></td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td></tr>
+            <tr><td><code>many</code></td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+            <tr><td><code>any</code></td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.5rem">An action without a <code>context</code> is always enabled unless <code>enabledWhen</code> says otherwise. <code>enabledWhen</code>, <code>checked</code>, <code>menuItems</code> and <code>perform</code> run in the contributing module's injection context; a throwing predicate counts as <code>false</code> and is logged once.</p>
+      </div>
+      <div>
+        <h4>Who gets a key press</h4>
+        <div class="funnel">
+          <div><b>1</b>The focused view. <code>preventDefault</code> stops global handling.</div>
+          <div><b>2</b>The innermost <code>mpKeyScope</code> around the focus.</div>
+          <div><b>3</b>Global bindings: <code>Shortcuts</code> overlaid by <code>Keymaps/&lt;profile&gt;</code>.</div>
+        </div>
+        <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.5rem">Among equal candidates the last registration wins, unless only another one is enabled. Strokes are canonical (<code>Ctrl+Alt+Shift+Meta+Key</code>), letters match by physical key, <code>Mod</code> is the platform command key. <code>keys: ''</code> removes a binding.</p>
+      </div>
+    </div>
+
+    <div class="two">
+      <dl class="specs">
+        <div><dt>Callback actions</dt><dd>A view puts an <code>ActionMap</code> in its lookup; <code>GlobalActionMap</code> holds app-wide fallbacks. Enabled while a handler exists and reports itself enabled.</dd></div>
+        <div><dt>Dynamic submenus are data</dt><dd>CDK menus keyboard-navigate only items in their own template, so a presenter component inside a menu would be unreachable by keyboard. <code>menuItems()</code> becomes a submenu instead (NetBeans <code>DynamicMenuContent</code>). Custom components are allowed on toolbars via <code>data-mp-toolbar-item</code>.</dd></div>
+        <div><dt>Submenus stay open on click</dt><dd>The CDK opens on hover and toggles on click, so a click right after hovering closed it. <code>ActionMenu</code> reopens it, as desktop menus do.</dd></div>
+        <div><dt>Chords</dt><dd>Wait 3 seconds for the second key and say so in the status bar. Text fields keep plain keys; browser-reserved strokes are ignored with a warning.</dd></div>
+        <div><dt>Quick Search</dt><dd>Providers are <code>QuickSearch</code> entries (<code>instanceOf: 'meridian.QuickSearchProvider'</code>). The command palette is the same search, restricted to actions or shortcuts.</dd></div>
+        <div><dt>Shell</dt><dd><code>bootstrapMeridian()</code> installs the shell modules, then the app's (same id replaces). The splash renders at once; <code>ShellStartup</code> brands, starts, shows, then <code>markShowing()</code>. <code>MeridianErrorHandler</code> logs under <code>meridian.errors</code>.</dd></div>
+        <div><dt>Toolbars and menu bar</dt><dd>Toolbar visibility is a user-overlay attribute, so it persists and Reset Toolbars restores it. Top-level menus are <code>Menu</code> submenu entries; <kbd>Alt</kbd>+mnemonic opens one, <kbd>F10</kbd> focuses the bar.</dd></div>
+        <div><dt><code>@meridian/ui</code>, first cut</dt><dd>Tokens are CSS custom properties on <code>:root</code>, so CDK overlays under <code>&lt;body&gt;</code> are themed. Icons are SVG path data in the <code>Icons</code> folder, with no <code>innerHTML</code>. <code>StatusDisplayer</code> and <code>ContributionOutlet</code> live in core.</dd></div>
+      </dl>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: Quick Search"><img src="img:quick-search.png" alt="Quick Search for nor, with results grouped under Customers, Actions, Windows and Options."></button>
+        <figcaption><b>Fig 8.2</b> Quick Search (<kbd>Ctrl</kbd>+<kbd>I</kbd>): one box, one group per provider. Actions match by label and keywords; the options and open-window providers arrived with later phases.</figcaption>
+      </figure>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Menus and toolbars are fully keyboard reachable, following the WAI-ARIA menu and toolbar patterns.</li>
+        <li>Nothing heavy loads until an action is used.</li>
+      </ul></div>
+      <div class="cost"><h4>What it demands</h4><ul>
+        <li>Every <code>perform</code> must keep its own imports lazy; a Phase 10 test checks loaded chunks (<a class="ref" href="#adr-016">016</a>).</li>
+        <li>Keyboard-reachable custom menu content must be <code>menuItems()</code>.</li>
+        <li>Window actions (Close Others, Reset Windows, <kbd>Ctrl</kbd>+<kbd>F6</kbd>) came with Phase 3; the Keymap editor with Phase 7.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 009 ============================ -->
+<article class="sheet" id="adr-009">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">009</span></div>
+    <div class="tb-title"><span class="lbl">Phase 3 · @meridian/windows</span><h3>The window system</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-019">019</a><a class="delta" href="#adr-021">021</a><a class="delta" href="#adr-023">023</a><a class="delta" href="#adr-026">026</a><a class="delta" href="#adr-028">028</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The whole window state is one plain, immutable, serialisable value with a pure function for every operation. View components belong to the window manager, not to the mode that shows them, so they move between modes without being re-created.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Phase 3 builds TopComponents, modes, the split layout, drag-and-drop docking, sliding sides, floating windows, maximise, groups, roles and persistence. The specification rules out third-party docking libraries.</p></div>
+
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 720 400" role="img" aria-label="Default layout wireframe: left column with explorer and navigator, middle with editor above output, right column with properties, slide bars on the edges and a floating window.">
+            <rect x="10" y="10" width="700" height="380" class="bx"/>
+            <line x1="10" x2="710" y1="30" y2="30" class="lns"/><text x="20" y="24" class="tms">File  Edit  View  Customers  Window  Tools  Help</text>
+            <line x1="10" x2="710" y1="50" y2="50" class="lns"/><text x="20" y="44" class="tms">toolbars</text>
+            <line x1="10" x2="710" y1="370" y2="370" class="lns"/><text x="20" y="384" class="tms">status bar</text>
+            <rect x="10" y="50" width="16" height="320" class="bxp"/><text transform="translate(22 240) rotate(-90)" class="tms">slide-left</text>
+            <rect x="694" y="50" width="16" height="320" class="bxp"/><text transform="translate(706 240) rotate(-90)" class="tms">slide-right</text>
+            <rect x="26" y="50" width="170" height="200" class="bxa"/><text x="111" y="140" text-anchor="middle" class="td tc">EXPLORER</text><text x="111" y="158" text-anchor="middle" class="ts">Customers · Files</text>
+            <rect x="26" y="250" width="170" height="120" class="bx"/><text x="111" y="306" text-anchor="middle" class="td">NAVIGATOR</text><text x="111" y="324" text-anchor="middle" class="ts">left area</text>
+            <rect x="196" y="50" width="328" height="220" class="bx" style="stroke-width:2.2"/><text x="360" y="140" text-anchor="middle" class="td">EDITOR</text><text x="360" y="158" text-anchor="middle" class="ts">documents · always shown</text>
+            <rect x="196" y="270" width="328" height="100" class="bx"/><text x="300" y="316" text-anchor="middle" class="td">OUTPUT</text><text x="300" y="334" text-anchor="middle" class="ts">bottom area</text>
+            <rect x="524" y="50" width="170" height="320" class="bx"/><text x="609" y="110" text-anchor="middle" class="td">PROPERTIES</text><text x="609" y="128" text-anchor="middle" class="ts">right area</text>
+            <rect x="436" y="206" width="200" height="104" class="fp"/>
+            <rect x="430" y="200" width="200" height="104" class="bxr"/>
+            <line x1="430" x2="630" y1="222" y2="222" class="lnr"/><text x="440" y="216" class="tms" style="fill:var(--rev)">floating window</text>
+            <text x="530" y="262" text-anchor="middle" class="ts">in-page panel, bounds persist</text>
+            <text x="530" y="278" text-anchor="middle" class="ts">remembers where to dock back</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 9.1</b> The default layout follows each mode's <code>area</code>: left modes stack left, right modes right, and the middle holds top modes, the editors side by side, then bottom modes.</figcaption>
+      </figure>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: the workbench"><img src="img:workbench.png" alt="CRM Studio workbench: menu bar, toolbar, the Customers explorer on the left and the Welcome editor tab in the middle."></button>
+        <figcaption><b>Fig 9.2</b> The real thing: CRM Studio at startup. Empty view modes are hidden; the editor area always shows.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 720 240" role="img" aria-label="The layout tree: a horizontal root split with weights, two vertical splits and a properties mode; leaves are modes. Sliding sides and floating windows sit outside the tree.">
+            <rect x="275" y="10" width="170" height="36" class="bxa"/><text x="360" y="33" text-anchor="middle" class="tm">split · horizontal</text>
+            <path d="M310 46 L130 96" class="ln"/><path d="M360 46 V96" class="ln"/><path d="M410 46 L590 96" class="ln"/>
+            <text x="205" y="66" class="tms">0.25</text><text x="366" y="76" class="tms">0.5</text><text x="500" y="66" class="tms">0.25</text>
+            <rect x="55" y="96" width="150" height="36" class="bx"/><text x="130" y="119" text-anchor="middle" class="tm">split · vertical</text>
+            <rect x="285" y="96" width="150" height="36" class="bx"/><text x="360" y="119" text-anchor="middle" class="tm">split · vertical</text>
+            <rect x="515" y="96" width="150" height="36" class="bxp"/><text x="590" y="119" text-anchor="middle" class="tm">mode: properties</text>
+            <path d="M100 132 L65 176" class="ln"/><path d="M160 132 L195 176" class="ln"/>
+            <path d="M330 132 L300 176" class="ln"/><path d="M390 132 L420 176" class="ln"/>
+            <rect x="10" y="176" width="110" height="32" class="bxp"/><text x="65" y="197" text-anchor="middle" class="tm">explorer</text>
+            <rect x="140" y="176" width="110" height="32" class="bxp"/><text x="195" y="197" text-anchor="middle" class="tm">navigator</text>
+            <rect x="245" y="176" width="110" height="32" class="bxp"/><text x="300" y="197" text-anchor="middle" class="tm">editor</text>
+            <rect x="365" y="176" width="110" height="32" class="bxp"/><text x="420" y="197" text-anchor="middle" class="tm">output</text>
+            <rect x="500" y="160" width="210" height="64" class="bxr dash"/><text x="605" y="184" text-anchor="middle" class="ts">outside the tree</text><text x="605" y="202" text-anchor="middle" class="tms">slide-left · right · top · bottom</text><text x="605" y="216" text-anchor="middle" class="tms">floating windows</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 9.3</b> The docking area is a tree of weighted splits whose leaves are modes. Splits keep their ids even with one visible child, so a splitter's resize reaches the real tree.</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 300 220" role="img" aria-label="Drop target: dropping in a mode's centre moves the view there; dropping in an outer quarter splits the mode on that edge.">
+            <polygon points="20,20 280,20 215,65 85,65" class="bxr"/>
+            <polygon points="20,200 280,200 215,155 85,155" class="bxr"/>
+            <polygon points="20,20 85,65 85,155 20,200" class="bxr"/>
+            <polygon points="280,20 215,65 215,155 280,200" class="bxr"/>
+            <rect x="85" y="65" width="130" height="90" class="bxa"/>
+            <text x="150" y="106" text-anchor="middle" class="td tc">MOVE HERE</text><text x="150" y="122" text-anchor="middle" class="ts">centre</text>
+            <text x="150" y="46" text-anchor="middle" class="ts">split above</text>
+            <text x="150" y="184" text-anchor="middle" class="ts">split below</text>
+            <text transform="translate(57 110) rotate(-90)" text-anchor="middle" class="ts">split left</text>
+            <text transform="translate(248 110) rotate(90)" text-anchor="middle" class="ts">split right</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 9.4</b> <code>DockingService</code>'s target. Tab strips are connected CDK drop lists, so dropping on a strip reorders or moves.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="specs">
+      <div><dt>Components move, never re-create</dt><dd>Created on first show in the module's injector, attached to <code>ApplicationRef</code>, and moved between slots by <code>ViewSlot</code>. A slot's <code>ViewContainerRef</code> would destroy the view when its mode disappears.</dd></div>
+      <div><dt>ViewContext lookup</dt><dd>Merges the view's own lookup, its activated nodes and its <code>ActionMap</code>. Undo and Redo wire to <code>undoRedo</code> automatically.</dd></div>
+      <div><dt>Instance ids</dt><dd>A singleton's id is its view id; others are <code>viewId:key</code>. An explicit key always opens a separate instance, which is how clones work.</dd></div>
+      <div><dt>Synchronous context</dt><dd>The global context updates with every layout change, not in an effect, so code that activates a view sees it at once. Focus is a one-shot request (<code>takeFocus</code>).</dd></div>
+      <div><dt>Closing</dt><dd>Asks <code>canClose</code>. Disabling a module asks its open views first through a disable guard and can be vetoed.</dd></div>
+      <div><dt>Persistence</dt><dd><code>meridian.windows/layout:&lt;role&gt;</code>, debounced 300 ms. <code>persistence: 'never'</code> views are left out; <code>'always'</code> views keep state when closed. <code>openAtStartup</code> applies once per view id.</dd></div>
+      <div><dt>Groups, roles, reset</dt><dd>Groups close only views they opened. Each role has its own layout. Reset Windows rebuilds the default but keeps documents open.</dd></div>
+      <div><dt>Minimise and float</dt><dd>Minimising sends a view to the side nearest its mode's centre. Floating and minimised views remember the mode to dock back into.</dd></div>
+    </dl>
+
+    <div class="two">
+      <div>
+        <h4>Keyboard map</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>F6</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F6</kbd></td><td>cycle windows (browsers reserve <kbd>Ctrl</kbd>+<kbd>Tab</kbd>)</td></tr>
+            <tr><td><kbd>Shift</kbd>+<kbd>Esc</kbd></td><td>maximise</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd></td><td>close; add <kbd>Shift</kbd> to close all documents</td></tr>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>move between tabs; <kbd>Enter</kbd>/<kbd>Space</kbd> focus the view</td></tr>
+            <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd></td><td>reorder tabs</td></tr>
+            <tr><td>splitter: arrows, <kbd>Home</kbd>, <kbd>End</kbd></td><td>WAI-ARIA window splitter</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.4rem">Double-click maximises, middle-click closes. The tab context menu offers Close, Close Others, Close All, Close Document Windows, Maximize, Minimize, Float or Dock, Move To, Split and Clone.</p>
+      </div>
+      <div>
+        <h4>Left open, later closed</h4>
+        <div class="later">
+          <div><span class="done">Keyboard-only floating window move and resize</span><a class="delta" href="#adr-021">021</a></div>
+          <div><span class="done">Hover-to-slide for minimised views</span><a class="delta" href="#adr-023">023</a></div>
+          <div><span>A real pop-out window (Window Management API)</span><a class="delta" href="#adr-026">026</a><span class="chip rv">declined for now</span></div>
+          <div><span class="done">Expansion and view-part state with the layout</span><a class="delta" href="#adr-019">019</a></div>
+          <div><span class="done">Restored tabs show their file before they exist</span><a class="delta" href="#adr-028">028</a></div>
+        </div>
+        <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.6rem">With <code>debug: true</code>, the shell installs <code>windowsDebugModule</code> and the Contribution Inspector (<a class="ref" href="#adr-022">022</a>).</p>
+      </div>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>The layout model is testable exhaustively without a DOM. Playwright covers real drag geometry, splitter keys, sliding, floating and reloads.</li>
+      </ul></div>
+      <div class="cost"><h4>What it demands</h4><ul>
+        <li>A view component lives until its view closes or its role is switched away, so it must not assume one DOM location.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 010 ============================ -->
+<article class="sheet" id="adr-010">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">010</span></div>
+    <div class="tb-title"><span class="lbl">Phase 4 · @meridian/nodes · explorer</span><h3>Nodes, explorer views and the property sheet</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-29</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-017">017</a><a class="delta" href="#adr-019">019</a><a class="delta" href="#adr-020">020</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A node is a concrete class whose presentation is signals and whose capabilities are a lookup. Children load only when asked. One row controller powers the tree, outline, list and icon views, and selection becomes the global context with no code in the view.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>NetBeans builds Nodes on listeners, <code>PropertyChangeSupport</code>, Swing models and <code>ExplorerManager.Provider</code> lookups up the component tree. None of those translate to Angular directly.</p></div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 720 300" role="img" aria-label="Anatomy of a Node: presentation signals, a lookup, lazy children and action references around a central Node.">
+          <path d="M285 130 L250 80" class="ln"/><path d="M435 130 L470 80" class="ln"/><path d="M285 170 L250 220" class="ln"/><path d="M435 170 L470 220" class="ln"/>
+          <rect x="285" y="112" width="150" height="76" class="bxa"/>
+          <text x="360" y="142" text-anchor="middle" class="td tc">NODE</text>
+          <text x="360" y="160" text-anchor="middle" class="ts">concrete class,</text>
+          <text x="360" y="174" text-anchor="middle" class="ts">defaults everywhere</text>
+          <rect x="20" y="16" width="230" height="100" class="bx"/>
+          <text x="34" y="38" class="td">PRESENTATION = SIGNALS</text>
+          <text x="34" y="60" class="tms">name · displayName</text><text x="34" y="76" class="tms">htmlDisplayName · icon</text><text x="34" y="92" class="tms">shortDescription</text>
+          <text x="34" y="108" class="ts">views update with no listeners</text>
+          <rect x="470" y="16" width="230" height="100" class="bx"/>
+          <text x="484" y="38" class="td">LOOKUP</text>
+          <text x="484" y="60" class="tms">domain object (Customer)</text><text x="484" y="76" class="tms">capabilities (Openable…)</text>
+          <text x="484" y="98" class="ts">merged into the view's lookup</text>
+          <rect x="20" y="186" width="230" height="100" class="bx"/>
+          <text x="34" y="208" class="td">CHILDREN · LAZY</text>
+          <text x="34" y="230" class="tms">Children.LEAF</text><text x="34" y="246" class="tms">Children.array(…)</text><text x="34" y="262" class="tms">Children.create(factory)</text>
+          <text x="34" y="278" class="ts">empty until load(), on expand</text>
+          <rect x="470" y="186" width="230" height="100" class="bx"/>
+          <text x="484" y="208" class="td">ACTIONS = ActionRef[]</text>
+          <text x="484" y="230" class="tms">'crm.customer.open'</text><text x="484" y="246" class="tms">{ folder: 'Crm/…/Actions' }</text><text x="484" y="262" class="tms">null  → separator</text>
+          <text x="484" y="278" class="ts">run against the global context</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 10.1</b> Behaviour that needs state is added by overriding (<code>canRename</code>, <code>setName</code>, <code>destroy</code>, <code>canDrop</code>, <code>drop</code>…). The spec's <code>abstract class</code> would have forced a subclass for every leaf.</figcaption>
+    </figure>
+
+    <dl class="specs">
+      <div><dt><code>ChildFactory&lt;K&gt;</code></dt><dd><code>createKeys(signal)</code> returns an array, promise or <code>Subscribable</code> (Observables stream progressively). A refresh aborts the previous request. Nodes are reused by <code>keyId</code>, so selection and expansion survive.</dd></div>
+      <div><dt>Async children</dt><dd><code>async: true</code> shows "Please wait…" while keys load; failures are exposed as <code>error()</code>.</dd></div>
+      <div><dt>Parent links</dt><dd>Come from the <code>Children</code> list (a <code>WeakMap</code>), not a mutable field. Destroyed nodes are filtered everywhere.</dd></div>
+      <div><dt><code>BeanNode&lt;T&gt;</code></dt><dd>Shows a plain object through a typed schema. The bean lives in a signal and every edit replaces it immutably. <code>FilterNode</code> shares its original's signals.</dd></div>
+      <div><dt>Properties</dt><dd><code>property({ id, value, set })</code>, read-only without a setter. <code>type</code> picks the editor (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>enum</code>, <code>date</code>, <code>color</code> or a module's own); <code>PropertySet</code>s are categories.</dd></div>
+      <div><dt>Node clipboard</dt><dd><code>NodeClipboard</code> holds copied or cut nodes for Paste; their text also goes to the system clipboard where allowed.</dd></div>
+    </dl>
+
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 520 270" role="img" aria-label="Virtual viewport: a full-height spacer for ten thousand rows, with only the visible rows plus an overscan rendered.">
+            <rect x="40" y="10" width="160" height="250" class="bxp"/>
+            <g class="lns">
+              <line x1="48" x2="192" y1="80" y2="80"/><line x1="48" x2="192" y1="92" y2="92"/>
+              <line x1="48" x2="192" y1="104" y2="104"/><line x1="48" x2="192" y1="116" y2="116"/><line x1="48" x2="192" y1="128" y2="128"/><line x1="48" x2="192" y1="140" y2="140"/><line x1="48" x2="192" y1="152" y2="152"/>
+              <line x1="48" x2="192" y1="164" y2="164"/><line x1="48" x2="192" y1="176" y2="176"/>
+            </g>
+            <rect x="44" y="68" width="152" height="12" class="bxr" style="stroke-width:1"/>
+            <rect x="44" y="176" width="152" height="12" class="bxr" style="stroke-width:1"/>
+            <rect x="34" y="92" width="172" height="72" fill="none" class="lna" style="stroke-width:3"/>
+            <path d="M210 128 H262" class="lna" marker-end="url(#ara)"/>
+            <text x="268" y="124" class="td tc">VISIBLE ROWS</text><text x="268" y="140" class="ts">rendered in the DOM</text>
+            <path d="M200 74 H262" class="lnr"/><text x="268" y="78" class="ts">overscan above</text>
+            <path d="M200 182 H262" class="lnr"/><text x="268" y="186" class="ts">overscan below</text>
+            <path d="M120 260 V266" class="ln"/>
+            <text x="268" y="236" class="td">FULL-HEIGHT SPACER</text><text x="268" y="252" class="ts">10,000 rows × fixed row height</text>
+            <path d="M200 240 H262" class="ln"/>
+          </svg>
+        </div>
+        <figcaption><b>Fig 10.2</b> Meridian's own <code>VirtualViewport</code>. CDK virtual scroll measures layout that jsdom lacks, cannot scroll to an index for <code>aria-activedescendant</code>, and has no offset for a sticky outline header.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>One row controller, four views</h4>
+        <p><code>TreeController</code> is an internal composition object, not a base class. It implements rows, expansion, selection, keyboard navigation and type-ahead, in-place rename, drag and drop, context menus and preferred actions.</p>
+        <div class="rules" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div class="rule"><span class="nm">tree</span><p><code>tree</code> / <code>treeitem</code> with levels and positions</p></div>
+          <div class="rule"><span class="nm">outline</span><p><code>treegrid</code>, sortable columns with <code>aria-sort</code></p></div>
+          <div class="rule"><span class="nm">list</span><p><code>listbox</code></p></div>
+          <div class="rule"><span class="nm">icon</span><p><code>listbox</code> of tiles (virtual since <a class="ref" href="#adr-020">020</a>)</p></div>
+        </div>
+        <p>The container owns the focus and points at the row with <code>aria-activedescendant</code>: one Tab stop per view. Every pointer action has a key (arrows, <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>Shift</kbd>+<kbd>F10</kbd>, <kbd>F2</kbd>); Cut and Paste are the keyboard alternative to dragging (WCAG 2.5.7).</p>
+      </div>
+    </div>
+
+    <div class="two">
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 440 120" role="img" aria-label="Row drop zones: the top edge drops before the row, the middle drops into it, the bottom edge drops after it.">
+            <rect x="20" y="20" width="260" height="14" class="bxr"/>
+            <rect x="20" y="34" width="260" height="52" class="bxa"/>
+            <rect x="20" y="86" width="260" height="14" class="bxr"/>
+            <text x="150" y="65" text-anchor="middle" class="tm">Acme Foods</text>
+            <text x="296" y="31" class="ts">edge: drop before</text>
+            <text x="296" y="64" class="ts">middle: drop into</text>
+            <text x="296" y="97" class="ts">edge: drop after</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 10.3</b> Native HTML5 drag and drop, because rows move between virtualised views. <kbd>Ctrl</kbd> copies, a node never drops into its own subtree, and the target decides with <code>canDrop</code>.</figcaption>
+      </figure>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: the outline view"><img src="img:outline.png" alt="The Customers explorer as an outline view with Name, Segment and City columns, beside the Properties sheet grouped into General, Contact and Sales."></button>
+        <figcaption><b>Fig 10.4</b> The outline view sorts siblings at every level: numbers, dates and booleans naturally, text with numeric collation, empty values last.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h4>ExplorerManager and the property sheet</h4>
+        <ul>
+          <li><b>Element injectors replace <code>ExplorerManager.Provider</code>.</b> Put <code>ExplorerManager</code> in a component's <code>providers</code>; descendant views inject it. It holds <code>rootContext</code>, <code>exploredContext</code> and <code>selectedNodes</code>, with vetoable selection.</li>
+          <li>Inside a view it writes selection to <code>ViewContext.activatedNodes</code> synchronously and installs Delete, Rename, Copy, Cut, Paste, Refresh and Select All handlers. Rename and Select All act in the last-focused explorer view.</li>
+          <li><b>Shared properties.</b> With several nodes, the sheet shows the properties they share. Mixed values read "(different values)" or an indeterminate box; a change applies to every node.</li>
+          <li><b>Editors are the <code>PropertyEditors</code> folder</b>, keyed by type. Registering the same type later replaces a built-in. The contract is one input, <code>context</code>, with value, <code>mixed</code>, <code>readOnly</code>, label ids, <code>commit()</code> and <code>invalid()</code>. <code>customEditor</code> adds a "…" dialog.</li>
+          <li><b>Properties and Navigator views</b> follow the global context but keep their content while they are themselves active (<code>linkedSignal</code>), as NetBeans does. Navigator panels match on <code>contextType</code>.</li>
+        </ul>
+      </div>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: selection drives Properties and Navigator"><img src="img:selection.png" alt="Ada Knuth selected in the Customers tree; the Properties sheet shows her fields and the Navigator lists her five orders."></button>
+        <figcaption><b>Fig 10.5</b> Selection in the explorer becomes the global context that Properties and the Navigator follow.</figcaption>
+      </figure>
+    </div>
+
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Explorer views work inside and outside the window system.</li>
+        <li>Only visible rows render. Flattening is linear in expanded rows, fine for 10,000 nodes (unit and Playwright tests).</li>
+        <li>Opt-in: the shell does not install <code>nodesModule</code> or <code>explorerModule</code>; apps add them.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Rows are fixed-height; variable heights would need measuring.</li>
+        <li>Outline cells are read-only (edit in the property sheet).</li>
+        <li><code>htmlDisplayName</code> relies on Angular's sanitiser, not a NetBeans tag whitelist.</li>
+        <li><s>Delete did not confirm</s> (<a class="delta" href="#adr-011">011</a>); <s>expansion was not persisted</s> (<a class="delta" href="#adr-019">019</a>).</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 011 ============================ -->
+<article class="sheet" id="adr-011">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">011</span></div>
+    <div class="tb-title"><span class="lbl">Phase 5 · dialogs · progress · output · notifications</span><h3>Dialogs, wizards, progress, output and notifications</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-10-30</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Revised by</dt><dd><a class="delta" href="#adr-020">020</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Five application-wide services (<code>providedIn: 'root'</code>) that work even before their modules are enabled. Dialog descriptors are classes with signals, dialogs resolve with a plain string, wizards own no data, and long work runs behind cancellable progress handles.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>NetBeans builds these on Swing dialogs, <code>ChangeListener</code>s on wizard panels, <code>RequestProcessor</code> and <code>InputOutput</code> streams. Errors can be reported early in startup, before any module is ready.</p></div>
+
+    <div class="tiles" aria-label="The five services">
+      <div><b style="font-size:1.25rem">DialogDisplayer</b><span>notify · runWizard</span></div>
+      <div><b style="font-size:1.25rem">WizardService</b><span>registered wizards</span></div>
+      <div><b style="font-size:1.25rem">ProgressService</b><span>handles · run()</span></div>
+      <div><b style="font-size:1.25rem">IOProvider</b><span>Output tabs</span></div>
+      <div><b style="font-size:1.25rem">NotificationService</b><span>balloons · centre</span></div>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Dialogs</h4>
+        <pre class="pre"><span class="k">const</span> answer = <span class="k">await</span> displayer.<span class="m">notify</span>(
+  <span class="k">new</span> NotifyDescriptor.<span class="m">Confirmation</span>(<span class="s">'Delete "Acme"?'</span>,
+    { optionType: <span class="s">'yesNo'</span> }));
+<span class="c">// 'yes' | 'no' | 'closed'  (Escape)</span></pre>
+        <ul>
+          <li><b>Strings, not option objects.</b> Easier to compare and to extend with custom options.</li>
+          <li><code>title</code>, <code>message</code>, <code>valid</code> and the notification line are writable signals. Option sets: <code>ok</code>, <code>okCancel</code>, <code>yesNo</code>, <code>yesNoCancel</code>, or custom.</li>
+          <li><b>OK only when valid:</b> accepting buttons follow <code>canAccept()</code>. <code>accept</code> runs before closing; if it throws, the dialog stays open with the error, which suits server-side validation.</li>
+          <li>CDK dialogs: <code>role="dialog"</code> or <code>alertdialog</code>, focus trapped and restored, backdrop clicks ignored, <kbd>Enter</kbd> presses the default, <kbd>Esc</kbd> resolves <code>'closed'</code>. Frames load with <code>import()</code>.</li>
+        </ul>
+      </div>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: delete confirmation"><img src="img:delete-confirm.png" alt="Delete Customer dialog: Delete the customer Acme Foods and its orders? with Yes and No buttons."></button>
+        <figcaption><b>Fig 11.1</b> A confirmation through <code>DialogDisplayer</code>. The explorer's own Delete now asks "Are you sure…?" the same way; <code>confirmDelete</code> turns it off, and <code>meridian.dialogs</code> joined the explorer's dependencies.</figcaption>
+      </figure>
+    </div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 720 180" role="img" aria-label="The New wizard: Choose Template, then the chosen template's own wizard panels nested in, then an async Finish with progress.">
+          <rect x="10" y="50" width="140" height="56" class="bxa"/><text x="80" y="74" text-anchor="middle" class="td tc">CHOOSE TEMPLATE</text><text x="80" y="92" text-anchor="middle" class="ts">category · template</text>
+          <path d="M150 78 H176" class="ln" marker-end="url(#ar)"/>
+          <rect x="180" y="26" width="360" height="104" class="bxr dash"/>
+          <text x="192" y="44" class="ts" style="fill:var(--rev)">the template's own wizard, nested in</text>
+          <rect x="196" y="56" width="100" height="56" class="bx"/><text x="246" y="88" text-anchor="middle" class="tm">Name</text>
+          <rect x="316" y="56" width="100" height="56" class="bx"/><text x="366" y="88" text-anchor="middle" class="tm">Location</text>
+          <rect x="436" y="56" width="90" height="56" class="bxp"/><text x="481" y="88" text-anchor="middle" class="tm">…</text>
+          <path d="M296 84 H312" class="ln" marker-end="url(#ar)"/><path d="M416 84 H432" class="ln" marker-end="url(#ar)"/>
+          <path d="M540 78 H566" class="ln" marker-end="url(#ar)"/>
+          <rect x="570" y="50" width="140" height="56" class="bx" style="stroke-width:2.2"/><text x="640" y="74" text-anchor="middle" class="td">FINISH</text><text x="640" y="92" text-anchor="middle" class="ts">async · progress · abort</text>
+          <text x="10" y="158" class="ts">Next needs the current panel valid. Finish needs every panel valid, on the last panel or one marked finishable.</text>
+          <text x="10" y="174" class="ts">The panel list is a function of signals, so it branches; panels are matched by id and keep their component and focus.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 11.2</b> File › New… (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd>, because <kbd>Ctrl</kbd>+<kbd>N</kbd> is reserved) works like NetBeans' New File wizard. Wizard data lives in the caller's signals, passed to panels as <code>inputs</code>. An error in Finish keeps the wizard open; Cancel aborts.</figcaption>
+    </figure>
+
+    <div class="two">
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: the New wizard"><img src="img:wizard.png" alt="The New Customer wizard: steps Customer Type, Company, Contact and Credit, with Back, Next, Finish and Cancel buttons."></button>
+        <figcaption><b>Fig 11.3</b> The New Customer wizard. "A business" or "A person" changes the steps that follow, because the panel list reads signals. Factories run in the contributing module's injection context and may <code>inject()</code>.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>Progress and background work</h4>
+        <ul>
+          <li><code>createHandle(name, { cancellable })</code>: signals for name, message, total (<code>null</code> while indeterminate), done, fraction and state. Cancel aborts its <code>AbortSignal</code> with an <code>AbortError</code>.</li>
+          <li>The status-bar indicator (<code>StatusBar/Right</code>, 9000) shows the latest task and a count; a click lists every task with its own Cancel.</li>
+          <li><code>TaskRunner</code> is a plain class, so each user owns its queue: <code>post(work, { signal, delayMs })</code> and a debounced, re-schedulable <code>create(work)</code>.</li>
+          <li><code>runInWorker(fn, args)</code> runs a self-contained function in a <code>blob:</code> worker, terminated on abort. No build step, but it cannot close over anything and the CSP must allow <code>worker-src blob:</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h4>Output window</h4>
+        <pre class="pre" role="img" aria-label="Sample Output tab with coloured ANSI text and a hyperlink"><span class="b">Export</span>  <span class="c">── tab per InputOutput</span>
+Exporting 200 customers…
+<span class="ok">✓ Wrote /CRM/export.csv</span>  <span class="lnk">Open</span>
+<span class="bad">3 rows skipped: missing e-mail</span>
+<span class="c">bounded buffer · 10,000 lines · role="log"</span></pre>
+        <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.5rem">ANSI subset: reset, bold, normal intensity, 16 foreground colours and the default; other escapes are stripped and style carries over per stream. Links are buttons. Clear, Wrap Lines, Close Tab and Find (<kbd>Ctrl</kbd>+<kbd>F</kbd>) with match count; it sticks to the bottom until the user scrolls up.</p>
+      </div>
+      <div>
+        <h4>Notification priorities</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>priority</th><th class="c">centre</th><th class="c">balloon</th><th>balloon hides</th></tr></thead>
+          <tbody>
+            <tr><td><code>low</code></td><td class="c yes">✓</td><td class="c nil">—</td><td class="nil">—</td></tr>
+            <tr><td><code>normal</code></td><td class="c yes">✓</td><td class="c yes">✓</td><td>after its timeout</td></tr>
+            <tr><td><code>high</code></td><td class="c yes">✓</td><td class="c yes">✓</td><td>only when dismissed</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:.86rem;color:var(--ink-soft);margin-top:.5rem">Balloons pause while hovered or focused (WCAG 2.2.1). The bell (<code>StatusBar/Right</code>, 9100) shows unread count and opens the centre: the last 100, with actions, details and Clear All. Errors logged under <code>meridian.errors</code> become "Unexpected exception" notifications through a replaceable log sink.</p>
+      </div>
+    </div>
+    <figure class="fig shot">
+      <button class="zoom" type="button" aria-label="Enlarge screenshot: notifications"><img src="img:notifications.png" alt="The notification centre showing Export finished: 200 customers written to the Output tab Export, with a Show Output action, above the Output window."></button>
+      <figcaption><b>Fig 11.4</b> The notification centre after an export, with a Show Output action, and the Output tab "Export" below. History survives reloads since <a class="ref" href="#adr-020">020</a>, without its actions.</figcaption>
+    </figure>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>All services work without their modules, with no UI; the modules can be disabled.</li>
+        <li>"Customize Toolbars" can be built on <code>DialogDescriptor</code> (done in <a class="ref" href="#adr-013">013</a>).</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Without the shell's status bar there are no balloons, though notifications still reach the service.</li>
+        <li>Output Find searches only the 10,000 kept lines.</li>
+        <li>Bigger worker code needs a bundled worker file with <code>TaskRunner</code>.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

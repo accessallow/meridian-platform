@@ -1,0 +1,555 @@
+<!-- ============================ CH 5 ============================ -->
+<article class="sheet" id="ch-5">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">5</span></div>
+    <div class="tb-title"><span class="lbl">Trees, tables, properties, the Navigator</span><h3>Nodes and explorer views</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>nodes-and-explorer.md</dd></div>
+      <div><dt>Uses</dt><dd>nodes · explorer</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-010">010</a><a class="ref" href="../adr-atlas/index.html#adr-017">017</a><a class="ref" href="../adr-atlas/index.html#adr-019">019</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Nodes present objects in trees, lists and tables; explorer views show them; the property sheet edits them. This is the NetBeans Nodes and Explorer API.</p>
+    <div class="two">
+      <div class="prose">
+        <h4>Nodes</h4>
+<!--CODE ts
+const folder = new Node({
+  displayName: 'Customers',
+  icon: 'users',
+  children: Children.create(new CustomerKeys(repository), { async: true }),
+  actions: [`meridian.${CallbackKeys.paste}`],
+});
+-->
+        <ul>
+          <li>Presentation (<code>name</code>, <code>displayName</code>, <code>htmlDisplayName</code>, <code>icon</code>, <code>shortDescription</code>) is signals: set them and every view updates.</li>
+          <li><code>lookup</code> carries the domain object and its capabilities; the selection puts it in the global context.</li>
+          <li>Override <code>canRename</code>/<code>setName</code>, <code>canDestroy</code>/<code>destroy</code>, <code>canCopy</code>, <code>canCut</code>, <code>canDrop</code>/<code>drop</code> and <code>refresh</code>. <code>new Node({ refresh })</code> reloads a data source on Refresh instead of only recomputing the children.</li>
+          <li><code>actions</code> are the node's own: action ids, <code>null</code> separators or <code>{ folder: 'Some/Actions' }</code>, so other modules can add to the menu. Put domain actions in a folder per object type.</li>
+        </ul>
+      </div>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: a customer's context menu"><img src="img:context-menu.png" alt="Right-click on Acme Systems in the Customers tree: Open and Export to CSV, then Copy, Delete, Rename, Refresh and Properties."></button>
+        <figcaption><b>Fig 5.1</b> The context menu ends with the standard actions that apply (ADR 017): Cut, Copy and Paste; Delete and Rename; Refresh; Properties. They follow the node's capabilities, so do not list them yourself. Each shows once.</figcaption>
+      </figure>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <h4>Children</h4>
+        <ol class="flow mono">
+          <li><span class="st">Children.LEAF</span></li>
+          <li><span class="st">Children.array(a, b)<small>mutable</small></span></li>
+          <li><span class="st a">Children.create(factory, { async })</span></li>
+        </ol>
+        <p>A <code>ChildFactory&lt;K&gt;</code> returns keys from <code>createKeys(signal)</code> (an array, a promise, or a stream, for example from an <code>effect</code>) and builds a node per key. Nodes are reused by <code>keyId</code>, so selection and expansion survive refreshes.</p>
+        <p class="callout">Children load when a view expands the node (<code>children.load()</code>), never in a <code>computed</code>.</p>
+      </div>
+      <div class="prose">
+        <h4>Beans</h4>
+        <p><code>BeanNode&lt;T&gt;</code> shows a plain object through a typed schema: categories, display names, enum options, <code>validate</code>, read-only fields. Edits replace the bean immutably and call <code>onChange</code>.</p>
+<!--CODE ts
+new BeanNode(customerSignal, { nameKey: 'name', token: Customer, properties: [
+  { key: 'name', displayName: 'Name' },
+  { key: 'creditLimit', displayName: 'Credit limit', validate: (v) => { if (v < 0) throw … } },
+]}, { onChange: (c) => repository.saveCustomer(c as Customer).then(() => undefined) });
+-->
+      </div>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <h4>Explorer views</h4>
+        <p>Provide an <code>ExplorerManager</code> in the component; every explorer view inside shares its selection.</p>
+<!--CODE ts customers-explorer.ts
+@Component({
+  providers: [ExplorerManager],
+  imports: [TreeView, PropertySheet],
+  template: `<mp-tree-view label="Customers" /> <mp-property-sheet />`,
+})
+export class CustomersExplorer {
+  constructor() {
+    inject(ExplorerManager).setRootContext(root);
+  }
+}
+-->
+        <div class="chips"><span class="chip lint big">mp-tree-view</span><span class="chip lint big">mp-outline-view</span><span class="chip lint big">mp-list-view</span><span class="chip lint big">mp-icon-view</span><span class="chip lint big">mp-choice-view</span></div>
+        <p>They share the selection, keyboard model, type-ahead, in-place rename (<kbd>F2</kbd>), context menus (<kbd>Shift</kbd>+<kbd>F10</kbd>), drag and drop and virtual scrolling: 10,000 nodes stay fast. The outline view is a tree-grid with sortable property columns.</p>
+      </div>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: outline view and Properties"><img src="img:outline.png" alt="The Customers explorer as an outline view with Name, Segment and City columns, beside the Properties sheet grouped into General, Contact and Sales."></button>
+        <figcaption><b>Fig 5.2</b> The outline view with the Properties view beside it, editing the selected customer.</figcaption>
+      </figure>
+    </div>
+    <dl class="specs">
+      <div><dt>Free callback actions</dt><dd>Inside a window-system view, Delete, Rename, Copy, Cut, Paste, Refresh and Select All work with no code: the manager handles them. Delete asks first (Options › General can turn that off).</dd></div>
+      <div><dt>Remembered expansion</dt><dd>Tree and outline views remember their expanded nodes across reloads (ADR 019). Give each tree in a view its own <code>stateKey</code>, or <code>stateKey=""</code> to opt out.</dd></div>
+      <div><dt>Properties</dt><dd>The standard Properties view edits the selected nodes, several at once. Register editors for your own types with <code>propertyEditors({ type: loader })</code>.</dd></div>
+      <div><dt>Navigator</dt><dd><code>navigatorPanels({ contextType: 'crm.Customer', … })</code> adds a panel for whatever object of that capability the global context holds.</dd></div>
+    </dl>
+    <div class="prose">
+      <h4>Testing</h4>
+<!--CODE ts
+createTestPlatform({
+  modules: [
+    coreModule,
+    uiModule,
+    actionsModule,
+    nodesModule,
+    windowsModule,
+    dialogsModule,
+    explorerModule,
+  ],
+  providers: [provideMeridianActions({ isMac: false }), provideMeridianWindows()],
+});
+-->
+      <p>jsdom has no layout or <code>DragEvent</code>; drag and drop and scrolling go in Playwright tests.</p>
+    </div>
+    <div class="next"><a href="#ch-6">Next stop: 6 · Actions →</a></div>
+  </div>
+</article>
+
+<!-- ============================ CH 6 ============================ -->
+<article class="sheet" id="ch-6">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">6</span></div>
+    <div class="tb-title"><span class="lbl">Context-aware and callback actions, menus, toolbars, shortcuts</span><h3>Actions</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>actions.md</dd></div>
+      <div><dt>Uses</dt><dd>@meridian/actions</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-008">008</a><a class="ref" href="../adr-atlas/index.html#adr-024">024</a></dd></div>
+      <div><dt>Branch</dt><dd><a class="ref" href="#ref-keyboard">Keyboard</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Actions are commands with a name, icon, shortcut and enablement, placed in menus, toolbars, context menus and Quick Search through the registry.</p>
+    <div class="prose" style="max-width:none">
+      <h4>Context-aware actions</h4>
+<!--CODE ts export-customers.ts
+export const exportCustomersAction = defineAction<Customer>({
+  id: 'crm.customer.export',
+  category: 'Customers',
+  displayName: '&Export to CSV', // & marks the mnemonic
+  icon: 'arrow-down',
+  context: { key: Customer, cardinality: 'many' }, // enabled while ≥ 1 Customer is selected
+  references: [
+    { path: 'Menu/Customers', position: 400 },
+    { path: 'Toolbars/CRM', position: 200 },
+    { path: 'Crm/Customer/Actions', position: 200 }, // the customer nodes' context menu
+  ],
+  perform: (customers) => {
+    const injector = inject(Injector); // perform runs in the module's injector
+    return import('./tasks').then((m) => m.exportCustomers(injector, customers));
+  },
+});
+// layer: registerActions(exportCustomersAction)
+-->
+    </div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 210" role="img" aria-label="One action definition appears in four places: the Customers menu, the CRM toolbar, the customer context menu and Quick Search.">
+          <rect x="10" y="70" width="220" height="70" class="bxa"/>
+          <text x="120" y="98" text-anchor="middle" class="tm">crm.customer.export</text>
+          <text x="120" y="118" text-anchor="middle" class="ts">&amp;Export to CSV · arrow-down</text>
+          <path d="M230 105 C260 105 260 30 296 30" class="ln" marker-end="url(#ar)"/>
+          <path d="M230 105 C260 105 260 80 296 80" class="ln" marker-end="url(#ar)"/>
+          <path d="M230 105 C260 105 260 130 296 130" class="ln" marker-end="url(#ar)"/>
+          <path d="M230 105 C260 105 260 180 296 180" class="lna dash" marker-end="url(#ara)"/>
+          <rect x="300" y="12" width="450" height="36" class="bx"/><text x="312" y="35" class="tm">Menu/Customers · 400</text><text x="740" y="35" text-anchor="end" class="ts">Customers › Export to CSV</text>
+          <rect x="300" y="62" width="450" height="36" class="bx"/><text x="312" y="85" class="tm">Toolbars/CRM · 200</text><text x="740" y="85" text-anchor="end" class="ts">a toolbar button</text>
+          <rect x="300" y="112" width="450" height="36" class="bx"/><text x="312" y="135" class="tm">Crm/Customer/Actions · 200</text><text x="740" y="135" text-anchor="end" class="ts">right-click on a customer</text>
+          <rect x="300" y="162" width="450" height="36" class="bxp dash"/><text x="312" y="185" class="tm">QuickSearch · command palette</text><text x="740" y="185" text-anchor="end" class="ts">every action, automatically</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 6.1</b> One definition, many places. <code>cardinality</code> is <code>one</code>, <code>many</code> or <code>any</code>; <code>enabledWhen(context)</code> and <code>checked(context)</code> refine it and must read signals. Keep <code>perform</code> small and import the real work lazily. <code>menuItems(context)</code> builds dynamic submenus (View › Toolbars is one).</figcaption>
+    </figure>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Callback actions: one command, many handlers</h4>
+        <p>Their key binding and menu item are global, and the active view decides what they do.</p>
+        <div class="chips"><span class="chip big">Copy</span><span class="chip big">Cut</span><span class="chip big">Paste</span><span class="chip big">Delete</span><span class="chip big">Rename</span><span class="chip big">Find</span><span class="chip big">Undo</span><span class="chip big">Redo</span><span class="chip big">Save</span><span class="chip big">Save All</span><span class="chip big">Close</span><span class="chip big">Select All</span><span class="chip big">Refresh</span></div>
+<!--CODE ts
+inject(ViewContext).actionMap.set(CallbackKeys.save, {
+  perform: () => document.save(),
+  enabled: () => document.modified(),
+});
+-->
+        <p>Application-wide handlers go in <code>GlobalActionMap</code> (Save All does).</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 400 250" role="img" aria-label="Ctrl+S runs the Save callback action, which asks the active view's ActionMap first, then the GlobalActionMap.">
+            <rect x="140" y="10" width="120" height="36" class="bx"/><text x="200" y="33" text-anchor="middle" class="tm">Ctrl+S</text>
+            <path d="M200 46 V66" class="ln" marker-end="url(#ar)"/>
+            <rect x="110" y="70" width="180" height="36" class="bxa"/><text x="200" y="93" text-anchor="middle" class="tm">callback: save</text>
+            <path d="M200 106 V126" class="ln" marker-end="url(#ar)"/>
+            <rect x="60" y="130" width="280" height="44" class="bx"/><text x="200" y="149" text-anchor="middle" class="tm">active view's ActionMap</text><text x="200" y="165" text-anchor="middle" class="ts">the editor saves its document</text>
+            <path d="M200 174 V194" class="lns dash" marker-end="url(#ar)"/><text x="210" y="189" class="tms">none?</text>
+            <rect x="60" y="198" width="280" height="44" class="bxp"/><text x="200" y="217" text-anchor="middle" class="tm">GlobalActionMap</text><text x="200" y="233" text-anchor="middle" class="ts">application-wide fallback</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 6.2</b> Where a callback action's key press goes. Enabled only while a handler exists and says it is enabled.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Menus, toolbars and shortcuts</h4>
+        <pre class="pre" aria-label="Registry folders for menus and toolbars"><span class="m">Menu</span>                 <span class="c">submenu() entries = top-level menus</span>
+├─ <span class="m">Menu/File</span>          <span class="c">items</span>
+├─ <span class="m">Menu/Customers</span>     <span class="c">a module's own menu</span>
+<span class="m">Toolbars</span>             <span class="c">submenu() entries = toolbars</span>
+├─ <span class="m">Toolbars/CRM</span>       <span class="c">buttons</span>
+<span class="m">Shortcuts</span>            <span class="c">keybinding: 'Ctrl+Alt+C' lands here</span>
+<span class="m">Keymaps/&lt;profile&gt;</span>    <span class="c">profile overrides</span>
+<span class="m">QuickSearch</span>          <span class="c">search providers</span></pre>
+        <ul>
+          <li>Users show, hide and reorder toolbars (View › Customize Toolbars) and rebind keys in Tools › Options › Keymap. Chords work (<code>'Ctrl+K Ctrl+S'</code>).</li>
+          <li>Never bind shortcuts the browser reserves (<kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>T</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd>…); <a href="#ref-keyboard">Keyboard</a> lists the substitutes.</li>
+        </ul>
+      </div>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: Quick Search"><img src="img:quick-search.png" alt="Quick Search for nor, with results grouped under Customers, Actions, Windows and Options."></button>
+        <figcaption><b>Fig 6.3</b> Every action is found by Quick Search (<kbd>Ctrl</kbd>+<kbd>I</kbd>) and the command palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>). CRM Studio adds providers for customers.</figcaption>
+      </figure>
+    </div>
+    <div class="two">
+<!--CODE ts Quick Search provider
+QuickSearch: [
+  quickSearchProvider('crm.customers', { category: 'Customers', provider: () => CustomerSearch }),
+];
+-->
+<!--CODE ts Testing
+const actions = test.inject(ActionService);
+expect(actions.state(exportCustomersAction).enabled()).toBe(false);
+await actions.perform('crm.customer.export');
+-->
+    </div>
+    <div class="next"><a href="#ch-7">Next stop: 7 · Writing a plugin →</a></div>
+  </div>
+</article>
+
+<!-- ============================ CH 7 ============================ -->
+<article class="sheet" id="ch-7">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">7</span></div>
+    <div class="tb-title"><span class="lbl">Native Federation remotes and catalogues</span><h3>Writing a plugin</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>writing-a-plugin.md</dd></div>
+      <div><dt>Example</dt><dd>projects/crm/plugin-reports</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-004">004</a><a class="ref" href="../adr-atlas/index.html#adr-014">014</a></dd></div>
+      <div><dt>Branch</dt><dd><a class="ref" href="#ref-security">Security</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>A plugin is a module built and served separately, listed in a catalogue, and installed by users at runtime from <b>Tools › Plugins</b>: the NetBeans update centre and <code>.nbm</code>.</p>
+    <div>
+      <span class="lbl" style="margin-bottom:.5rem">Fig 7.1 · From source to a user's workbench</span>
+      <ol class="flow">
+        <li><span class="st">1 · remote project</span></li>
+        <li><span class="st">2 · export the descriptor</span></li>
+        <li><span class="st">3 · publish a catalogue<small>with an integrity hash</small></span></li>
+        <li><span class="st a">4 · allow-list it in the app</span></li>
+        <li><span class="st">5 · test it</span></li>
+        <li><span class="st r">user installs<small>Tools › Plugins</small></span></li>
+      </ol>
+    </div>
+    <ol class="steps">
+      <li><div><h4>Create a remote project</h4><p>Generate an Angular application and make it a Native Federation remote.</p>
+<!--CODE bash terminal
+npx ng generate application my-plugin --project-root=projects/acme/my-plugin --prefix=acme --ssr=false
+npx ng g @angular-architects/native-federation:init --project my-plugin --port 4320 --type remote
+-->
+        <p>Then copy <code>projects/crm/plugin-reports/federation.config.mjs</code>. What matters:</p>
+<!--CODE js federation.config.mjs
+export default withNativeFederation({
+  name: 'acme-my-plugin',
+  exposes: { './plugin': './projects/acme/my-plugin/src/plugin.ts' },
+  shared: shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
+  sharedMappings: mappingsFromWorkspace({ singleton: true })
+    .filter(['@meridian/*', '@crm/*'])
+    .get(),
+  features: { ignoreUnusedDeps: true, integrityHashes: true },
+});
+-->
+        <p>Everything is a <b>shared singleton</b>: the plugin runs on the host's Angular and the host's <code>@meridian/*</code> instances, so it sees the same Lookup, registry and services.</p>
+      </div></li>
+      <li><div><h4>Export the module descriptor</h4>
+<!--CODE ts src/plugin.ts
+export const plugin = defineModule({
+  id: 'acme.myplugin',
+  displayName: 'My Plugin',
+  version: '1.0.0',
+  dependencies: { 'meridian.core': '^0.1.0', 'meridian.windows': '^0.1.0' },
+  layer: registerViews({ id: 'acme.myplugin.view', component: () => import('./view').then((m) => m.MyView), … }),
+});
+-->
+        <p>A plugin can contribute anything a bundled module can: views, actions, menus, options panels, roles, Quick Search providers, MultiView elements on another module's file types, services. Keep contributions lazy so installing is cheap.</p>
+      </div></li>
+      <li><div><h4>Publish a catalogue</h4>
+        <div class="two">
+<!--CODE json catalog.json
+{
+  "plugins": [
+    {
+      "id": "acme.myplugin",
+      "version": "1.0.0",
+      "displayName": "My Plugin",
+      "description": "What it does.",
+      "provider": "Acme",
+      "licence": { "name": "MIT", "text": "…" },
+      "dependencies": { "meridian.core": "^0.1.0", "meridian.windows": "^0.1.0" },
+      "remoteEntry": "my-plugin/remoteEntry.json",
+      "exposedModule": "./plugin",
+      "integrity": "sha384-…"
+    }
+  ]
+}
+-->
+          <ul>
+            <li><code>remoteEntry</code> must be on the catalogue's origin.</li>
+            <li><code>integrity</code> is the SRI hash of the built <code>remoteEntry.json</code>. Compute it in your release pipeline; <code>tools/plugin-server.mjs</code> shows how.</li>
+            <li><code>id</code>, <code>version</code> and <code>dependencies</code> must match the descriptor.</li>
+          </ul>
+        </div>
+      </div></li>
+      <li><div><h4>Allow the catalogue in the application</h4>
+<!--CODE ts
+bootstrapMeridian({ catalogs: ['https://plugins.acme.com/catalog.json'], … });
+-->
+        <p>The host passes its federation runtime to the plugin loader (see <code>projects/crm/app/src/main.ts</code>).</p>
+      </div></li>
+      <li><div><h4>Test it</h4>
+        <ul>
+          <li>Unit-test the plugin's components like any module, with <code>createTestPlatform</code>.</li>
+          <li>End to end, serve it next to the host (Playwright can start both) and install it from the Plugin Manager, as <code>e2e/plugins.spec.ts</code> does.</li>
+        </ul>
+      </div></li>
+    </ol>
+    <div class="two">
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: installing a plugin"><img src="img:plugin-install.png" alt="The Plugins view's Available tab lists CRM Reports 0.1.0, and the Install CRM Reports wizard shows the Plugins to Install step before Licence Agreements."></button>
+        <figcaption><b>Fig 7.2</b> What users get: Install with a dependency preview and the licence.</figcaption>
+      </figure>
+      <div class="prose">
+        <h4>What users get</h4>
+        <div class="chips"><span class="chip lint big">Install</span><span class="chip lint big">Enable</span><span class="chip lint big">Disable</span><span class="chip lint big">Update</span><span class="chip lint big">Uninstall</span></div>
+        <p>All without a page reload. Installed plugins load again at every startup.</p>
+        <p class="callout">Read <a href="#ref-security">Plugin security</a> before publishing a catalogue.</p>
+      </div>
+    </div>
+    <div class="next"><a href="#ch-8">Next stop: 8 · Branding →</a></div>
+  </div>
+</article>
+
+<!-- ============================ CH 8 ============================ -->
+<article class="sheet" id="ch-8">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">8</span></div>
+    <div class="tb-title"><span class="lbl">Names, icons, tokens and strings</span><h3>Branding</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>branding.md</dd></div>
+      <div><dt>Example</dt><dd>projects/crm/branding</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-013">013</a><a class="ref" href="../adr-atlas/index.html#adr-018">018</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Branding turns the platform into your product without forking platform code or strings: the NetBeans branding overlay, as one object.</p>
+<!--CODE ts acme-branding.ts
+export const ACME_BRANDING: Branding = {
+  applicationName: 'Acme Workbench',
+  version: '2.1.0',
+  tagline: 'Everything Acme in one place',
+  favicon: LOGO_URI,               // a URL or data: URI
+  splashImage: LOGO_URI,
+  icons: { bell: { paths: ['…'] }, 'acme-logo': { paths: ['…'] } },
+  tokens: {
+    light: { 'color-accent': '#7b3fb3', 'color-focus': '#7b3fb3' },
+    dark: { 'color-accent': '#c39be8' },
+  },
+  messages: { en: { 'meridian.notifications.none': 'Nothing new.' } },
+};
+
+bootstrapMeridian({ branding: ACME_BRANDING, … });
+-->
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 330" role="img" aria-label="Where each Branding field shows up: application name in the window title and About, favicon in the browser tab, splash image at startup, icons in the registry, tokens in accent colours, messages in any string.">
+          <rect x="190" y="20" width="380" height="270" rx="6" class="bx" style="stroke-width:2"/>
+          <rect x="190" y="20" width="380" height="30" rx="6" class="bxp"/>
+          <rect x="204" y="28" width="150" height="18" rx="4" class="fs" style="stroke:var(--line)"/>
+          <rect x="210" y="32" width="10" height="10" style="fill:#7b3fb3"/>
+          <text x="226" y="41" class="tms" style="fill:var(--ink)">Acme Workbench</text>
+          <rect x="204" y="62" width="220" height="208" class="bxp"/>
+          <rect x="214" y="96" width="200" height="18" style="fill:#7b3fb3;fill-opacity:.22"/>
+          <text x="222" y="109" class="tms" style="fill:var(--ink)">selected row (accent)</text>
+          <rect x="214" y="72" width="70" height="18" rx="3" style="fill:#7b3fb3"/><text x="249" y="85" text-anchor="middle" class="tms" style="fill:#ffffff">OK</text>
+          <rect x="436" y="62" width="120" height="208" class="bxp"/>
+          <circle cx="496" cy="120" r="22" class="fs" style="stroke:var(--line)"/>
+          <path d="M486 124 l10 -14 l10 14 z" style="fill:#7b3fb3"/>
+          <text x="496" y="160" text-anchor="middle" class="tms">acme-logo</text>
+          <rect x="446" y="200" width="100" height="40" class="fs" style="stroke:var(--line)"/><text x="496" y="224" text-anchor="middle" class="tms">Nothing new.</text>
+          <text x="496" y="256" text-anchor="middle" class="tms">bell ▸ centre</text>
+          <!-- annotations left -->
+          <text x="10" y="40" class="tm">favicon</text><text x="10" y="56" class="ts">the page icon</text>
+          <path d="M80 36 H204" class="lnr" marker-end="url(#arr)"/>
+          <text x="10" y="92" class="tm">applicationName</text><text x="10" y="108" class="ts">window title, splash, About</text>
+          <path d="M150 88 C200 88 250 70 290 50" class="lnr" marker-end="url(#arr)"/>
+          <text x="10" y="150" class="tm">tokens</text><text x="10" y="166" class="ts">--mp-color-accent per theme</text>
+          <path d="M70 146 C150 146 180 106 208 105" class="lnr" marker-end="url(#arr)"/>
+          <text x="10" y="300" class="tm">version · tagline</text><text x="10" y="316" class="ts">splash screen, Help › About</text>
+          <!-- annotations right -->
+          <text x="600" y="122" class="tm">icons</text><text x="600" y="138" class="ts">by id: replace or add</text>
+          <path d="M596 118 H522" class="lnr" marker-end="url(#arr)"/>
+          <text x="600" y="218" class="tm">messages</text><text x="600" y="234" class="ts">any module's key, per locale</text>
+          <path d="M596 214 H550" class="lnr" marker-end="url(#arr)"/>
+          <text x="600" y="300" class="tm">splashImage</text><text x="600" y="316" class="ts">artwork while modules start</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 8.1</b> Where each field shows up, using the Acme example's purple accent. Override only what you need; the user's theme choice (Options › Appearance) still applies.</figcaption>
+    </figure>
+    <div class="two">
+      <div class="prose">
+        <h4>Design tokens</h4>
+        <p>Tokens are data in <code>@meridian/ui</code> (<code>tokens.ts</code>): spacing, radius, font, and colours for light, dark, high-contrast light and high-contrast dark. Check your colours with the built-in contrast check, as CRM Studio's tests do:</p>
+<!--CODE ts branding.spec.ts
+expect(checkContrast({ ...LIGHT_TOKENS, ...ACME_BRANDING.tokens?.light })).toEqual([]);
+expect(checkContrast({ ...DARK_TOKENS, ...ACME_BRANDING.tokens?.dark })).toEqual([]);
+-->
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Checked pair (WCAG 2.2 AA)</th><th>Floor</th></tr></thead>
+          <tbody>
+            <tr><td>Text on every surface</td><td>4.5:1</td></tr>
+            <tr><td>Focus indicators</td><td>3:1</td></tr>
+            <tr><td>Control borders (<code>color-control-border</code>)</td><td>3:1</td></tr>
+            <tr><td>Dividers (<code>color-border</code>)</td><td class="nil">may stay subtle (ADR 018)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <figure class="fig shot">
+        <button class="zoom" type="button" aria-label="Enlarge screenshot: CRM Studio branded, dark theme"><img src="img:dark.png" alt="CRM Studio in the dark theme with its teal branding: the Sales Dashboard's tiles and teal bar charts."></button>
+        <figcaption><b>Fig 8.2</b> CRM Studio's own branding: a teal accent for both themes, an SVG logo and two string overrides, with no platform change.</figcaption>
+      </figure>
+    </div>
+    <dl class="specs">
+      <div><dt>Messages</dt><dd>Every platform string is a message key with an English bundle. Find a key in the module's <code>i18n/messages.en.ts</code> and override it in <code>messages</code>. Add locales the same way; users switch them in Options › General.</dd></div>
+      <div><dt>Icons</dt><dd>24×24 stroke paths in the <code>Icons</code> registry folder. A branding icon wins over a module's icon with the same id. Modules can also contribute icons through their layer, as <code>crm.branding</code> does.</dd></div>
+    </dl>
+    <div class="next"><a href="#ch-9">Next stop: 9 · NetBeans → Meridian →</a></div>
+  </div>
+</article>
+
+<!-- ============================ CH 9 ============================ -->
+<article class="sheet" id="ch-9">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">9</span></div>
+    <div class="tb-title"><span class="lbl">The concept map</span><h3>NetBeans → Meridian</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>netbeans-mapping.md</dd></div>
+      <div><dt>Entries</dt><dd>46 concepts in 6 groups</dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Meridian keeps the NetBeans concepts and drops the Swing APIs: typed descriptors instead of XML, signals instead of listeners, composition instead of inheritance.</p>
+    <div class="rules" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))">
+      <div class="rule"><span class="nm">No XML, no annotation processors</span><p>Descriptors are TypeScript objects checked by the compiler; layers are plain data plus lazy <code>import()</code>s.</p></div>
+      <div class="rule"><span class="nm">Signals everywhere</span><p>No listener interfaces: read a signal where you need the value and it stays current.</p></div>
+      <div class="rule"><span class="nm">Lazy by default</span><p>A view, action body, wizard or editor's code loads when it is used; a test checks the startup bundles.</p></div>
+      <div class="rule"><span class="nm">The browser is the runtime</span><p>Persistence is IndexedDB, plugins are verified ES modules from allow-listed catalogues, and reserved shortcuts have substitutes.</p></div>
+    </div>
+    <div class="two">
+      <div class="dict-group">
+        <h4>Modules and the runtime</h4>
+        <div class="dict">
+          <div class="dict-row dict-head"><span>NetBeans</span><span></span><span>Meridian</span></div>
+          <div class="dict-row"><span>Module, <code>manifest.mf</code></span><span class="arw">→</span><span><code>defineModule({ id, version, dependencies, … })</code></span></div>
+          <div class="dict-row"><span><code>OpenIDE-Module-Public-Packages</code></span><span class="arw">→</span><span><code>public-api.ts</code>, enforced by <code>npm run boundaries</code></span></div>
+          <div class="dict-row"><span>Regular, autoload, eager modules</span><span class="arw">→</span><span><code>activation: 'regular' | 'autoload' | 'eager'</code></span></div>
+          <div class="dict-row"><span><code>OpenIDE-Module-Provides/Requires</code></span><span class="arw">→</span><span><code>provides</code>, <code>requires</code>, <code>recommends</code></span></div>
+          <div class="dict-row"><span><code>ModuleInstall.restored()</code> / <code>closing()</code></span><span class="arw">→</span><span><code>activate</code>, <code>onShowing</code>, <code>canExit</code>, <code>deactivate</code></span></div>
+          <div class="dict-row"><span><code>@OnStart</code> work before the window system</span><span class="arw">→</span><span>A <code>StartupTask</code> service</span></div>
+          <div class="dict-row"><span><code>LifecycleManager.exit()</code></span><span class="arw">→</span><span><code>LifecycleManager.exit()</code>, <code>ExitGuard</code> services</span></div>
+          <div class="dict-row"><span><code>NbPreferences.forModule()</code></span><span class="arw">→</span><span><code>PreferencesService.forModule(id).get(key, default)</code> (signals)</span></div>
+          <div class="dict-row"><span>User directory</span><span class="arw">→</span><span><code>StorageService</code> (IndexedDB)</span></div>
+        </div>
+      </div>
+      <div class="dict-group">
+        <h4>Lookup and the System FileSystem</h4>
+        <div class="dict">
+          <div class="dict-row dict-head"><span>NetBeans</span><span></span><span>Meridian</span></div>
+          <div class="dict-row"><span><code>Lookup.getDefault()</code>, <code>@ServiceProvider</code></span><span class="arw">→</span><span><code>DefaultLookup</code>, module <code>services</code></span></div>
+          <div class="dict-row"><span><code>supersedes</code></span><span class="arw">→</span><span><code>supersedes: ['service id']</code></span></div>
+          <div class="dict-row"><span><code>Utilities.actionsGlobalContext()</code></span><span class="arw">→</span><span><code>GlobalContext.lookup</code></span></div>
+          <div class="dict-row"><span><code>InstanceContent</code>, <code>AbstractLookup</code>, <code>ProxyLookup</code></span><span class="arw">=</span><span>The same names</span></div>
+          <div class="dict-row"><span><code>LookupListener</code></span><span class="arw">→</span><span>Read <code>lookupSignal(Key)</code> in a <code>computed</code> or template</span></div>
+          <div class="dict-row"><span><code>layer.xml</code>, System FileSystem</span><span class="arw">→</span><span><code>layer: { 'Menu/File': [entries] }</code>, <code>ContributionRegistry</code></span></div>
+          <div class="dict-row"><span>User's layer customisations</span><span class="arw">→</span><span><code>registry.overlay</code> (hide, show, order, add, attributes)</span></div>
+        </div>
+        <figure class="fig shot" style="margin-top:1rem">
+          <button class="zoom" type="button" aria-label="Enlarge screenshot: Contribution Inspector"><img src="img:inspector.png" alt="Contribution Inspector filtered to Menu/Customers: four entries with id, position, contributing module, link target and attributes."></button>
+          <figcaption><b>Fig 9.1</b> The System FileSystem, browsable: Tools › Contribution Inspector in development builds.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="two">
+      <div class="dict-group">
+        <h4>Actions and the shell</h4>
+        <div class="dict">
+          <div class="dict-row dict-head"><span>NetBeans</span><span></span><span>Meridian</span></div>
+          <div class="dict-row"><span><code>@ActionRegistration</code>, <code>@ActionReference</code></span><span class="arw">→</span><span><code>defineAction({ id, category, references })</code></span></div>
+          <div class="dict-row"><span>Context-aware actions (<code>ContextAwareAction</code>)</span><span class="arw">→</span><span><code>context: { key, cardinality }</code></span></div>
+          <div class="dict-row"><span>Callback actions, <code>ActionMap</code></span><span class="arw">→</span><span><code>defineCallbackAction</code>, <code>ViewContext.actionMap</code>, <code>GlobalActionMap</code></span></div>
+          <div class="dict-row"><span><code>Shortcuts</code>, <code>Keymaps/&lt;profile&gt;</code></span><span class="arw">=</span><span>The same folders; Options › Keymap</span></div>
+          <div class="dict-row"><span>Quick Search (<code>SearchProvider</code>)</span><span class="arw">→</span><span><code>quickSearchProvider()</code> in <code>QuickSearch</code></span></div>
+          <div class="dict-row"><span><code>StatusDisplayer</code></span><span class="arw">=</span><span><code>StatusDisplayer</code></span></div>
+          <div class="dict-row"><span>Branding modules</span><span class="arw">→</span><span>The <code>Branding</code> object</span></div>
+        </div>
+      </div>
+      <div class="dict-group">
+        <h4>Windows</h4>
+        <div class="dict">
+          <div class="dict-row dict-head"><span>NetBeans</span><span></span><span>Meridian</span></div>
+          <div class="dict-row"><span><code>TopComponent</code></span><span class="arw">→</span><span>A view component + <code>ViewContext</code></span></div>
+          <div class="dict-row"><span><code>@TopComponent.Registration</code></span><span class="arw">→</span><span><code>registerViews({ id, mode, … })</code></span></div>
+          <div class="dict-row"><span>Modes, groups, roles</span><span class="arw">=</span><span>Modes, groups, roles (<code>Windows/Roles</code>)</span></div>
+          <div class="dict-row"><span><code>TopComponent.canClose()</code>, <code>writeProperties</code></span><span class="arw">→</span><span><code>canClose()</code>, <code>serializeState()</code>/<code>restoreState()</code></span></div>
+          <div class="dict-row"><span><code>MultiViewElement</code></span><span class="arw">→</span><span><code>registerMultiViewElements(...)</code> + <code>MultiViewElementContext</code></span></div>
+          <div class="dict-row"><span><code>UndoRedo.Manager</code></span><span class="arw">→</span><span><code>UndoRedoManager</code></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="dict-group">
+        <h4>Nodes, explorer and data</h4>
+        <div class="dict">
+          <div class="dict-row dict-head"><span>NetBeans</span><span></span><span>Meridian</span></div>
+          <div class="dict-row"><span><code>AbstractNode</code>, <code>Children.Keys</code>, <code>ChildFactory</code></span><span class="arw">→</span><span><code>Node</code>, <code>Children.array/create</code>, <code>ChildFactory</code></span></div>
+          <div class="dict-row"><span><code>FilterNode</code>, <code>BeanNode</code></span><span class="arw">=</span><span><code>FilterNode</code>, <code>BeanNode</code> (typed schema)</span></div>
+          <div class="dict-row"><span><code>ExplorerManager.Provider</code></span><span class="arw">→</span><span><code>ExplorerManager</code> in a component's <code>providers</code></span></div>
+          <div class="dict-row"><span><code>BeanTreeView</code>, <code>OutlineView</code>, <code>ListView</code>, <code>IconView</code>, <code>ChoiceView</code></span><span class="arw">→</span><span><code>mp-tree-view</code>, <code>mp-outline-view</code>, <code>mp-list-view</code>, <code>mp-icon-view</code>, <code>mp-choice-view</code></span></div>
+          <div class="dict-row"><span><code>PropertySheet</code>, <code>PropertyEditor</code></span><span class="arw">→</span><span><code>mp-property-sheet</code>, <code>propertyEditors()</code></span></div>
+          <div class="dict-row"><span>Navigator panels</span><span class="arw">→</span><span><code>navigatorPanels({ contextType })</code></span></div>
+          <div class="dict-row"><span><code>FileObject</code>, <code>FileSystem</code></span><span class="arw">→</span><span><code>ResourceObject</code>, <code>ResourceProvider</code></span></div>
+          <div class="dict-row"><span><code>DataObject</code>, <code>DataLoader</code>, cookies</span><span class="arw">→</span><span><code>DataObject</code>, <code>registerDataObjectFactory()</code>, capabilities</span></div>
+          <div class="dict-row"><span><code>SaveCookie</code>, <code>Savable</code></span><span class="arw">→</span><span><code>Savable</code> (in the lookup while modified), <code>SavableRegistry</code></span></div>
+        </div>
+      </div>
+      <div class="dict-group">
+        <h4>Dialogs and services</h4>
+        <div class="dict">
+          <div class="dict-row dict-head"><span>NetBeans</span><span></span><span>Meridian</span></div>
+          <div class="dict-row"><span><code>DialogDisplayer</code>, <code>NotifyDescriptor.*</code></span><span class="arw">→</span><span><code>DialogDisplayer.notify(new NotifyDescriptor.Confirmation(…))</code></span></div>
+          <div class="dict-row"><span><code>DialogDescriptor</code></span><span class="arw">→</span><span><code>DialogDescriptor</code> with a component, <code>valid</code>, <code>accept</code></span></div>
+          <div class="dict-row"><span><code>WizardDescriptor</code>, New File wizard, <code>Templates/</code></span><span class="arw">→</span><span><code>WizardDescriptor</code>, File › New…, <code>registerTemplates()</code></span></div>
+          <div class="dict-row"><span><code>ProgressHandle</code>, <code>RequestProcessor</code></span><span class="arw">→</span><span><code>ProgressService.createHandle()</code>, <code>TaskRunner</code></span></div>
+          <div class="dict-row"><span><code>IOProvider</code>, <code>InputOutput</code></span><span class="arw">→</span><span><code>IOProvider.getIO()</code>, <code>out</code>/<code>err</code>, hyperlinks, ANSI colours</span></div>
+          <div class="dict-row"><span><code>NotificationDisplayer</code>, exception reporter</span><span class="arw">→</span><span><code>NotificationService</code>; uncaught errors become notifications</span></div>
+          <div class="dict-row"><span>Options dialog, <code>OptionsPanelController</code></span><span class="arw">→</span><span><code>registerOptionsPanels()</code>, <code>OptionsPanel</code></span></div>
+          <div class="dict-row"><span>Plugin Manager, update centres, <code>.nbm</code></span><span class="arw">→</span><span>Tools › Plugins, catalogues, Native Federation remotes</span></div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:.84rem;color:var(--ink-soft)"><b style="color:var(--cobalt)">=</b> marks a concept that kept its NetBeans name.</p>
+    <div class="next"><a href="#reference">End of the line. Reference pages →</a></div>
+  </div>
+</article>

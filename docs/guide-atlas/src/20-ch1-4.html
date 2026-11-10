@@ -1,0 +1,479 @@
+<section class="vol" id="chapters">
+  <div class="kicker">The line · Chapters 1–9</div>
+  <h2>Building on Meridian</h2>
+  <p>Each chapter is one stop. It names the packages it uses and the decision records behind it (they open in the Decision Atlas), and ends with the way to the next stop.</p>
+</section>
+
+<!-- ============================ CH 1 ============================ -->
+<article class="sheet" id="ch-1">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">1</span></div>
+    <div class="tb-title"><span class="lbl">From a clone to a running workbench</span><h3>Getting started</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>getting-started.md</dd></div>
+      <div><dt>Uses</dt><dd>@meridian/shell</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-003">003</a><a class="ref" href="../adr-atlas/index.html#adr-008">008</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>A Meridian application is a list of modules handed to <code>bootstrapMeridian</code>. The shell brings the core platform; you add the optional libraries and your own modules.</p>
+    <div class="two">
+      <div class="prose">
+        <h4>Install and run</h4>
+<!--CODE bash terminal
+npm install
+npm run e2e:install   # once, for the Playwright tests
+npm start             # plugin server on :4311, CRM Studio on :4200
+-->
+        <p>Open <code>http://localhost:4200</code>. The <a href="#ref-tour">guided tour</a> walks through every feature of CRM Studio.</p>
+      </div>
+      <div class="prose">
+        <h4>What an application is</h4>
+<!--CODE ts main.ts (simplified; CRM Studio also sets up Native Federation first)
+import { bootstrapMeridian } from '@meridian/shell';
+import { explorerModule } from '@meridian/explorer';
+import { nodesModule } from '@meridian/nodes';
+import { myModule } from './my-module';
+
+bootstrapMeridian({
+  branding: { applicationName: 'My Workbench' },
+  modules: [nodesModule, explorerModule, myModule],
+});
+-->
+      </div>
+    </div>
+
+    <figure class="fig">
+      <div class="fig-art" style="display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:stretch">
+        <div style="display:grid;gap:.5rem;align-content:start">
+          <span class="lbl">Always installed by the shell</span>
+          <div class="chips"><span class="chip big">core</span><span class="chip big">ui</span><span class="chip big">actions</span><span class="chip big">windows</span><span class="chip big">dialogs</span><span class="chip big">progress</span><span class="chip big">notifications</span><span class="chip big">shell</span></div>
+        </div>
+        <div style="display:grid;gap:.5rem;align-content:start">
+          <span class="lbl" style="color:var(--cobalt)">+ You add</span>
+          <div class="chips"><span class="chip lint big">nodes</span><span class="chip lint big">explorer</span><span class="chip lint big">output</span><span class="chip lint big">resources</span><span class="chip lint big">options</span><span class="chip lint big">plugins</span><span class="chip rv big">your modules</span></div>
+        </div>
+      </div>
+      <figcaption><b>Fig 1.1</b> The composition of an application. An application module with the same id as a shell module replaces it.</figcaption>
+    </figure>
+
+    <div>
+      <span class="lbl" style="margin-bottom:.5rem">Fig 1.2 · What happens at startup</span>
+      <ol class="flow">
+        <li><span class="st">1 · branded splash screen</span></li>
+        <li><span class="st">2 · load settings from storage</span></li>
+        <li><span class="st a">3 · resolve modules<small>dependencies, versions, enabled state; activate in order</small></span></li>
+        <li><span class="st">4 · startup tasks<small>e.g. reload installed plugins</small></span></li>
+        <li><span class="st">5 · restore layout, show the workbench</span></li>
+      </ol>
+    </div>
+
+    <div>
+      <h4>The pieces you will use</h4>
+      <div class="grid-cards">
+        <a class="gcard" href="#ch-2"><span class="q">Package a feature</span><span class="u">defineModule()</span><span class="g">→ Your first module</span></a>
+        <a class="gcard" href="#ch-3"><span class="q">Share a service or object between modules</span><span class="u">capability() · lookupSignal()</span><span class="g">→ Lookup in depth</span></a>
+        <a class="gcard" href="#ch-4"><span class="q">Add a window</span><span class="u">registerViews() · ViewContext</span><span class="g">→ The window system</span></a>
+        <a class="gcard" href="#ch-5"><span class="q">Show data as a tree or table, edit properties</span><span class="u">Node · ChildFactory · TreeView · PropertySheet</span><span class="g">→ Nodes and explorer</span></a>
+        <a class="gcard" href="#ch-6"><span class="q">Add menu items, toolbar buttons, shortcuts</span><span class="u">defineAction() · registerActions()</span><span class="g">→ Actions</span></a>
+        <a class="gcard" href="#ch-7"><span class="q">Ship code that users install later</span><span class="u">a Native Federation remote + a catalogue</span><span class="g">→ Writing a plugin</span></a>
+        <a class="gcard" href="#ch-8"><span class="q">Make it your product</span><span class="u">Branding</span><span class="g">→ Branding</span></a>
+        <a class="gcard" href="#ch-9"><span class="q">Translate NetBeans experience</span><span class="u">the concept map</span><span class="g">→ NetBeans → Meridian</span></a>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="gain"><h4>Working in this repository</h4><ul>
+        <li><code>npm run ci</code> is the quality gate: format, lint, typecheck, boundary check, unit tests with coverage, build and end-to-end tests.</li>
+        <li><code>CLAUDE.md</code> lists the conventions every change follows; <code>docs/adr/</code> records why the platform is built the way it is.</li>
+      </ul></div>
+      <div class="cost"><h4>The one rule to know first</h4><ul>
+        <li>A library may import another only by package name, and only if its <code>package.json</code> declares it (ADR 003). <code>npm run boundaries</code> enforces this.</li>
+      </ul></div>
+    </div>
+    <div class="next"><a href="#ch-2">Next stop: 2 · Your first module →</a></div>
+  </div>
+</article>
+
+<!-- ============================ CH 2 ============================ -->
+<article class="sheet" id="ch-2">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">2</span></div>
+    <div class="tb-title"><span class="lbl">A capability, a service, a view and an action</span><h3>Your first module</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>first-module.md</dd></div>
+      <div><dt>Uses</dt><dd>core · actions · windows</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-007">007</a><a class="ref" href="../adr-atlas/index.html#adr-008">008</a><a class="ref" href="../adr-atlas/index.html#adr-009">009</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Build a small <b>Notes</b> module: a view listing notes, an action that adds one, and a service other modules can use. It follows the NetBeans "your first module" path.</p>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 300" role="img" aria-label="How the Notes module fits together: the NoteStore capability token is the contract; MemoryNoteStore is registered under it; the view reads it with lookupSignal and the action with injectLookup; the module descriptor ties them together.">
+          <rect x="280" y="16" width="200" height="58" class="bxa"/>
+          <text x="380" y="40" text-anchor="middle" class="td tc">CONTRACT</text>
+          <text x="380" y="60" text-anchor="middle" class="tm">capability('acme.NoteStore')</text>
+          <rect x="20" y="120" width="210" height="64" class="bx"/>
+          <text x="125" y="144" text-anchor="middle" class="td">SERVICE</text>
+          <text x="125" y="164" text-anchor="middle" class="tm">MemoryNoteStore</text>
+          <text x="125" y="178" text-anchor="middle" class="ts">notes signal · add()</text>
+          <rect x="300" y="120" width="160" height="64" class="bx"/>
+          <text x="380" y="144" text-anchor="middle" class="td">VIEW</text>
+          <text x="380" y="164" text-anchor="middle" class="tm">NotesView</text>
+          <text x="380" y="178" text-anchor="middle" class="ts">explorer mode · lazy</text>
+          <rect x="530" y="120" width="210" height="64" class="bx"/>
+          <text x="635" y="144" text-anchor="middle" class="td">ACTION</text>
+          <text x="635" y="164" text-anchor="middle" class="tm">acme.notes.add</text>
+          <text x="635" y="178" text-anchor="middle" class="ts">Edit menu · Ctrl+Alt+M</text>
+          <path d="M125 120 C125 90 230 45 276 45" class="ln" marker-end="url(#ar)"/>
+          <text x="140" y="80" class="tms">registered under</text>
+          <path d="M380 120 V78" class="lna" marker-end="url(#ara)"/>
+          <text x="388" y="102" class="tms">lookupSignal()</text>
+          <path d="M635 120 C635 90 530 45 484 45" class="lna" marker-end="url(#ara)"/>
+          <text x="560" y="80" class="tms">injectLookup()</text>
+          <rect x="20" y="226" width="720" height="58" class="bxr"/>
+          <text x="380" y="250" text-anchor="middle" class="td tr">DESCRIPTOR · defineModule({ id: 'acme.notes' })</text>
+          <text x="380" y="270" text-anchor="middle" class="tms">dependencies (= package.json) · services: [store] · layer: mergeLayers(registerActions, registerViews)</text>
+          <path d="M125 184 V222" class="lnr dash"/><path d="M380 184 V222" class="lnr dash"/><path d="M635 184 V222" class="lnr dash"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 2.1</b> Consumers depend on the contract, never on the implementation. Put the interface and its token in an API module, as <code>crm.model</code> does.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><div><h4>Create the library</h4><p>A module is a library with its own <code>package.json</code>. Follow "Adding a platform library" in <code>CLAUDE.md</code>, or copy a small CRM library such as <code>projects/crm/navigator</code>. Declare every workspace package you import.</p>
+<!--CODE json package.json
+{
+  "name": "@acme/notes",
+  "version": "0.1.0",
+  "peerDependencies": {
+    "@meridian/core": "^0.1.0",
+    "@meridian/actions": "^0.1.0",
+    "@meridian/windows": "^0.1.0"
+  }
+}
+-->
+      </div></li>
+      <li><div><h4>Define a capability</h4><p>Modules share objects through Lookup, keyed by capability tokens. Put the interface and token where consumers can import them without depending on the implementation.</p>
+<!--CODE ts note-store.ts
+import { Signal } from '@angular/core';
+import { capability } from '@meridian/core';
+
+export interface NoteStore {
+  readonly notes: Signal<readonly string[]>;
+  add(note: string): void;
+}
+export const NoteStore = capability<NoteStore>('acme.NoteStore');
+-->
+      </div></li>
+      <li><div><h4>Implement it as a service</h4>
+<!--CODE ts memory-note-store.ts
+import { signal } from '@angular/core';
+
+export class MemoryNoteStore implements NoteStore {
+  private readonly all = signal<readonly string[]>([]);
+  readonly notes = this.all.asReadonly();
+  add(note: string): void {
+    this.all.update((notes) => [...notes, note]);
+  }
+}
+-->
+      </div></li>
+      <li><div><h4>Add a view</h4>
+<!--CODE ts notes-view.ts
+import { Component } from '@angular/core';
+import { lookupSignal } from '@meridian/core';
+
+@Component({
+  selector: 'acme-notes-view',
+  template: `
+    <ul>
+      @for (note of store()?.notes() ?? []; track $index) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+  `,
+})
+export class NotesView {
+  protected readonly store = lookupSignal(NoteStore);
+}
+-->
+        <p><code>lookupSignal</code> is live: if another module supersedes the store, the view follows.</p>
+      </div></li>
+      <li><div><h4>Add an action</h4>
+<!--CODE ts add-note.ts
+import { defineAction } from '@meridian/actions';
+import { injectLookup } from '@meridian/core';
+
+export const addNoteAction = defineAction({
+  id: 'acme.notes.add',
+  category: 'Edit',
+  displayName: 'Add &Note',
+  icon: 'plus',
+  keybinding: 'Ctrl+Alt+M',
+  references: [{ path: 'Menu/Edit', position: 900 }],
+  perform: () => injectLookup(NoteStore).add(`Note ${new Date().toLocaleTimeString()}`),
+});
+-->
+      </div></li>
+      <li><div><h4>Describe the module</h4>
+<!--CODE ts notes-module.ts
+import { defineModule, mergeLayers } from '@meridian/core';
+import { registerActions } from '@meridian/actions';
+import { registerViews } from '@meridian/windows';
+
+export const notesModule = defineModule({
+  id: 'acme.notes',
+  displayName: 'Notes',
+  version: '0.1.0',
+  dependencies: {
+    'meridian.core': '^0.1.0',
+    'meridian.actions': '^0.1.0',
+    'meridian.windows': '^0.1.0',
+  },
+  services: [{ id: 'acme.notes.store', token: NoteStore, useClass: MemoryNoteStore }],
+  layer: mergeLayers(
+    registerActions(addNoteAction),
+    registerViews({
+      id: 'acme.notes',
+      component: () => import('./notes-view').then((m) => m.NotesView),
+      mode: 'explorer',
+      displayName: 'Notes',
+      icon: 'file',
+      openAtStartup: true,
+    }),
+  ),
+});
+-->
+        <ul>
+          <li>The <b>layer</b> is plain data plus lazy <code>import()</code>s: the view's code loads only when the view is shown.</li>
+          <li><code>dependencies</code> must match <code>package.json</code>; a unit test checks it with <code>expectDescriptorMatchesPackage</code>.</li>
+        </ul>
+      </div></li>
+      <li><div><h4>Install it and test it</h4><p>Add <code>notesModule</code> to the <code>modules</code> of <code>bootstrapMeridian</code>. For unit tests, boot a headless platform with exactly the modules you need.</p>
+<!--CODE ts notes-module.spec.ts
+const test = await createTestPlatform({
+  modules: [coreModule, uiModule, actionsModule, windowsModule, notesModule],
+  providers: [provideMeridianActions({ isMac: false }), provideMeridianWindows()],
+});
+await test.inject(ActionService).perform('acme.notes.add');
+expect(test.lookup.lookup(NoteStore)?.notes()).toHaveLength(1);
+-->
+      </div></li>
+    </ol>
+    <div class="callout">Where to go next: selection and context-aware actions in <a href="#ch-3">Lookup in depth</a> and <a href="#ch-6">Actions</a>; trees, tables and properties in <a href="#ch-5">Nodes and explorer</a>; documents with Save and Undo in ADR 012 and <code>projects/crm/editor</code>.</div>
+    <div class="next"><a href="#ch-3">Next stop: 3 · Lookup in depth →</a></div>
+  </div>
+</article>
+
+<!-- ============================ CH 3 ============================ -->
+<article class="sheet" id="ch-3">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">3</span></div>
+    <div class="tb-title"><span class="lbl">Services, supersedes, selection as context</span><h3>Lookup in depth</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>lookup.md</dd></div>
+      <div><dt>Uses</dt><dd>@meridian/core</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-007">007</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>Lookup is how modules find each other's objects without depending on each other: the NetBeans <code>Lookup</code>, rebuilt on signals.</p>
+    <div class="two">
+      <div class="prose">
+        <h4>Keys</h4>
+        <p>A lookup is queried by a <b>key</b>: a class (<code>lookup.lookup(Node)</code>) or a <b>capability token</b>.</p>
+<!--CODE ts
+export interface CustomerRepository { … }
+export const CustomerRepository = capability<CustomerRepository>('crm.CustomerRepository');
+-->
+        <p>Tokens are interned by name, so two bundles that create <code>capability('crm.Customer')</code> get the same token. That matters for plugins, which are built separately.</p>
+      </div>
+      <div>
+        <h4>The lookups you meet</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Lookup</th><th>Holds</th><th>Read it with</th></tr></thead>
+          <tbody>
+            <tr><td><code>DefaultLookup</code></td><td>Services registered by enabled modules</td><td><code>lookupSignal(Key)</code>, <code>injectLookup(Key)</code></td></tr>
+            <tr><td><code>GlobalContext.lookup</code></td><td>The active view's lookup: its selection and capabilities</td><td><code>inject(GlobalContext).lookup.lookupAll(Key)</code></td></tr>
+            <tr><td>A view's <code>ViewContext</code></td><td>Its own content, its activated nodes, its action map</td><td><code>view.setLookup(…)</code>, <code>view.activatedNodes</code></td></tr>
+            <tr><td>A <code>Node</code> or <code>DataObject</code></td><td>The domain object and its capabilities</td><td><code>node.lookup.lookup(Key)</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 250" role="img" aria-label="Supersedes: with only crm.data.memory enabled, lookup returns the memory repository. Enabling crm.data.rest hides it, and every view follows to the REST repository.">
+          <text x="20" y="24" class="td">CRM.DATA.REST DISABLED</text>
+          <rect x="20" y="40" width="300" height="44" class="bxa"/><text x="34" y="60" class="tm">memory.repository</text><text x="34" y="76" class="ts">position 100 · lookup() returns this</text>
+          <rect x="20" y="96" width="300" height="44" class="bxp dash"/><text x="34" y="116" class="tm">rest.repository</text><text x="34" y="132" class="ts">module disabled: not in the lookup</text>
+          <text x="420" y="24" class="td tc">CRM.DATA.REST ENABLED</text>
+          <rect x="420" y="40" width="320" height="44" class="bxp"/><text x="434" y="60" class="tm" style="text-decoration:line-through">memory.repository</text><text x="434" y="76" class="ts">hidden while the superseding module is on</text>
+          <rect x="420" y="96" width="320" height="44" class="bxa"/><text x="434" y="116" class="tm">rest.repository</text><text x="434" y="132" class="ts">supersedes: ['crm.data.memory.repository']</text>
+          <path d="M330 90 H410" class="ln" marker-end="url(#ar)"/><text x="370" y="82" text-anchor="middle" class="tms">Enable</text>
+          <rect x="20" y="176" width="720" height="56" class="bx"/>
+          <text x="380" y="198" text-anchor="middle" class="tm">readonly repository = lookupSignal(CustomerRepository);</text>
+          <text x="380" y="218" text-anchor="middle" class="ts">every view reading it re-renders with the new repository: no reload, no code in the view</text>
+          <path d="M170 140 V172" class="lna" marker-end="url(#ara)"/><path d="M580 140 V172" class="lna" marker-end="url(#ara)"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 3.1</b> Services are created lazily in their module's injector, so they can <code>inject()</code>. Several services for one key are ordered by <code>position</code>; <code>lookup()</code> returns the first. This is how CRM Studio swaps its data source live (<a href="#ref-tour">tour stop 6</a>).</figcaption>
+    </figure>
+<!--CODE ts
+services: [
+  {
+    id: 'crm.data.memory.repository',
+    token: CustomerRepository,
+    useClass: MemoryCustomerRepository,
+    position: 100,
+  },
+];
+-->
+
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 760 230" role="img" aria-label="Selection as context: the explorer's selected nodes and the editor's DataObject flow into the global context, which Properties, the Navigator and context-aware actions read.">
+          <text x="20" y="22" class="td">PUT IN BY THE ACTIVE VIEW</text>
+          <rect x="20" y="36" width="220" height="50" class="bx"/><text x="34" y="57" class="tm">crm.explorer</text><text x="34" y="74" class="ts">selected nodes + each node's lookup</text>
+          <rect x="20" y="104" width="220" height="50" class="bx"/><text x="34" y="125" class="tm">crm.editor</text><text x="34" y="142" class="ts">its DataObject (holds the Customer)</text>
+          <rect x="300" y="60" width="170" height="70" class="bxa"/><text x="385" y="90" text-anchor="middle" class="td tc">GLOBAL CONTEXT</text><text x="385" y="110" text-anchor="middle" class="tms">GlobalContext.lookup</text>
+          <path d="M240 61 L296 84" class="lna" marker-end="url(#ara)"/><path d="M240 129 L296 106" class="lna" marker-end="url(#ara)"/>
+          <text x="530" y="22" class="td">READ BY ANYONE</text>
+          <rect x="530" y="36" width="210" height="44" class="bx"/><text x="544" y="56" class="tm">Properties</text><text x="544" y="72" class="ts">lookupAll(Node)</text>
+          <rect x="530" y="88" width="210" height="44" class="bx"/><text x="544" y="108" class="tm">Navigator</text><text x="544" y="124" class="ts">panels for crm.Customer</text>
+          <rect x="530" y="140" width="210" height="44" class="bx"/><text x="544" y="160" class="tm">context-aware actions</text><text x="544" y="176" class="ts">enabled when their key is there</text>
+          <path d="M470 85 L526 58" class="ln" marker-end="url(#ar)"/><path d="M470 95 L526 110" class="ln" marker-end="url(#ar)"/><path d="M470 110 L526 160" class="ln" marker-end="url(#ar)"/>
+          <text x="20" y="214" class="ts">Neither side knows the other: crm.navigator shows the orders of the customer selected in crm.explorer, or open in crm.editor, without depending on either.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 3.2</b> The active view's lookup <em>is</em> the global context.</figcaption>
+    </figure>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Reading is reactive</h4>
+        <p>Everything a lookup returns can be read inside a <code>computed</code> or a template, and updates when modules are enabled or disabled, or the selection changes.</p>
+<!--CODE ts
+readonly repository = lookupSignal(CustomerRepository);   // Signal<CustomerRepository | null>
+readonly customers = computed(() => this.repository()?.customers() ?? []);
+-->
+        <p><code>lookup.result(Key)</code> gives the full result (<code>instances</code>, <code>first</code>) as signals. <code>injectLookup(Key)</code> returns a snapshot and throws if nothing provides the key; use it in action <code>perform</code>s.</p>
+      </div>
+      <div class="prose">
+        <h4>Putting objects in a lookup</h4>
+<!--CODE ts
+const content = new InstanceContent();
+const lookup = new AbstractLookup(content);
+content.add(customer, Customer); // under a capability token
+content.add(this); // under its class
+content.remove(customer);
+-->
+        <p><code>ProxyLookup</code> merges lookups (a view's lookup is one), <code>Lookups.fixed(...)</code> makes an immutable one, and <code>Lookups.forPath('Some/Folder')</code> exposes a registry folder's instances.</p>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="rule" style="border-color:var(--cobalt)"><span class="nm">Rule of thumb 1</span><p>Across modules, use Lookup. Inside a module, use Angular DI.</p></div>
+      <div class="rule" style="border-color:var(--cobalt)"><span class="nm">Rule of thumb 2</span><p>Depend on the API module that defines a token, never on the module that implements it.</p></div>
+      <div class="rule" style="border-color:var(--cobalt)"><span class="nm">Rule of thumb 3</span><p>Read lookups through signals in views, so they follow supersedes and selection changes.</p></div>
+    </div>
+    <div class="next"><a href="#ch-4">Next stop: 4 · The window system →</a></div>
+  </div>
+</article>
+
+<!-- ============================ CH 4 ============================ -->
+<article class="sheet" id="ch-4">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Chapter</span><span class="no">4</span></div>
+    <div class="tb-title"><span class="lbl">Views, documents, layouts and roles</span><h3>The window system</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Source</dt><dd>window-system.md</dd></div>
+      <div><dt>Uses</dt><dd>@meridian/windows</dd></div>
+      <div><dt>Decisions</dt><dd><a class="ref" href="../adr-atlas/index.html#adr-009">009</a><a class="ref" href="../adr-atlas/index.html#adr-019">019</a><a class="ref" href="../adr-atlas/index.html#adr-021">021</a><a class="ref" href="../adr-atlas/index.html#adr-023">023</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">In one line</span>The NetBeans window system: views (TopComponents) docked in modes, with drag and drop, sliding sides, floating windows, maximise, groups, roles and persistence.</p>
+    <div class="two">
+      <div class="prose">
+        <h4>Registering a view</h4>
+<!--CODE ts
+layer: registerViews({
+  id: 'crm.customers',
+  component: () => import('./customers-explorer').then((m) => m.CustomersExplorer),
+  mode: 'explorer', // editor | explorer | navigator | properties | output | your own
+  displayName: 'Customers',
+  icon: 'users',
+  openAtStartup: true,
+  persistence: 'always', // always | onlyOpened (default) | never
+  menuPosition: 100, // its Window-menu item; menuPath: null for none
+});
+-->
+        <p>Each registration adds an entry to <code>Windows/Views</code> and an "open" action in the Window menu. The component loads on first show.</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-art">
+          <svg class="dwg" viewBox="0 0 420 300" role="img" aria-label="The five standard modes on a workbench: explorer and navigator left, editor centre, output bottom, properties right.">
+            <rect x="10" y="10" width="400" height="280" class="bx"/>
+            <rect x="10" y="10" width="110" height="160" class="bxa"/><text x="65" y="86" text-anchor="middle" class="td tc">explorer</text><text x="65" y="102" text-anchor="middle" class="tms">'explorer'</text>
+            <rect x="10" y="170" width="110" height="120" class="bx"/><text x="65" y="226" text-anchor="middle" class="td">navigator</text><text x="65" y="242" text-anchor="middle" class="tms">'navigator'</text>
+            <rect x="120" y="10" width="190" height="190" class="bx" style="stroke-width:2.2"/><text x="215" y="100" text-anchor="middle" class="td">editor</text><text x="215" y="116" text-anchor="middle" class="tms">'editor' · documents</text>
+            <rect x="120" y="200" width="190" height="90" class="bx"/><text x="215" y="240" text-anchor="middle" class="td">output</text><text x="215" y="256" text-anchor="middle" class="tms">'output'</text>
+            <rect x="310" y="10" width="100" height="280" class="bx"/><text x="360" y="140" text-anchor="middle" class="td">properties</text><text x="360" y="156" text-anchor="middle" class="tms">'properties'</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig 4.1</b> Where each <code>mode</code> docks by default. Modules can define their own modes.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h4>Documents: one instance per key</h4>
+<!--CODE ts
+registerViews({ id: 'meridian.document', mode: 'editor', singleton: false, … });
+await windows.open('meridian.document', { key: '/notes/todo.txt', input: dataObject });
+-->
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Instance id</th><th>Survives a reload?</th></tr></thead>
+          <tbody>
+            <tr><td><code>meridian.document:/notes/todo.txt</code> (the key)</td><td class="yes">yes</td></tr>
+            <tr><td><code>input: dataObject</code></td><td class="no">no: restore from the key</td></tr>
+          </tbody>
+        </table></div>
+        <p>The MultiView editor finds its DataObject by path.</p>
+      </div>
+      <div>
+        <h4>Inside a view: <code>ViewContext</code></h4>
+<!--CODE ts
+const view = inject(ViewContext);
+view.displayName.set('Acme');
+view.dirty.set(true);
+view.tooltip.set('/crm/acme');
+view.setLookup(dataObject.lookup); // what the global context sees
+view.activatedNodes.set([node]); // the selection, for Properties and actions
+view.actionMap.set(CallbackKeys.save, { perform: () => save(), enabled: () => dirty() });
+view.undoRedo.set(undoManager); // Edit › Undo and Redo use it
+-->
+      </div>
+    </div>
+    <dl class="specs">
+      <div><dt>Lifecycle methods (optional)</dt><dd><code>canClose()</code> (ask to save), <code>serializeState()</code> and <code>restoreState()</code> (scroll positions, toggles), <code>onViewShowing()</code>, <code>onViewActivated()</code>…</dd></div>
+      <div><dt>Parts keep their own state</dt><dd>A reusable component inside a view saves with the layout through <code>view.persistPart(key, { save, restore })</code>; call the handle's <code>changed()</code> when it changes. Explorer trees save expanded nodes this way (ADR 019).</dd></div>
+      <div><dt>The layout</dt><dd>An immutable split tree of modes. Users drag tabs onto a tab strip or an edge, use the splitter keys, or the tab menu (Move To, Split, Float, Minimize).</dd></div>
+      <div><dt>Minimised and floating</dt><dd>Minimised views wait on a side bar; resting the mouse slides one in without activating it, and a click or the focus keeps it (ADR 023). Floating windows move and resize with their Move or Resize button's arrow keys (ADR 021).</dd></div>
+      <div><dt>Persistence</dt><dd>Saved per role, debounced, through <code>StorageService</code>. <b>Window › Reset Windows</b> restores the default.</dd></div>
+      <div><dt>Roles</dt><dd>Named layouts in <code>Windows/Roles</code> (<code>{ id: 'reports', attrs: { displayName: 'Reports', views: [...] } }</code>), switched from <b>Window › Layouts</b>.</dd></div>
+    </dl>
+    <div class="ledger">
+      <div class="gain"><h4>Rules</h4><ul>
+        <li>A view component lives from first show until the view closes; its element moves between modes. Do not keep DOM references across moves.</li>
+        <li>State other code reads at once (such as the global context) must be set directly, not in an <code>effect</code>.</li>
+      </ul></div>
+      <div class="cost"><h4>Keyboard</h4><ul>
+        <li>Tabs follow the WAI-ARIA tabs pattern. <kbd>Ctrl</kbd>+<kbd>F6</kbd> cycles windows, <kbd>Shift</kbd>+<kbd>Esc</kbd> maximises, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> closes. Full list in <a href="#ref-keyboard">Keyboard</a>.</li>
+      </ul></div>
+    </div>
+    <div class="next"><a href="#ch-5">Next stop: 5 · Nodes and explorer views →</a></div>
+  </div>
+</article>
