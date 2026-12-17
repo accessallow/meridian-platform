@@ -2,6 +2,7 @@
 
 A modular, NetBeans-Platform-style application framework for building large, desktop-class Angular applications.
 
+[![CI](https://github.com/accessallow/meridian-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/accessallow/meridian-platform/actions/workflows/ci.yml)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white)
