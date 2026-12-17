@@ -49,14 +49,14 @@ installed at runtime.
 
 ## Tech Stack
 
-| Area            | Technology                                                       |
-| --------------- | ---------------------------------------------------------------- |
-| Framework       | Angular 22 (standalone, zoneless, signals), Angular CDK          |
-| Language        | TypeScript 6 (strict, `noUncheckedIndexedAccess`)                |
-| Runtime plugins | Native Federation (`@angular-architects/native-federation`)      |
-| Testing         | Vitest (unit, v8 coverage), Playwright (e2e), axe-core           |
+| Area            | Technology                                                               |
+| --------------- | ------------------------------------------------------------------------ |
+| Framework       | Angular 22 (standalone, zoneless, signals), Angular CDK                  |
+| Language        | TypeScript 6 (strict, `noUncheckedIndexedAccess`)                        |
+| Runtime plugins | Native Federation (`@angular-architects/native-federation`)              |
+| Testing         | Vitest (unit, v8 coverage), Playwright (e2e), axe-core                   |
 | Code quality    | ESLint (angular-eslint, typescript-eslint), Prettier, dependency-cruiser |
-| Tooling         | npm workspaces, Node.js build/CI scripts, GitHub Actions         |
+| Tooling         | npm workspaces, Node.js build/CI scripts, GitHub Actions                 |
 
 ## Architecture
 
