@@ -94,7 +94,9 @@ export class FleetView {
     const clock = this.clock();
     if (!fleet || !clock) return null;
     const sources = { clock, telemetry: this.telemetry(), alarms: this.alarms() };
-    return fleetTree(fleet, sources, fleet.satellites(), fleet.stations());
+    const [satellites, stations] = [fleet.satellites(), fleet.stations()];
+    // Only another fleet makes another tree: a new one would lose what the operator has opened.
+    return untracked(() => fleetTree(fleet, sources, satellites, stations));
   });
   protected readonly count = computed(
     () => `${String(this.fleet()?.satellites().length ?? 0)} satellites`,

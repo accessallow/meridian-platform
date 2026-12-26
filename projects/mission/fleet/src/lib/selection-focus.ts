@@ -22,7 +22,7 @@ export class SelectionFocus implements MissionFocus {
     const clock = this.clock();
     if (!satellite || !clock) return null;
     const sources = { clock, telemetry: this.telemetry(), alarms: this.alarms() };
-    return new SatelliteNode(satellite, sources);
+    return untracked(() => new SatelliteNode(satellite, sources));
   });
 
   constructor() {

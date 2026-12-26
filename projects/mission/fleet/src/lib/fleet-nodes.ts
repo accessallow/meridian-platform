@@ -138,7 +138,6 @@ export class SatelliteNode extends Node {
 export class ChannelNode extends Node {
   constructor(satellite: Satellite, point: TelemetryPoint, telemetry: TelemetrySource) {
     const value = () => telemetry.value(satellite.id, point.id);
-    const { alarmLow, warningLow, warningHigh, alarmHigh } = point.limits ?? {};
     const range = (low: number | undefined, high: number | undefined) =>
       [
         low === undefined ? '' : `below ${formatValue(point, low)}`,
@@ -170,12 +169,12 @@ export class ChannelNode extends Node {
                 property({
                   id: 'warning',
                   displayName: 'Warning',
-                  value: () => range(warningLow, warningHigh),
+                  value: () => range(point.limits?.warningLow, point.limits?.warningHigh),
                 }),
                 property({
                   id: 'alarm',
                   displayName: 'Alarm',
-                  value: () => range(alarmLow, alarmHigh),
+                  value: () => range(point.limits?.alarmLow, point.limits?.alarmHigh),
                 }),
               ]
             : []),

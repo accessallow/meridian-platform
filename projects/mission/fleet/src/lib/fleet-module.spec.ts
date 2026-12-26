@@ -167,6 +167,32 @@ describe('fleetModule', () => {
     expect(channel?.point.name).toBe('Battery charge');
   });
 
+  it('keeps open what the operator opened, while the mission goes on', async () => {
+    const { host, until } = await boot(simulationModule);
+    const item = (name: string) =>
+      [...host.querySelectorAll<HTMLElement>('[role="treeitem"]')].find((e) =>
+        e.textContent.includes(name),
+      );
+    await until(() => {
+      expect(item('Ground stations')).toBeDefined();
+    });
+    const before = item('Kestrel 2');
+    item('Ground stations')?.click();
+    item('Ground stations')
+      ?.closest('[role="tree"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await until(() => {
+      expect(item('Northlight')).toBeDefined();
+    });
+    // Longer than it takes to save the layout, and several samples of telemetry.
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await until(() => {
+      expect(item('Ground stations')?.getAttribute('aria-expanded')).toBe('true');
+    });
+    expect(item('Northlight')).toBeDefined();
+    expect(item('Kestrel 2')).toBe(before);
+  });
+
   it('marks a satellite that has an alarm', async () => {
     const condition = signal<Condition>('nominal');
     const log = {

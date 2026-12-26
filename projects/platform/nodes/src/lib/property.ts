@@ -1,4 +1,4 @@
-import { computed, isSignal, Signal, Type } from '@angular/core';
+import { computed, isSignal, Signal, Type, untracked } from '@angular/core';
 import { MessageRef } from '@meridian/core';
 
 /**
@@ -135,7 +135,8 @@ export function isoDate(date: Date): string {
 
 function inferType(value: Signal<unknown>, options: readonly PropertyOption[]): string {
   if (options.length > 0) return 'enum';
-  const current = value();
+  // Whoever builds a node must not depend on the values that its properties happen to have.
+  const current = untracked(value);
   if (typeof current === 'number') return 'number';
   if (typeof current === 'boolean') return 'boolean';
   if (current instanceof Date) return 'date';
