@@ -1,6 +1,16 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
 import { ContributionRegistry, LogService } from '@meridian/core';
 
+/** The colours an icon can have of its own, by design token. They adapt to the theme. */
+export type IconColor = 'accent' | 'danger' | 'muted' | 'warning';
+
+const COLORS: Readonly<Record<IconColor, string>> = {
+  accent: 'var(--mp-color-accent)',
+  danger: 'var(--mp-color-danger)',
+  muted: 'var(--mp-color-text-muted)',
+  warning: 'var(--mp-color-warning)',
+};
+
 /** A vector icon: SVG path data, stroked with the current color unless `filled`. */
 export interface IconDefinition {
   /** Default `'0 0 24 24'`. */
@@ -8,6 +18,8 @@ export interface IconDefinition {
   readonly paths: readonly string[];
   /** Fill the paths instead of stroking them. */
   readonly filled?: boolean;
+  /** For icons that show a state. Default: the colour of the text around it. */
+  readonly color?: IconColor;
 }
 
 /** A reference to an icon by name, e.g. `'delete'`. */
@@ -41,6 +53,7 @@ export class IconService {
         paths,
         ...(typeof viewBox === 'string' ? { viewBox } : {}),
         ...(attrs?.['filled'] === true ? { filled: true } : {}),
+        ...(isIconColor(attrs?.['color']) ? { color: attrs['color'] } : {}),
       };
     }
     if (!this.reported.has(name)) {
@@ -49,4 +62,13 @@ export class IconService {
     }
     return MISSING_ICON;
   }
+}
+
+/** The CSS colour of an icon, or `null` for the colour of the text around it. */
+export function iconColor(icon: IconDefinition): string | null {
+  return icon.color ? COLORS[icon.color] : null;
+}
+
+function isIconColor(value: unknown): value is IconColor {
+  return typeof value === 'string' && Object.hasOwn(COLORS, value);
 }

@@ -8,6 +8,7 @@ export {
   circleAround,
   coverageAngle,
   earthRotation,
+  elevationOf,
   Orbit,
   pointAt,
   subsolarPoint,

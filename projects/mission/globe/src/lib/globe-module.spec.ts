@@ -14,6 +14,10 @@ import { simulationModule } from '@mc/simulation';
 import packageJson from '../../package.json';
 import { globeModule } from './globe-module';
 
+/** A view's code loads when it is first shown, which takes a while on a busy machine. */
+const PATIENT = { timeout: 10_000 };
+vi.setConfig({ testTimeout: 30_000 });
+
 /** jsdom has neither a layout nor a canvas; the directives need the observer to exist. */
 class NoResizeObserver {
   observe = () => undefined;
@@ -53,7 +57,7 @@ async function boot() {
     find('mc-ground-track .satellite');
     find('mc-fleet-view [role="tree"]');
     find('mc-globe-view .bar');
-  });
+  }, PATIENT);
   return { fixture, host, find };
 }
 

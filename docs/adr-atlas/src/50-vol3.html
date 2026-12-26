@@ -821,3 +821,118 @@ skip: [<span class="s">'satellite.js'</span>, <span class="s">/^three/</span>]
     </div>
   </div>
 </article>
+
+<!-- ============================ 033 ============================ -->
+<article class="sheet" id="adr-033">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">033</span></div>
+    <div class="tb-title"><span class="lbl">mission control · data</span><h3>Telemetry and alarms</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-26</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-010">010</a><a class="delta" href="#adr-011">011</a><a class="delta" href="#adr-031">031</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A small model of each satellite runs in fixed steps of 2 seconds of mission time. Its samples live outside the signals, and one signal says that there are new ones. Alarms are decided sample by sample, so they come at the same mission time in every run.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The demonstration is the story of one fault with a cause, so the same thing has to happen at ×1 and at ×60, on a fast computer and a slow one. Six satellites have fifteen telemetry points each. If every sample were a signal, most of the work would be for values nobody is looking at.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 230" role="img" aria-label="The clock drives the simulation in steps of two seconds. The samples go into arrays. The charts, the values and the Fleet view read them when shown, and the alarm monitor reads every one.">
+          <rect x="20" y="86" width="120" height="58" class="bxp"/><text x="80" y="112" text-anchor="middle" class="tm">Clock</text><text x="80" y="130" text-anchor="middle" class="tms">×1 · ×10 · ×60</text>
+          <rect x="180" y="86" width="130" height="58" class="bx"/><text x="245" y="112" text-anchor="middle" class="tm">Simulation</text><text x="245" y="130" text-anchor="middle" class="tms">steps of 2 s</text>
+          <rect x="350" y="86" width="120" height="58" class="bxa"/><text x="410" y="112" text-anchor="middle" class="tm">Samples</text><text x="410" y="130" text-anchor="middle" class="tms">kept for 3 hours</text>
+          <rect x="510" y="24" width="115" height="56" class="bx"/><text x="567.5" y="49" text-anchor="middle" class="tm">Views</text><text x="567.5" y="67" text-anchor="middle" class="tms">what is shown</text>
+          <rect x="510" y="150" width="115" height="56" class="bx"/><text x="567.5" y="175" text-anchor="middle" class="tm">Alarms</text><text x="567.5" y="193" text-anchor="middle" class="tms">every sample</text>
+          <line x1="140" x2="180" y1="115" y2="115" class="ln"/><line x1="310" x2="350" y1="115" y2="115" class="ln"/>
+          <line x1="470" x2="510" y1="100" y2="60" class="ln"/><line x1="470" x2="510" y1="130" y2="170" class="ln"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 33.1</b> A tick runs as many steps as have passed. The alarms do not depend on how the ticks fell.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="c">// follows the one signal, "updated"</span>
+source.value(satellite.id, <span class="s">'power.charge'</span>)
+<span class="c">// the fault: one minute into the shift</span>
+{ at: MISSION_START + <span class="k">60_000</span>,
+  satelliteId: <span class="s">'kestrel-1'</span>,
+  apply: (s) => { s.heaterStuck = <span class="k">true</span>; } }</pre>
+      <dl class="specs">
+        <div><dt>The model</dt><dd>Battery, heater, temperatures and storage follow from sunlight, contacts and each other. The falling charge is a consequence of the stuck heater, and turning the heater off will repair it.</dd></div>
+        <div><dt>Noise</dt><dd>A function of the seed, the point and the step, not a random number generator.</dd></div>
+        <div><dt>First charts</dt><dd>The simulation starts 100 minutes before the shift, so they show a whole orbit.</dd></div>
+        <div><dt>Raising</dt><dd>Three samples in a row beyond a limit raise an alarm, and ten within it clear it. It carries the time of the first.</dd></div>
+        <div><dt>Dealing with it</dt><dd>An alarm that gets worse loses its acknowledgement. It is open until it is over and acknowledged. Shelving sets it aside for some minutes of mission time.</dd></div>
+        <div><dt>Not only colour</dt><dd>Each condition has its own icon shape and word. Limits are labelled lines.</dd></div>
+        <div><dt>Charts</dt><dd>One small painter on a canvas, not a chart library. Each has a text summary, and the Values view is a table.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>An end-to-end test names the minute and second of the alarm.</li>
+        <li>Charts, values and alarms know <code>TelemetrySource</code> and <code>AlarmLog</code>, not the simulation.</li>
+        <li>A value that nobody shows costs nothing.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>At ×60 the shown values move in steps, though the alarms are right.</li>
+        <li>Samples older than three hours of mission time are gone.</li>
+        <li>The model is plausible, not validated. The Welcome document says that everything is simulated.</li>
+        <li>Alarms live in memory: a reload starts the shift again.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 034 ============================ -->
+<article class="sheet" id="adr-034">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">034</span></div>
+    <div class="tb-title"><span class="lbl">core, ui · amendments</span><h3>What the second application asked of the platform</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-26</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-007">007</a></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-013">013</a><a class="delta" href="#adr-031">031</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A registry entry belongs to the module that contributed its <b>instance</b>. Overriding its attributes or position does not change that. The platform also gains icon colours, <code>Lookups.keyed</code> and a canvas directive.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Entries were created in the injector of the <em>last</em> module that contributed to them. As soon as Mission Control moved the Alarms view in the first layout, the view was created in the application's injector, where its module's own services do not exist, and stayed empty.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 210" role="img" aria-label="The alarms module contributes the Alarms view with its instance, and the application contributes only a position. The view is created in the alarms module's injector.">
+          <rect x="20" y="24" width="190" height="58" class="bxa"/><text x="115" y="50" text-anchor="middle" class="tm">mc.alarms</text><text x="115" y="68" text-anchor="middle" class="tms">the view and its instance</text>
+          <rect x="20" y="128" width="190" height="58" class="bxp"/><text x="115" y="154" text-anchor="middle" class="tm">mc.studio</text><text x="115" y="172" text-anchor="middle" class="tms">position: 110</text>
+          <rect x="260" y="76" width="150" height="58" class="bx"/><text x="335" y="102" text-anchor="middle" class="tm">Merged entry</text><text x="335" y="120" text-anchor="middle" class="tms">Windows/Views</text>
+          <rect x="460" y="76" width="165" height="58" class="bxa"/><text x="542.5" y="102" text-anchor="middle" class="tm">Alarms view</text><text x="542.5" y="120" text-anchor="middle" class="tms">injector of mc.alarms</text>
+          <line x1="210" x2="260" y1="60" y2="92" class="ln"/><line x1="210" x2="260" y1="150" y2="118" class="lns dash"/><line x1="410" x2="460" y1="105" y2="105" class="ln"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 34.1</b> The dashed contribution changes where the view goes, not where it comes from.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre">entry.instanceContributor <span class="c">// 'mc.alarms'</span>
+modules.injectorFor(entry)
+<span class="c">// an icon that shows a state</span>
+Icons: [{ id: <span class="s">'mc-alarm'</span>,
+  attrs: { paths, color: <span class="s">'danger'</span> } }]
+Lookups.keyed([Alarm, alarm])</pre>
+      <dl class="specs">
+        <div><dt>Links</dt><dd>A link belongs to the module of its target's instance.</dd></div>
+        <div><dt>No instance</dt><dd>An entry without one still uses its last contributor.</dd></div>
+        <div><dt>Icon colours</dt><dd><code>accent</code>, <code>danger</code>, <code>muted</code> or <code>warning</code>: design tokens, so they follow the theme. For icons that show a state; their shapes must differ too.</dd></div>
+        <div><dt>Lookups.keyed</dt><dd>A fixed lookup with capabilities. It writes no signals, so a <code>computed</code> can create it, which an <code>AbstractLookup</code> cannot.</dd></div>
+        <div><dt>mpPainter</dt><dd><code>canvas[mpPainter]</code> in <code>@meridian/ui</code> keeps a canvas sharp, and repaints it when its size or a signal it read changes. The map and the charts share it.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>An application can rearrange any module's views, menus and actions without breaking them.</li>
+        <li>Existing callers of <code>injectorFor</code> keep working, and icons without a colour look as they did.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>A module that replaces an entry's instance also takes over its injector, as before.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

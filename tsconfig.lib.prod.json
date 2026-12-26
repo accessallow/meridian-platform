@@ -3,6 +3,8 @@
   "compilerOptions": {
     "declarationMap": false,
     "paths": {
+      "@mc/alarms": ["./dist/mission/alarms"],
+      "@mc/telemetry": ["./dist/mission/telemetry"],
       "@mc/globe": ["./dist/mission/globe"],
       "@mc/fleet": ["./dist/mission/fleet"],
       "@mc/simulation": ["./dist/mission/simulation"],

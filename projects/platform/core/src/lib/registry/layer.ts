@@ -43,6 +43,11 @@ export interface ResolvedEntry {
   readonly ref: string | null;
   /** Module ids that contributed to this entry, in merge order. `'user'` marks the user overlay. */
   readonly contributors: readonly string[];
+  /**
+   * The module whose factory creates the instance (the link target's, for links), or `null` if the
+   * entry has no instance. Modules that only override attributes or the position do not change it.
+   */
+  readonly instanceContributor: string | null;
   /** Whether {@link ResolvedEntry.instance} produces anything. */
   readonly hasInstance: boolean;
   /**

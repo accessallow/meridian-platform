@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { DefaultLookup, GlobalContext, lookupSignal } from '@meridian/core';
-import { Fleet, MissionClock, MissionFocus, Satellite } from '@mc/model';
+import { AlarmLog, Fleet, MissionClock, MissionFocus, Satellite, TelemetrySource } from '@mc/model';
 import { SatelliteNode } from './fleet-nodes';
 
 /**
@@ -13,12 +13,16 @@ export class SelectionFocus implements MissionFocus {
   private readonly chosen = signal<Satellite | null>(null);
   private readonly fleet = lookupSignal(Fleet, inject(DefaultLookup));
   private readonly clock = lookupSignal(MissionClock, inject(DefaultLookup));
+  private readonly telemetry = lookupSignal(TelemetrySource, inject(DefaultLookup));
+  private readonly alarms = lookupSignal(AlarmLog, inject(DefaultLookup));
 
   readonly satellite = computed(() => this.chosen() ?? this.fleet()?.satellites()[0] ?? null);
   readonly node = computed(() => {
     const satellite = this.satellite();
     const clock = this.clock();
-    return satellite && clock ? new SatelliteNode(satellite, clock) : null;
+    if (!satellite || !clock) return null;
+    const sources = { clock, telemetry: this.telemetry(), alarms: this.alarms() };
+    return new SatelliteNode(satellite, sources);
   });
 
   constructor() {

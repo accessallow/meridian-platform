@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, OnDestroy } from '@angular/core';
+import { computed, inject, Injectable, InjectionToken, OnDestroy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createTestPlatform } from '@meridian/testing';
 import { msg } from '../i18n/message';
@@ -58,6 +58,39 @@ describe('ModuleManager', () => {
   });
 
   describe('module injectors', () => {
+    it('creates a contribution in the module that contributed its instance, whoever overrides it', async () => {
+      const OWNER = new InjectionToken<string>('OWNER');
+      const { modules, registry } = await createTestPlatform({
+        modules: [
+          m('lib', {
+            providers: [{ provide: OWNER, useValue: 'lib' }],
+            layer: {
+              'Windows/Views': [{ id: 'view', position: 500, instance: () => 'view' }],
+              Labels: [{ id: 'label' }],
+            },
+          }),
+          m('app', {
+            dependencies: { lib: '*' },
+            providers: [{ provide: OWNER, useValue: 'app' }],
+            layer: {
+              'Windows/Views': [{ id: 'view', position: 100 }],
+              Labels: [{ id: 'label', attrs: { label: 'Label' } }],
+              Links: [{ id: 'link', ref: 'Windows/Views/view' }],
+            },
+          }),
+        ],
+      });
+      const owner = (path: string) => {
+        const entry = registry.entry(path);
+        return entry && modules.injectorFor(entry).get(OWNER);
+      };
+
+      expect(registry.entry('Windows/Views/view')?.contributors).toEqual(['lib', 'app']);
+      expect(owner('Windows/Views/view')).toBe('lib');
+      expect(owner('Links/link')).toBe('lib');
+      expect(owner('Labels/label')).toBe('app');
+    });
+
     it('gives each module its own injector with its providers and context, destroyed on disable', async () => {
       const destroyed: string[] = [];
       @Injectable()

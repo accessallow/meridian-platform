@@ -2,10 +2,19 @@ import { Component, computed, effect, inject, signal, untracked, viewChild } fro
 import { lookupSignal } from '@meridian/core';
 import { ExplorerManager, OutlineColumn, OutlineView, TreeView } from '@meridian/explorer';
 import { IconButton } from '@meridian/ui';
-import { Fleet, MissionClock, MissionFocus } from '@mc/model';
-import { fleetTree } from './fleet-nodes';
+import {
+  AlarmLog,
+  conditionName,
+  Fleet,
+  MissionClock,
+  MissionFocus,
+  Satellite,
+  TelemetrySource,
+} from '@mc/model';
+import { fleetTree, satelliteIcon } from './fleet-nodes';
 
 const COLUMNS: readonly OutlineColumn[] = [
+  { id: 'status', displayName: 'Status' },
   { id: 'latitude', displayName: 'Latitude' },
   { id: 'longitude', displayName: 'Longitude' },
   { id: 'altitude', displayName: 'Altitude' },
@@ -74,6 +83,8 @@ export class FleetView {
   private readonly fleet = lookupSignal(Fleet);
   private readonly clock = lookupSignal(MissionClock);
   private readonly focus = lookupSignal(MissionFocus);
+  private readonly telemetry = lookupSignal(TelemetrySource);
+  private readonly alarms = lookupSignal(AlarmLog);
   protected readonly columns = COLUMNS;
   /** Whether the satellites show as a table. */
   readonly table = signal(false);
@@ -82,13 +93,27 @@ export class FleetView {
     const fleet = this.fleet();
     const clock = this.clock();
     if (!fleet || !clock) return null;
-    return fleetTree(fleet, clock, fleet.satellites(), fleet.stations());
+    const sources = { clock, telemetry: this.telemetry(), alarms: this.alarms() };
+    return fleetTree(fleet, sources, fleet.satellites(), fleet.stations());
   });
   protected readonly count = computed(
     () => `${String(this.fleet()?.satellites().length ?? 0)} satellites`,
   );
 
   constructor() {
+    effect(() => {
+      const alarms = this.alarms();
+      for (const [id, node] of this.tree()?.byId ?? []) {
+        const condition = alarms?.condition(id) ?? 'nominal';
+        const payload = node.lookup.lookup(Satellite)?.payload ?? '';
+        untracked(() => {
+          node.icon.set(satelliteIcon(condition));
+          node.shortDescription.set(
+            condition === 'nominal' ? payload : `${conditionName(condition)}. ${payload}`,
+          );
+        });
+      }
+    });
     effect(() => {
       const tree = this.tree();
       const table = this.table();
@@ -106,14 +131,19 @@ export class FleetView {
     });
   }
 
-  /** Selects the focused satellite's node, unless it already is the selection, and shows it. */
+  /**
+   * Selects the focused satellite's node and shows it, unless the selection already is that
+   * satellite or a part of it.
+   */
   private selectFocused(): void {
     const id = this.focus()?.satellite()?.id;
     const tree = this.tree();
     const node = id === undefined ? undefined : tree?.byId.get(id);
     if (!tree || !node) return;
     this.treeView()?.expand(tree.satellites);
-    if (!this.manager.selectedNodes().includes(node)) this.manager.setSelectedNodes([node]);
+    const selected = this.manager.selectedNodes();
+    if (selected.some((n) => n.lookup.lookup(Satellite)?.id === id)) return;
+    this.manager.setSelectedNodes([node]);
   }
 
   /** Remembers the table toggle. */

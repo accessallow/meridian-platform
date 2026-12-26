@@ -45,3 +45,22 @@ committed.
 - Names on the map can overlap when satellites and stations are close together.
 - Headless browsers draw the globe in software. The frame rate on a real graphics card is measured
   in M4.
+
+## M2: Telemetry and alarms
+
+- [x] `@mc/simulation`: battery, heater, temperatures, attitude and storage of every satellite, in fixed
+      steps with seeded noise, and the fault of the story (ADR 033)
+- [x] `@mc/telemetry`: the Charts view, the Values table, and a chart of any point as a document
+- [x] `@mc/alarms`: limits, the Alarms view, a badge in the status bar and notifications; acknowledge and
+      shelve
+- [x] `@mc/fleet`: each satellite opens into its subsystems and their live values
+- [x] The platform: an overridden entry keeps its module's injector, icon colours, `Lookups.keyed` and
+      `canvas[mpPainter]` (ADR 034)
+- [x] e2e: the fault raises the same alarm at the same mission time; acknowledging it; axe in both
+      themes with alarms and charts open
+
+**Known limitations**
+
+- Nothing can be done about the fault yet. Commands come with procedures in M3.
+- Alarms and samples start again after a reload.
+- A chart goes back three hours of mission time at most.

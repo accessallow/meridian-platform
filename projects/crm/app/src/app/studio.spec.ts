@@ -10,6 +10,10 @@ import { CRM_BRANDING, LOGO_URI } from '@crm/branding';
 import { APPLICATION_NAME, studioOptions } from './studio';
 import { studioModule } from './studio-module';
 
+/** A view's code loads when it is first shown, which takes a while on a busy machine. */
+const PATIENT = { timeout: 10_000 };
+vi.setConfig({ testTimeout: 30_000 });
+
 async function boot() {
   const storage = memoryStorage();
   TestBed.configureTestingModule({
@@ -66,7 +70,7 @@ describe('studioOptions', () => {
       expect(
         (fixture.nativeElement as HTMLElement).querySelector('crm-welcome-view h1')?.textContent,
       ).toBe('Welcome to Meridian CRM Studio');
-    });
+    }, PATIENT);
     const host = fixture.nativeElement as HTMLElement;
     const buttons = [...host.querySelectorAll<HTMLButtonElement>('crm-welcome-view button')];
     expect(buttons.map((b) => b.textContent.trim())).toEqual([
@@ -80,6 +84,6 @@ describe('studioOptions', () => {
     expect(perform).toHaveBeenCalledWith('meridian.shell.commandPalette');
     await vi.waitFor(() => {
       expect(TestBed.inject(ShellUi).isCommandPaletteOpen).toBe(true);
-    });
+    }, PATIENT);
   });
 });

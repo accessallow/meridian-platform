@@ -55,6 +55,29 @@ describe('Icon', () => {
     expect(icon().querySelectorAll('path')).toHaveLength(BUILTIN_ICONS['save']?.paths.length ?? 0);
   });
 
+  it('takes the colour of a state from the theme, and ignores colours it does not know', async () => {
+    const states = defineModule({
+      id: 'acme.states',
+      displayName: 'States',
+      version: '1.0.0',
+      layer: {
+        Icons: [
+          { id: 'hot', attrs: { paths: ['M0 0h1'], color: 'danger' } },
+          { id: 'odd', attrs: { paths: ['M0 0h1'], color: 'toString' } },
+        ],
+      },
+    });
+    await createTestPlatform({ modules: [coreModule, uiModule, states] });
+    const { fixture, icon } = await render();
+    expect(icon().style.color).toBe('');
+    fixture.componentInstance.name.set('hot');
+    await fixture.whenStable();
+    expect(icon().style.color).toBe('var(--mp-color-danger)');
+    fixture.componentInstance.name.set('odd');
+    await fixture.whenStable();
+    expect(icon().style.color).toBe('');
+  });
+
   it('lets a later module (e.g. branding) replace an icon, and supports filled icons', async () => {
     const branding = defineModule({
       id: 'acme.branding',

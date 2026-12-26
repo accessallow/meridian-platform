@@ -1,0 +1,51 @@
+import { TelemetryPoint } from '@mc/model';
+
+const point = (
+  subsystem: string,
+  id: string,
+  name: string,
+  unit: string,
+  decimals: number,
+  more: Pick<TelemetryPoint, 'limits' | 'key' | 'states'> = {},
+): TelemetryPoint => ({ id, name, subsystem, unit, decimals, ...more });
+
+const OFF_ON = ['Off', 'On'] as const;
+
+/** What every satellite of the simulated fleet measures: the keys of `Spacecraft.values()`. */
+export const TELEMETRY_POINTS: readonly TelemetryPoint[] = [
+  point('Power', 'power.charge', 'Battery charge', '%', 1, {
+    limits: { warningLow: 65, alarmLow: 55 },
+    key: true,
+  }),
+  point('Power', 'power.voltage', 'Bus voltage', 'V', 2, {
+    limits: { alarmLow: 26, warningLow: 27, warningHigh: 34 },
+  }),
+  point('Power', 'power.current', 'Battery current', 'A', 1),
+  point('Power', 'power.array', 'Solar array power', 'W', 0, { key: true }),
+  point('Power', 'power.load', 'Load power', 'W', 0, { key: true }),
+  point('Thermal', 'thermal.battery', 'Battery temperature', '°C', 1, {
+    limits: { alarmLow: -5, warningLow: 0, warningHigh: 22, alarmHigh: 32 },
+    key: true,
+  }),
+  point('Thermal', 'thermal.payload', 'Payload temperature', '°C', 1, {
+    limits: { warningLow: 0, warningHigh: 32, alarmHigh: 40 },
+  }),
+  point('Thermal', 'thermal.heater', 'Battery heater', '', 0, { states: OFF_ON, key: true }),
+  point('Attitude', 'attitude.error', 'Pointing error', '°', 3, {
+    limits: { warningHigh: 0.05, alarmHigh: 0.2 },
+  }),
+  point('Attitude', 'attitude.wheel', 'Wheel speed', 'rpm', 0, {
+    limits: { alarmLow: -4500, warningLow: -4000, warningHigh: 4000, alarmHigh: 4500 },
+  }),
+  point('Payload', 'payload.recording', 'Recording', '', 0, { states: OFF_ON }),
+  point('Payload', 'payload.storage', 'Storage used', '%', 1, {
+    limits: { warningHigh: 85, alarmHigh: 95 },
+    key: true,
+  }),
+  point('Communications', 'comms.signal', 'Signal margin', 'dB', 1, { limits: { warningLow: 3 } }),
+  point('Computer', 'computer.load', 'Processor load', '%', 0, { limits: { warningHigh: 85 } }),
+  point('Computer', 'computer.safe', 'Safe mode', '', 0, {
+    states: OFF_ON,
+    limits: { warningHigh: 0.5 },
+  }),
+];

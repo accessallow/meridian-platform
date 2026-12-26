@@ -433,7 +433,7 @@ expect(checkContrast({ ...DARK_TOKENS, ...ACME_BRANDING.tokens?.dark })).toEqual
     </div>
     <dl class="specs">
       <div><dt>Messages</dt><dd>Every platform string is a message key with an English bundle. Find a key in the module's <code>i18n/messages.en.ts</code> and override it in <code>messages</code>. Add locales the same way; users switch them in Options › General.</dd></div>
-      <div><dt>Icons</dt><dd>24×24 stroke paths in the <code>Icons</code> registry folder. A branding icon wins over a module's icon with the same id. Modules can also contribute icons through their layer, as <code>crm.branding</code> does.</dd></div>
+      <div><dt>Icons</dt><dd>24×24 stroke paths in the <code>Icons</code> registry folder. A branding icon wins over a module's icon with the same id. Modules can also contribute icons through their layer, as <code>crm.branding</code> does. An icon that shows a state can have a <code>color</code> of its own (<code>accent</code>, <code>danger</code>, <code>muted</code> or <code>warning</code>); give each state its own shape too.</dd></div>
     </dl>
     <div class="next"><a href="#ch-9">Next stop: 9 · NetBeans → Meridian →</a></div>
   </div>

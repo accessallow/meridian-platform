@@ -1,3 +1,4 @@
+import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createTestPlatform } from '@meridian/testing';
 import { defineModule } from '../module/module-descriptor';
@@ -197,5 +198,32 @@ describe('Lookups.forPath', () => {
     registry.addLayer('manual', { Shapes: [{ id: 'c', instance: () => new Circle() }] });
     const lookup = TestBed.runInInjectionContext(() => Lookups.forPath('Shapes'));
     expect(lookup.lookupAll(Circle)).toHaveLength(1);
+  });
+});
+
+describe('Lookups.keyed', () => {
+  interface Sizer {
+    readonly size: number;
+  }
+  const Sizer = capability<Sizer>('test.Sizer');
+
+  it('finds each object under its own capability only', () => {
+    const provider = { name: 'p' };
+    const sizer = { size: 3 };
+    const lookup = Lookups.keyed([Provider, provider], [Sizer, sizer]);
+    expect(lookup.lookup(Provider)).toBe(provider);
+    expect(lookup.lookupAll(Sizer)).toEqual([sizer]);
+  });
+
+  it('finds objects by class too, once each', () => {
+    const both = Object.assign(new Circle(), { name: 'c', size: 1 });
+    const lookup = Lookups.keyed([Provider, both], [Sizer, both]);
+    expect(lookup.lookupAll(Shape)).toEqual([both]);
+    expect(lookup.lookup(Square)).toBeNull();
+  });
+
+  it('can be created inside a computed', () => {
+    const lookup = computed(() => Lookups.keyed([Provider, { name: 'late' }]));
+    expect(lookup().lookup(Provider)?.name).toBe('late');
   });
 });

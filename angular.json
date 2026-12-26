@@ -1103,7 +1103,12 @@
           "options": {
             "tsConfig": "projects/mission/orbit/tsconfig.spec.json",
             "coverageInclude": ["projects/mission/orbit/src/**/*.ts"],
-            "coverageThresholds": { "statements": 90, "branches": 90, "functions": 90, "lines": 90 }
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 90,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -1134,7 +1139,12 @@
           "options": {
             "tsConfig": "projects/mission/simulation/tsconfig.spec.json",
             "coverageInclude": ["projects/mission/simulation/src/**/*.ts"],
-            "coverageThresholds": { "statements": 90, "branches": 90, "functions": 90, "lines": 90 }
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 90,
+              "functions": 90,
+              "lines": 90
+            }
           }
         }
       }
@@ -1195,6 +1205,66 @@
           "options": {
             "tsConfig": "projects/mission/globe/tsconfig.spec.json",
             "coverageInclude": ["projects/mission/globe/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@mc/telemetry": {
+      "projectType": "library",
+      "root": "projects/mission/telemetry",
+      "sourceRoot": "projects/mission/telemetry/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/telemetry/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/telemetry/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/telemetry/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/telemetry/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/telemetry/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@mc/alarms": {
+      "projectType": "library",
+      "root": "projects/mission/alarms",
+      "sourceRoot": "projects/mission/alarms/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/alarms/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/alarms/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/alarms/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/alarms/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/alarms/src/**/*.ts"]
           }
         }
       }

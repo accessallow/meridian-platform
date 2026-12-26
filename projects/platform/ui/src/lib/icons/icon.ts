@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { IconRef, IconService } from './icon-service';
+import { iconColor, IconRef, IconService } from './icon-service';
 
 /**
  * An icon from the `Icons` registry folder. Decorative by default (hidden from assistive
@@ -37,6 +37,7 @@ import { IconRef, IconService } from './icon-service';
     '[attr.aria-label]': 'label() || null',
     '[attr.aria-hidden]': 'label() ? null : "true"',
     '[attr.data-icon]': 'name()',
+    '[style.color]': 'color()',
   },
 })
 export class Icon {
@@ -50,4 +51,5 @@ export class Icon {
   readonly label = input<string>('');
 
   protected readonly icon = computed(() => this.icons.resolve(this.name()));
+  protected readonly color = computed(() => iconColor(this.icon()));
 }

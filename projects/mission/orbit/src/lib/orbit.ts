@@ -203,3 +203,10 @@ export function terminatorLatitude(sun: GeoPoint, longitude: number): number {
   const hourAngle = (longitude - sun.longitude) / DEGREES;
   return Math.atan(-Math.cos(hourAngle) / Math.tan(declination)) * DEGREES;
 }
+
+/** How high a satellite stands above the horizon of a place, in degrees. Negative is below. */
+export function elevationOf(satellite: OrbitState, place: GeoPoint): number {
+  const arc = arcBetween(satellite, place) / DEGREES;
+  const ratio = EARTH_RADIUS / (EARTH_RADIUS + satellite.altitude);
+  return Math.atan2(Math.cos(arc) - ratio, Math.sin(arc)) * DEGREES;
+}

@@ -16,3 +16,16 @@ export {
   type ClockRate,
   type OrbitalElements,
 } from './lib/model';
+export {
+  conditionName,
+  conditionOf,
+  formatValue,
+  TELEMETRY_ACTIONS_FOLDER,
+  TelemetryChannel,
+  TelemetrySource,
+  type Condition,
+  type Limits,
+  type TelemetryPoint,
+  type TelemetrySamples,
+} from './lib/telemetry';
+export { Alarm, ALARM_ACTIONS_FOLDER, AlarmLog, type Severity } from './lib/alarms';

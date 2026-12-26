@@ -3,6 +3,7 @@ import {
   arcBetween,
   circleAround,
   coverageAngle,
+  elevationOf,
   inShadow,
   Orbit,
   pointAt,
@@ -186,5 +187,22 @@ describe('a decaying orbit', () => {
     const states = orbit.statesBetween(start, start + 60 * day, day);
     expect(states.length).toBeGreaterThan(0);
     expect(states.length).toBeLessThan(60);
+  });
+});
+
+describe('elevationOf', () => {
+  const state = new Orbit(VERIFICATION.elements).stateAt(Date.parse(VERIFICATION.elements.epoch));
+  if (!state) throw new Error('no state');
+
+  it('is 90° below the satellite, and falls below the horizon far away', () => {
+    expect(elevationOf(state, state)).toBeCloseTo(90);
+    expect(elevationOf(state, pointAt(state, 90, 120))).toBeLessThan(0);
+  });
+
+  it('agrees with the coverage circle', () => {
+    for (const elevation of [0, 5, 30]) {
+      const edge = pointAt(state, 45, coverageAngle(state.altitude, elevation));
+      expect(elevationOf(state, edge)).toBeCloseTo(elevation, 5);
+    }
   });
 });

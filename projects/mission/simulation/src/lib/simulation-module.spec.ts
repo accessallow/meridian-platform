@@ -1,4 +1,4 @@
-import { Injector } from '@angular/core';
+import { computed, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   ActionEnvironment,
@@ -9,7 +9,8 @@ import {
 import { coreModule, DefaultLookup, LogService, Lookups } from '@meridian/core';
 import { createTestPlatform, expectDescriptorMatchesPackage } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
-import { Fleet, MissionClock, missionModelModule } from '@mc/model';
+import { Fleet, MissionClock, missionModelModule, TelemetrySource } from '@mc/model';
+import { orbitModule } from '@mc/orbit';
 import packageJson from '../../package.json';
 import { fasterAction, pauseAction, speedAction } from './clock-actions';
 import { ClockWidget } from './clock-widget';
@@ -18,7 +19,14 @@ import { simulationModule } from './simulation-module';
 
 async function boot() {
   await createTestPlatform({
-    modules: [coreModule, uiModule, actionsModule, missionModelModule, simulationModule],
+    modules: [
+      coreModule,
+      uiModule,
+      actionsModule,
+      missionModelModule,
+      orbitModule,
+      simulationModule,
+    ],
     providers: [provideMeridianActions({ isMac: false })],
   });
   const clock = TestBed.inject(DefaultLookup).lookup(MissionClock);
@@ -91,6 +99,28 @@ describe('simulationModule', () => {
     const fixture = TestBed.createComponent(ClockWidget);
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent.trim()).toBe('');
+  });
+
+  it('moves the telemetry on with the clock, and tells who reads it', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
+    try {
+      const { clock } = await boot();
+      const telemetry = TestBed.inject(DefaultLookup).lookup(TelemetrySource);
+      if (!telemetry) throw new Error('no telemetry');
+      TestBed.tick();
+      const charge = computed(() => telemetry.value('kestrel-1', 'power.charge'));
+      const before = charge();
+      expect(telemetry.updated()).toBe(MISSION_START);
+      clock.setRate(60);
+      vi.advanceTimersByTime(20_000);
+      TestBed.tick();
+      expect(telemetry.updated()).toBe(MISSION_START + 20 * 60_000);
+      expect(charge()).toBeLessThan(before - 20);
+      const { times } = telemetry.samples('kestrel-1', 'power.charge', MISSION_START, Infinity);
+      expect(times).toHaveLength(600);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows the time and the state of the clock in the status bar', async () => {

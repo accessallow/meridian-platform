@@ -59,3 +59,7 @@ in Options › General.
 Icons are 24×24 stroke paths in the `Icons` registry folder. A branding icon wins over a module's
 icon with the same id. Modules can also contribute icons through their layer, as `crm.branding`
 does.
+
+An icon has the colour of the text around it. One that shows a state can have its own: set `color`
+to `accent`, `danger`, `muted` or `warning`. Give each state its own shape too, because not everyone
+can tell the colours apart (ADR 034).

@@ -319,7 +319,7 @@ export const CustomerRepository = capability<CustomerRepository>('crm.CustomerRe
           <path d="M170 140 V172" class="lna" marker-end="url(#ara)"/><path d="M580 140 V172" class="lna" marker-end="url(#ara)"/>
         </svg>
       </div>
-      <figcaption><b>Fig 3.1</b> Services are created lazily in their module's injector, so they can <code>inject()</code>. Several services for one key are ordered by <code>position</code>; <code>lookup()</code> returns the first. This is how CRM Studio swaps its data source live (<a href="#ref-tour">tour stop 6</a>).</figcaption>
+      <figcaption><b>Fig 3.1</b> Services are created lazily in their module's injector, so they can <code>inject()</code>. So are views and actions, even if another module overrides their attributes or position. Several services for one key are ordered by <code>position</code>; <code>lookup()</code> returns the first. This is how CRM Studio swaps its data source live (<a href="#ref-tour">tour stop 6</a>).</figcaption>
     </figure>
 <!--CODE ts
 services: [
@@ -370,7 +370,7 @@ content.add(customer, Customer); // under a capability token
 content.add(this); // under its class
 content.remove(customer);
 -->
-        <p><code>ProxyLookup</code> merges lookups (a view's lookup is one), <code>Lookups.fixed(...)</code> makes an immutable one, and <code>Lookups.forPath('Some/Folder')</code> exposes a registry folder's instances.</p>
+        <p><code>ProxyLookup</code> merges lookups (a view's lookup is one), <code>Lookups.fixed(...)</code> makes an immutable one, <code>Lookups.keyed([Customer, customer])</code> an immutable one with capability tokens (safe to create inside a <code>computed</code>), and <code>Lookups.forPath('Some/Folder')</code> exposes a registry folder's instances.</p>
       </div>
     </div>
     <div class="rules">

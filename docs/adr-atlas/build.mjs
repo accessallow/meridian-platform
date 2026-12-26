@@ -237,6 +237,20 @@ const ADRS = [
     'R',
     'SGP4 positions on a WebGL globe and a flat map, both drawn from the theme.',
   ],
+  [
+    33,
+    'Telemetry and alarms',
+    '2026-12-26',
+    'R',
+    'A simulation in fixed steps, and alarms at the same mission time in every run.',
+  ],
+  [
+    34,
+    'What the second application asked of the platform',
+    '2026-12-26',
+    'R',
+    'An entry belongs to the module that contributed its instance, and three small additions.',
+  ],
 ];
 // [from, to, kind]: a = amends, i = implements, r = relates to
 const EDGES = [
@@ -272,11 +286,17 @@ const EDGES = [
   [32, 13, 'r'],
   [32, 14, 'r'],
   [32, 30, 'r'],
+  [33, 10, 'r'],
+  [33, 11, 'r'],
+  [33, 31, 'r'],
+  [34, 7, 'a'],
+  [34, 13, 'r'],
+  [34, 31, 'r'],
 ];
 const VOLS = {
   G: ['Volume I', 'Ground rules', '001–006 · day one, before any code'],
   P: ['Volume II', 'The platform, phase by phase', '007–016 · one sheet per build phase'],
-  R: ['Volume III', 'Revisions', '017–032 · follow-ups after real use'],
+  R: ['Volume III', 'Revisions', '017–034 · follow-ups after real use'],
 };
 
 const pad = (n) => String(n).padStart(3, '0');
@@ -285,7 +305,7 @@ const esc = (s) =>
 
 // ---- Revision map ----
 const X0 = 40,
-  STEP = 1080 / 31,
+  STEP = 1080 / 33,
   BASE = 330;
 const x = (n) => +(X0 + (n - 1) * STEP).toFixed(1);
 const inDeg = {},

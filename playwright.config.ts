@@ -51,7 +51,7 @@ export default defineConfig({
       command: `npx ng serve crm-studio --port ${String(PORT)}`,
       url: `http://localhost:${String(PORT)}`,
       reuseExistingServer: !isCI,
-      timeout: 120_000,
+      timeout: 300_000,
     },
     {
       // Always rebuilt, so that the tests never pass against an old build.

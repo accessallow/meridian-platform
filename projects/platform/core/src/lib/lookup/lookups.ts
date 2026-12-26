@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ContributionRegistry } from '../registry/contribution-registry';
 import { FolderLookup } from '../registry/folder-lookup';
-import { Lookup, LookupBase, LookupKey, matchesKey } from './lookup';
+import { CapabilityToken, Lookup, LookupBase, LookupKey, matchesKey } from './lookup';
 
 const NO_CAPABILITIES: ReadonlySet<string> = new Set();
 
@@ -30,6 +30,22 @@ class ExcludingLookup extends LookupBase {
   }
 }
 
+/** A fixed set of objects, each under the capabilities it was given with. */
+class KeyedLookup extends LookupBase {
+  constructor(private readonly entries: readonly (readonly [CapabilityToken<object>, object])[]) {
+    super();
+  }
+
+  lookupAll<T>(key: LookupKey<T>): readonly T[] {
+    const found = this.entries.filter(([token, instance]) =>
+      matchesKey(key, instance, new Set([token.name])),
+    );
+    return [
+      ...new Set(found.map(([, instance]) => instance)),
+    ] as readonly unknown[] as readonly T[];
+  }
+}
+
 const EMPTY: Lookup = new FixedLookup([]);
 
 /** Factories for common lookups. */
@@ -42,6 +58,21 @@ export const Lookups = {
   /** A lookup holding exactly one object. */
   singleton(instance: object): Lookup {
     return new FixedLookup([instance]);
+  },
+
+  /**
+   * A lookup over a fixed set of objects, each under a capability. Unlike an
+   * {@link AbstractLookup} it writes no signals, so it can be created inside a `computed`.
+   *
+   * @example
+   * Lookups.keyed([Customer, customer], [Openable, opener])
+   */
+  keyed<const T extends readonly object[]>(
+    ...entries: { readonly [I in keyof T]: readonly [CapabilityToken<T[I]>, T[I]] }
+  ): Lookup {
+    return new KeyedLookup(
+      entries as readonly unknown[] as readonly (readonly [CapabilityToken<object>, object])[],
+    );
   },
 
   /** The empty lookup. */

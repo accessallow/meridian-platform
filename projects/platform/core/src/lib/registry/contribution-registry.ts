@@ -26,6 +26,7 @@ interface MergedEntry {
   attrs: Readonly<Record<string, unknown>>;
   ref: string | undefined;
   instanceSource: LayerEntry | null;
+  instanceContributor: string | null;
   readonly contributors: string[];
   readonly firstIndex: number;
 }
@@ -140,6 +141,7 @@ export class ContributionRegistry {
           attrs: {},
           ref: undefined,
           instanceSource: null,
+          instanceContributor: null,
           contributors: [],
           firstIndex: index,
         };
@@ -147,7 +149,10 @@ export class ContributionRegistry {
       }
       if (entry.position !== undefined) merged.position = entry.position;
       if (entry.ref !== undefined) merged.ref = registryPath(entry.ref);
-      if (entry.instance) merged.instanceSource = entry;
+      if (entry.instance) {
+        merged.instanceSource = entry;
+        merged.instanceContributor = source;
+      }
       if (entry.attrs) merged.attrs = { ...merged.attrs, ...entry.attrs };
       if (!merged.contributors.includes(source)) merged.contributors.push(source);
     });
@@ -170,7 +175,7 @@ export class ContributionRegistry {
   /** Resolves a merged entry, following links. `null` for a broken or cyclic link. */
   private resolve(merged: MergedEntry, visited: ReadonlySet<string>): Entry | null {
     if (merged.ref === undefined) {
-      return new Entry(merged, merged.attrs, null, merged.instanceSource, this.store);
+      return new Entry(merged, merged.attrs, null, merged, this.store);
     }
     const path = joinPath(merged.folder, merged.id);
     const cycle = visited.has(merged.ref) || merged.ref === path;
@@ -190,7 +195,7 @@ export class ContributionRegistry {
       merged,
       { ...resolved.attrs, ...merged.attrs },
       merged.ref,
-      resolved.instanceSource,
+      resolved,
       this.store,
     );
   }
@@ -292,13 +297,15 @@ class Entry implements ResolvedEntry {
   readonly position: number | undefined;
   readonly contributors: readonly string[];
   readonly hasInstance: boolean;
+  /** The layer entry whose factory creates the instance (the link target's, for links). */
+  readonly instanceSource: LayerEntry | null;
+  readonly instanceContributor: string | null;
 
   constructor(
     merged: MergedEntry,
     readonly attrs: Readonly<Record<string, unknown>>,
     readonly ref: string | null,
-    /** The layer entry whose factory creates the instance (the link target's, for links). */
-    readonly instanceSource: LayerEntry | null,
+    from: Pick<MergedEntry, 'instanceSource' | 'instanceContributor'>,
     private readonly store: InstanceStore,
   ) {
     this.id = merged.id;
@@ -306,7 +313,9 @@ class Entry implements ResolvedEntry {
     this.path = joinPath(merged.folder, merged.id);
     this.position = merged.position;
     this.contributors = [...merged.contributors];
-    this.hasInstance = instanceSource !== null;
+    this.instanceSource = from.instanceSource;
+    this.instanceContributor = from.instanceContributor;
+    this.hasInstance = from.instanceSource !== null;
   }
 
   instance(): Promise<unknown> {

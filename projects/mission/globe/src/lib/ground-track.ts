@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { CanvasPainter, Painter } from '@meridian/ui';
 import { formatDegrees, Satellite } from '@mc/model';
 import {
   circleAround,
@@ -8,7 +9,6 @@ import {
   OrbitState,
   subsolarPoint,
 } from '@mc/orbit';
-import { CanvasPainter, Painter } from './canvas-painter';
 import { paintBaseMap, paintNight, paintPath } from './map-painter';
 import { MissionScene } from './mission-scene';
 import { MapPalette, paletteOf } from './palette';
@@ -49,7 +49,7 @@ const place = ({ latitude, longitude }: GeoPoint) => ({
     </div>
     <div class="area">
       <div class="map">
-        <canvas [mcPainter]="painter()" role="img" [attr.aria-label]="summary()"></canvas>
+        <canvas [mpPainter]="painter()" role="img" [attr.aria-label]="summary()"></canvas>
         @for (station of stations(); track station.id) {
           <span
             class="station"

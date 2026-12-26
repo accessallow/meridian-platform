@@ -17,7 +17,9 @@ const globe = (page: Page) => page.locator('mc-globe-view canvas');
 
 async function start(page: Page): Promise<void> {
   await page.goto('./');
-  await page.getByRole('tab', { name: 'Globe', exact: true }).click();
+  for (const view of ['Globe', 'Ground Track']) {
+    await page.getByRole('tab', { name: view, exact: true }).click();
+  }
   await expect(row(page, 'Kestrel 1')).toHaveAttribute('aria-selected', 'true');
 }
 

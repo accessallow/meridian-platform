@@ -17,6 +17,7 @@ import { Logger, LogService } from '../logging/log-service';
 import { Lookup } from '../lookup/lookup';
 import { Preferences, PreferencesService } from '../preferences/preferences';
 import { ContributionRegistry } from '../registry/contribution-registry';
+import type { ResolvedEntry } from '../registry/layer';
 import { StorageService } from '../storage/storage-service';
 import { DefaultLookup } from './default-lookup';
 import { ModuleContext, ModuleDescriptor, ModuleMessages } from './module-descriptor';
@@ -277,11 +278,17 @@ export class ModuleManager implements OnDestroy {
   }
 
   /**
-   * The injector to create a registry contribution in: that of the last enabled module among its
-   * `contributors`, or the platform injector (for example for user-overlay entries).
+   * The injector to create a registry contribution in: that of the module that contributed its
+   * instance. A module that only overrides attributes or the position does not count. Without an
+   * instance, it is the last enabled module among the `contributors`, or the platform injector
+   * (for example for user-overlay entries).
    */
-  injectorFor(entry: { readonly contributors: readonly string[] }): EnvironmentInjector {
-    for (const id of [...entry.contributors].reverse()) {
+  injectorFor(
+    entry: Pick<ResolvedEntry, 'contributors'> &
+      Partial<Pick<ResolvedEntry, 'instanceContributor'>>,
+  ): EnvironmentInjector {
+    const owner = entry.instanceContributor;
+    for (const id of owner ? [owner] : [...entry.contributors].reverse()) {
       const module = this.active.get(id);
       if (module) return module.injector;
     }

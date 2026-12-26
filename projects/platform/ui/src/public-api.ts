@@ -32,9 +32,11 @@ export { Icon } from './lib/icons/icon';
 export {
   IconService,
   MISSING_ICON,
+  type IconColor,
   type IconDefinition,
   type IconRef,
 } from './lib/icons/icon-service';
 export { BUILTIN_ICONS } from './lib/icons/builtin-icons';
 export { Button, IconButton } from './lib/button/button';
+export { CanvasPainter, type Painter } from './lib/canvas/canvas-painter';
 export { VirtualViewport } from './lib/virtual/virtual-viewport';

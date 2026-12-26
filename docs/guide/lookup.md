@@ -37,7 +37,9 @@ services: [
 ];
 ```
 
-- Services are created lazily in the module's injector, so they can `inject()`.
+- Services are created lazily in the module's injector, so they can `inject()`. So are views and
+  actions: the module that contributes the instance counts, even if another module overrides the
+  entry's attributes or position (ADR 034).
 - Several services for one key are ordered by `position`; `lookup()` returns the first.
 - `supersedes: ['crm.data.memory.repository']` hides another service while the module is
   enabled. Enabling `crm.data.rest` this way swaps the data source of CRM Studio live.
@@ -78,7 +80,8 @@ content.remove(customer);
 ```
 
 `ProxyLookup` merges lookups (a view's lookup is one), `Lookups.fixed(...)` makes an immutable
-one, and `Lookups.forPath('Some/Folder')` exposes a registry folder's instances.
+one, `Lookups.keyed([Customer, customer])` an immutable one with capability tokens (safe to create
+inside a `computed`), and `Lookups.forPath('Some/Folder')` exposes a registry folder's instances.
 
 ## Rules of thumb
 

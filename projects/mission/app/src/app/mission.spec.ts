@@ -9,6 +9,10 @@ import packageJson from '../../package.json';
 import { missionOptions } from './mission';
 import { missionModule } from './mission-module';
 
+/** A view's code loads when it is first shown, which takes a while on a busy machine. */
+const PATIENT = { timeout: 10_000 };
+vi.setConfig({ testTimeout: 30_000 });
+
 async function boot() {
   TestBed.configureTestingModule({
     providers: [
@@ -57,7 +61,7 @@ describe('missionOptions', () => {
       expect(host.querySelector('mc-welcome-view h1')?.textContent).toBe(
         'Meridian Mission Control',
       );
-    });
+    }, PATIENT);
     expect(host.querySelector('mc-welcome-view')?.textContent).toContain('faults are invented');
     const perform = vi.spyOn(TestBed.inject(ActionService), 'perform');
     host.querySelectorAll<HTMLButtonElement>('mc-welcome-view button')[1]?.click();

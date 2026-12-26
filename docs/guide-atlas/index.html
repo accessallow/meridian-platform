@@ -813,7 +813,7 @@ a.gcard:hover { border-color: var(--cobalt); }
           <path d="M170 140 V172" class="lna" marker-end="url(#ara)"/><path d="M580 140 V172" class="lna" marker-end="url(#ara)"/>
         </svg>
       </div>
-      <figcaption><b>Fig 3.1</b> Services are created lazily in their module's injector, so they can <code>inject()</code>. Several services for one key are ordered by <code>position</code>; <code>lookup()</code> returns the first. This is how CRM Studio swaps its data source live (<a href="#ref-tour">tour stop 6</a>).</figcaption>
+      <figcaption><b>Fig 3.1</b> Services are created lazily in their module's injector, so they can <code>inject()</code>. So are views and actions, even if another module overrides their attributes or position. Several services for one key are ordered by <code>position</code>; <code>lookup()</code> returns the first. This is how CRM Studio swaps its data source live (<a href="#ref-tour">tour stop 6</a>).</figcaption>
     </figure>
 <div class="code"><div class="code-bar"><span>ts</span><button class="copy" type="button" aria-label="Copy ts">Copy</button></div><pre class="pre">services: [
   {
@@ -858,7 +858,7 @@ a.gcard:hover { border-color: var(--cobalt); }
 content.<span class="m">add</span>(customer, Customer); <span class="c">// under a capability token</span>
 content.<span class="m">add</span>(<span class="k">this</span>); <span class="c">// under its class</span>
 content.<span class="m">remove</span>(customer);</pre></div>
-        <p><code>ProxyLookup</code> merges lookups (a view's lookup is one), <code>Lookups.fixed(...)</code> makes an immutable one, and <code>Lookups.forPath('Some/Folder')</code> exposes a registry folder's instances.</p>
+        <p><code>ProxyLookup</code> merges lookups (a view's lookup is one), <code>Lookups.fixed(...)</code> makes an immutable one, <code>Lookups.keyed([Customer, customer])</code> an immutable one with capability tokens (safe to create inside a <code>computed</code>), and <code>Lookups.forPath('Some/Folder')</code> exposes a registry folder's instances.</p>
       </div>
     </div>
     <div class="rules">
@@ -1365,7 +1365,7 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit �
     </div>
     <dl class="specs">
       <div><dt>Messages</dt><dd>Every platform string is a message key with an English bundle. Find a key in the module's <code>i18n/messages.en.ts</code> and override it in <code>messages</code>. Add locales the same way; users switch them in Options › General.</dd></div>
-      <div><dt>Icons</dt><dd>24×24 stroke paths in the <code>Icons</code> registry folder. A branding icon wins over a module's icon with the same id. Modules can also contribute icons through their layer, as <code>crm.branding</code> does.</dd></div>
+      <div><dt>Icons</dt><dd>24×24 stroke paths in the <code>Icons</code> registry folder. A branding icon wins over a module's icon with the same id. Modules can also contribute icons through their layer, as <code>crm.branding</code> does. An icon that shows a state can have a <code>color</code> of its own (<code>accent</code>, <code>danger</code>, <code>muted</code> or <code>warning</code>); give each state its own shape too.</dd></div>
     </dl>
     <div class="next"><a href="#ch-9">Next stop: 9 · NetBeans → Meridian →</a></div>
   </div>

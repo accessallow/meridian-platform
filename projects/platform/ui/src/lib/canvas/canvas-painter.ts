@@ -19,11 +19,15 @@ export type Painter = (
 
 /**
  * Keeps a canvas as sharp as the screen, and repaints it when its size changes or a signal that
- * the painter read changes.
+ * the painter read changes. A canvas says nothing to assistive technology: give it a role and a
+ * label, and offer the same facts as text elsewhere.
+ *
+ * @example
+ * <canvas [mpPainter]="painter()" role="img" [attr.aria-label]="summary()"></canvas>
  */
-@Directive({ selector: 'canvas[mcPainter]' })
+@Directive({ selector: 'canvas[mpPainter]' })
 export class CanvasPainter {
-  readonly painter = input.required<Painter>({ alias: 'mcPainter' });
+  readonly painter = input.required<Painter>({ alias: 'mpPainter' });
   private readonly canvas = inject<ElementRef<HTMLCanvasElement>>(ElementRef).nativeElement;
   private readonly size = signal({ width: 0, height: 0 });
 
