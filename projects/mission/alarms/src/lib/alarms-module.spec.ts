@@ -17,6 +17,7 @@ import { createTestPlatform, expectDescriptorMatchesPackage } from '@meridian/te
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, WindowManager, windowsModule, Workspace } from '@meridian/windows';
 import {
+  Alarm,
   AlarmLog,
   Fleet,
   missionModelModule,
@@ -290,5 +291,15 @@ describe('alarmsModule', () => {
     expect(items()[3]?.disabled).toBe(false);
     void items()[3]?.run();
     expect(newest().shelvedUntil()).toBeNull();
+  });
+
+  it('shows an alarm that another module asks for', async () => {
+    const { log, newest, telemetry } = await boot();
+    telemetry.send('one', 50, 50, 50);
+    const { until } = await render();
+    log.show(newest());
+    await until(() => {
+      expect(TestBed.inject(GlobalContext).lookup.lookup(Alarm)).toBe(newest());
+    });
   });
 });

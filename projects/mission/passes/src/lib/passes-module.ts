@@ -1,9 +1,10 @@
-import { registerActions } from '@meridian/actions';
+import { quickSearchProvider, registerActions } from '@meridian/actions';
 import { defineModule, mergeLayers, service } from '@meridian/core';
 import { registerViews } from '@meridian/windows';
 import { PassPlan } from '@mc/model';
 import { bookPassAction, cancelBookingAction, planPassAction } from './pass-actions';
 import { PassPlanner } from './pass-planner';
+import { PASSES_VIEW, PassRequests } from './pass-requests';
 
 /** The `mc.passes` module: when the ground stations see the satellites, and what for. */
 export const passesModule = defineModule({
@@ -23,9 +24,17 @@ export const passesModule = defineModule({
     'mc.model': '^0.1.0',
     'mc.orbit': '^0.1.0',
   },
+  providers: [PassRequests],
   services: [service({ id: 'mc.passes.plan', token: PassPlan, useClass: PassPlanner })],
   layer: mergeLayers(
     {
+      QuickSearch: [
+        quickSearchProvider('mc.stations', {
+          category: 'Ground stations',
+          position: 55,
+          provider: () => import('./station-search').then((m) => m.StationSearch),
+        }),
+      ],
       Icons: [
         {
           id: 'mc-pass',
@@ -34,7 +43,7 @@ export const passesModule = defineModule({
       ],
     },
     registerViews({
-      id: 'mc.passesView',
+      id: PASSES_VIEW,
       component: () => import('./passes-view').then((m) => m.PassesView),
       mode: 'output',
       displayName: 'Passes',

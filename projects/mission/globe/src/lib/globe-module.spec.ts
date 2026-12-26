@@ -4,6 +4,7 @@ import { coreModule, GlobalContext } from '@meridian/core';
 import { dialogsModule } from '@meridian/dialogs';
 import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
+import { optionsModule } from '@meridian/options';
 import { createTestPlatform, expectDescriptorMatchesPackage } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, WindowManager, windowsModule, Workspace } from '@meridian/windows';
@@ -36,6 +37,7 @@ async function boot() {
       windowsModule,
       dialogsModule,
       explorerModule,
+      optionsModule,
       missionModelModule,
       orbitModule,
       simulationModule,

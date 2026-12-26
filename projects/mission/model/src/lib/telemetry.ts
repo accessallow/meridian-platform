@@ -13,6 +13,13 @@ export interface Limits {
   readonly alarmHigh?: number;
 }
 
+/** How to show values in another unit than the one they are measured in. */
+export interface DisplayUnit {
+  readonly unit: string;
+  readonly factor: number;
+  readonly offset: number;
+}
+
 /** Something a satellite measures and sends. */
 export interface TelemetryPoint {
   readonly id: string;
@@ -23,7 +30,10 @@ export interface TelemetryPoint {
   readonly unit: string;
   /** How many decimals to show. */
   readonly decimals: number;
+  /** Reactive: the operator may change them. */
   readonly limits?: Limits;
+  /** The unit the operator wants to read, if it is another one. Reactive. */
+  readonly display?: DisplayUnit | undefined;
   /** For a switch or a mode: the names of the values 0, 1, and so on. */
   readonly states?: readonly string[];
   /** Among the few points that tell how the satellite is doing. */
@@ -76,12 +86,25 @@ export function conditionOf(point: TelemetryPoint, value: number): Condition {
   return 'nominal';
 }
 
+/** What to show for `value`: the same value in the unit that the operator reads. */
+export function toDisplay(point: TelemetryPoint, value: number): number {
+  const display = point.display;
+  return display ? value * display.factor + display.offset : value;
+}
+
+/** The value behind a shown one: the inverse of {@link toDisplay}. */
+export function fromDisplay(point: TelemetryPoint, shown: number): number {
+  const display = point.display;
+  return display ? (shown - display.offset) / display.factor : shown;
+}
+
 /** A value with its unit, or the name of its state. `'No data'` for `NaN`. */
 export function formatValue(point: TelemetryPoint, value: number): string {
   if (Number.isNaN(value)) return 'No data';
   if (point.states) return point.states[Math.round(value)] ?? String(value);
-  const number = value.toFixed(point.decimals);
-  return point.unit ? `${number} ${point.unit}` : number;
+  const number = toDisplay(point, value).toFixed(point.decimals);
+  const unit = point.display?.unit ?? point.unit;
+  return unit ? `${number} ${unit}` : number;
 }
 
 /** A condition in words. */

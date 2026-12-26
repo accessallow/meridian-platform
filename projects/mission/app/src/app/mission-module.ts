@@ -1,10 +1,11 @@
 import { defineModule, mergeLayers } from '@meridian/core';
 import { registerViews } from '@meridian/windows';
+import { GUIDE_VIEW, Story } from './guide/story';
 
 /**
  * The first layout, which overrides attributes of entries that other modules own: the lower views
- * get more room than an output window needs, Properties starts open, and the Charts are in front
- * of the views they share a place with (the last one opened is).
+ * get more room than an output window needs, Properties starts open, and the Globe and the Charts
+ * are in front of the views they share a place with (the last one opened is).
  */
 const FIRST_LAYOUT = {
   'Windows/Modes': [{ id: 'output', attrs: { weight: 0.4 } }],
@@ -15,6 +16,50 @@ const FIRST_LAYOUT = {
     { id: 'mc.alarmsView', position: 110 },
     { id: 'mc.passesView', position: 115 },
     { id: 'mc.chartsView', position: 120 },
+    { id: 'mc.welcome', position: 130 },
+    { id: 'mc.globeView', position: 140 },
+  ],
+};
+
+/**
+ * Window › Layouts: one for each kind of work. Each keeps what the operator changes in it. A
+ * view can have another place than usual: when planning, the map is worth the large one.
+ */
+const LAYOUTS = {
+  'Windows/Roles': [
+    { id: 'default', position: 100, attrs: { displayName: 'Overview' } },
+    {
+      id: 'anomaly',
+      position: 200,
+      attrs: {
+        displayName: 'Anomaly',
+        views: [
+          'mc.proceduresView',
+          'mc.fleetView',
+          GUIDE_VIEW,
+          { view: 'mc.chartsView', mode: 'editor' },
+          'meridian.output',
+          'mc.alarmsView',
+          'meridian.properties',
+          'mc.valuesView',
+        ],
+      },
+    },
+    {
+      id: 'planning',
+      position: 300,
+      attrs: {
+        displayName: 'Planning',
+        views: [
+          'mc.fleetView',
+          GUIDE_VIEW,
+          'mc.globeView',
+          { view: 'mc.groundTrack', mode: 'editor' },
+          'mc.passesView',
+          'meridian.properties',
+        ],
+      },
+    },
   ],
 };
 
@@ -49,8 +94,20 @@ export const missionModule = defineModule({
     'meridian.ui': '^0.1.0',
     'meridian.windows': '^0.1.0',
   },
+  providers: [Story],
   layer: mergeLayers(
     FIRST_LAYOUT,
+    LAYOUTS,
+    registerViews({
+      id: GUIDE_VIEW,
+      component: () => import('./guide/guide-view').then((m) => m.GuideView),
+      mode: 'navigator',
+      displayName: 'Guide',
+      icon: 'info',
+      openAtStartup: true,
+      menuPath: 'Menu/Help',
+      menuPosition: 5,
+    }),
     registerViews({
       id: 'mc.welcome',
       component: () => import('./welcome/welcome-view').then((m) => m.WelcomeView),

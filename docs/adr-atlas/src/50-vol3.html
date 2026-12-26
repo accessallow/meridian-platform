@@ -998,3 +998,68 @@ verify thermal.heater = <span class="s">Off</span> within <span class="k">1 min<
     </div>
   </div>
 </article>
+
+<!-- ============================ 036 ============================ -->
+<article class="sheet" id="adr-036">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">036</span></div>
+    <div class="tb-title"><span class="lbl">mission control · the story</span><h3>The Guide, layouts, and settings</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-27</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-009">009</a><a class="delta" href="#adr-013">013</a><a class="delta" href="#adr-030">030</a><a class="delta" href="#adr-031">031</a><a class="delta" href="#adr-033">033</a><a class="delta" href="#adr-035">035</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The Guide watches the mission and does not script it. A step is over when the mission says so, whoever did it and however. The one thing it changes is the speed of the clock.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>A visitor gives the demonstration about three minutes, and the alarm takes 24 minutes of real time to come. A recorded tour would show the story and prove nothing. An operator also expects layouts, a search that knows the mission, and limits that can be changed.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 210" role="img" aria-label="Five steps in a row: watch at 60 times real time, notice at real time, investigate at real time, act at 10 times, recover at 60 times. Below, the mission: alarm raised, alarm selected, procedure open, heater off, alarms closed. Each condition of the mission moves the Guide to the next step.">
+          <rect x="10" y="20" width="112" height="54" class="bx"/><text x="66" y="44" text-anchor="middle" class="tm">Watch</text><text x="66" y="62" text-anchor="middle" class="tms">×60</text>
+          <rect x="136" y="20" width="112" height="54" class="bxa"/><text x="192" y="44" text-anchor="middle" class="tm">Notice</text><text x="192" y="62" text-anchor="middle" class="tms">×1</text>
+          <rect x="262" y="20" width="112" height="54" class="bxa"/><text x="318" y="44" text-anchor="middle" class="tm">Investigate</text><text x="318" y="62" text-anchor="middle" class="tms">×1</text>
+          <rect x="388" y="20" width="112" height="54" class="bx"/><text x="444" y="44" text-anchor="middle" class="tm">Act</text><text x="444" y="62" text-anchor="middle" class="tms">×10</text>
+          <rect x="514" y="20" width="112" height="54" class="bx"/><text x="570" y="44" text-anchor="middle" class="tm">Recover</text><text x="570" y="62" text-anchor="middle" class="tms">×60</text>
+          <text x="66" y="164" text-anchor="middle" class="tms">alarm raised</text><line x1="66" x2="66" y1="146" y2="78" class="lns dash"/>
+          <text x="192" y="164" text-anchor="middle" class="tms">alarm selected</text><line x1="192" x2="192" y1="146" y2="78" class="lns dash"/>
+          <text x="318" y="164" text-anchor="middle" class="tms">procedure open</text><line x1="318" x2="318" y1="146" y2="78" class="lns dash"/>
+          <text x="444" y="164" text-anchor="middle" class="tms">heater off</text><line x1="444" x2="444" y1="146" y2="78" class="lns dash"/>
+          <text x="570" y="164" text-anchor="middle" class="tms">alarms closed</text><line x1="570" x2="570" y1="146" y2="78" class="lns dash"/>
+          <line x1="10" x2="630" y1="178" y2="178" class="ln"/><text x="320" y="198" text-anchor="middle" class="tm">the mission</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 36.1</b> What ends each step is a condition of the mission (dashed), not a click in the Guide.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="s">'Windows/Roles'</span>: [{
+  id: <span class="s">'planning'</span>,
+  attrs: { views: [
+    <span class="s">'mc.passesView'</span>,
+    <span class="c">// another place than usual</span>
+    { view: <span class="s">'mc.groundTrack'</span>, mode: <span class="s">'editor'</span> },
+  ] },
+}]</pre>
+      <dl class="specs">
+        <div><dt>The clock</dt><dd>Fast while there is nothing to do but wait, real time while there is something to read. With the Guide closed, it leaves the clock alone.</dd></div>
+        <div><dt>A new shift</dt><dd>A reload. The mission starts at a fixed time.</dd></div>
+        <div><dt><code>Procedures</code></dt><dd>A capability with paths: open, run, and whether a run waits for a decision. <code>AlarmLog</code> can show an alarm.</dd></div>
+        <div><dt>Layouts</dt><dd>Overview, Anomaly and Planning are roles. A role may give a view another mode.</dd></div>
+        <div><dt>Search</dt><dd>Satellites, stations, telemetry points and procedures, each found by its own module. A satellite shows the Fleet view without activating it.</dd></div>
+        <div><dt>Settings</dt><dd>Limits and units are getters on the telemetry points, over preferences. Every view follows without knowing.</dd></div>
+        <div><dt>Small screens</dt><dd>A page in HTML and CSS says what the console is made for. Its link is its own <code>:target</code>.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Under two minutes for someone who only follows the buttons, and it works for someone who does not.</li>
+        <li>One end-to-end test plays it in the production build.</li>
+        <li>About 50 frames a second on integrated graphics, without a task over 50 ms.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>A module over real telemetry brings its own limits and options.</li>
+        <li>The console still loads behind the small-screen page.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

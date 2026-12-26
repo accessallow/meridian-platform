@@ -37,12 +37,15 @@ describe('missionOptions', () => {
     expect(missionOptions().storage).not.toBeInstanceOf(MemoryStorage);
   });
 
-  it('boots branded, without diagnostics, on the Welcome document', async () => {
+  it('boots branded and without diagnostics, with the globe in front and the Guide open', async () => {
     const report = await boot();
     expect(TestBed.inject(BRANDING).applicationName).toBe('Meridian Mission Control');
     expect(report?.enabled).toEqual(expect.arrayContaining(['mc.branding', 'mc.studio']));
     expect(report?.diagnostics).toEqual([]);
-    expect(TestBed.inject(WindowManager).isOpen('mc.welcome')).toBe(true);
+    const windows = TestBed.inject(WindowManager);
+    expect(windows.isOpen('mc.welcome')).toBe(true);
+    expect(windows.showing()).toContain('mc.globeView');
+    expect(windows.showing()).toContain('mc.guide');
   });
 
   it('reads its plugin catalogue from beside the page', async () => {
@@ -54,6 +57,7 @@ describe('missionOptions', () => {
 
   it('says what is simulated, and its buttons run actions', async () => {
     await boot();
+    await TestBed.inject(WindowManager).open('mc.welcome');
     const fixture = TestBed.createComponent(MainWindow);
     const host = fixture.nativeElement as HTMLElement;
     await vi.waitFor(async () => {

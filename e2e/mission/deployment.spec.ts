@@ -29,7 +29,7 @@ test('Mission Control runs from a sub-folder of a static host', async ({ page, b
 
   await expect(page).toHaveTitle('Meridian Mission Control');
   await expect(page.getByRole('menubar', { name: 'Main menu' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Meridian Mission Control' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your shift begins' })).toBeVisible();
   expect(problems).toEqual([]);
   expect(outside).toEqual([]);
 });
@@ -67,6 +67,8 @@ for (const theme of ['light', 'dark'] as const) {
   test(`the first screen is accessible (axe, WCAG 2.2 AA, ${theme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
     await page.goto('./');
+    await expect(page.getByRole('heading', { name: 'Your shift begins' })).toBeVisible();
+    await page.getByRole('button', { name: 'What Is Real Here' }).click();
     await expect(page.getByRole('heading', { name: 'What is real here' })).toBeVisible();
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

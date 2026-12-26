@@ -6,15 +6,26 @@ import {
   actionsModule,
   provideMeridianActions,
 } from '@meridian/actions';
-import { coreModule, DefaultLookup, LogService, Lookups } from '@meridian/core';
+import { coreModule, DefaultLookup, LogService, Lookups, PreferencesService } from '@meridian/core';
+import { dialogsModule } from '@meridian/dialogs';
+import { optionsModule, OptionsService } from '@meridian/options';
 import { createTestPlatform, expectDescriptorMatchesPackage } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
-import { Fleet, MissionClock, missionModelModule, TelemetrySource } from '@mc/model';
+import { provideMeridianWindows, windowsModule } from '@meridian/windows';
+import {
+  conditionOf,
+  Fleet,
+  formatValue,
+  MissionClock,
+  missionModelModule,
+  TelemetrySource,
+} from '@mc/model';
 import { orbitModule } from '@mc/orbit';
 import packageJson from '../../package.json';
 import { fasterAction, pauseAction, speedAction } from './clock-actions';
 import { ClockWidget } from './clock-widget';
 import { MISSION_START } from './simulation-clock';
+import { limitsProblem, SimulationSettings } from './simulation-settings';
 import { simulationModule } from './simulation-module';
 
 async function boot() {
@@ -23,11 +34,19 @@ async function boot() {
       coreModule,
       uiModule,
       actionsModule,
+      windowsModule,
+      dialogsModule,
+      optionsModule,
       missionModelModule,
       orbitModule,
       simulationModule,
     ],
-    providers: [provideMeridianActions({ isMac: false })],
+    providers: [
+      provideMeridianActions({ isMac: false }),
+      provideMeridianWindows(),
+      // For the clock widget, which the tests render outside its module.
+      SimulationSettings,
+    ],
   });
   const clock = TestBed.inject(DefaultLookup).lookup(MissionClock);
   if (!clock) throw new Error('no clock');
@@ -41,6 +60,10 @@ function environment(): ActionEnvironment {
     logger: TestBed.inject(LogService).forSource('test'),
   };
 }
+
+/** Panels load when they are first shown. */
+const PATIENT = { timeout: 10_000 };
+vi.setConfig({ testTimeout: 30_000 });
 
 describe('simulationModule', () => {
   it('matches package.json', () => {
@@ -88,7 +111,10 @@ describe('simulationModule', () => {
   });
 
   it('does nothing when no module provides a clock', async () => {
-    await createTestPlatform({ modules: [coreModule, missionModelModule] });
+    await createTestPlatform({
+      modules: [coreModule, missionModelModule],
+      providers: [SimulationSettings],
+    });
     TestBed.runInInjectionContext(() => {
       expect(pauseAction.checked?.([])).toBe(false);
       expect(speedAction.menuItems?.([]).some((i) => i.checked)).toBe(false);
@@ -136,5 +162,108 @@ describe('simulationModule', () => {
     clock.setRate(60);
     await fixture.whenStable();
     expect(host.textContent).toContain('×60');
+  });
+
+  it('takes limits only in their order, and falls back to the standard ones', () => {
+    expect(limitsProblem({ alarmLow: 1, warningLow: 2, warningHigh: 3, alarmHigh: 4 })).toBeNull();
+    expect(limitsProblem({ warningLow: 5, warningHigh: 3 })).toContain('must not be lower');
+    expect(limitsProblem({ warningLow: NaN })).toBe('Enter a number.');
+  });
+
+  describe('options', () => {
+    async function options(panel: string) {
+      const platform = await boot();
+      const telemetry = TestBed.inject(DefaultLookup).lookup(TelemetrySource);
+      const point = (id: string) => {
+        const found = telemetry?.points.find((p) => p.id === id);
+        if (!found) throw new Error(`no point ${id}`);
+        return found;
+      };
+      await TestBed.inject(OptionsService).show(`mission/${panel}`);
+      const until = (check: () => void) =>
+        vi.waitFor(() => {
+          TestBed.tick();
+          check();
+        }, PATIENT);
+      const press = (text: string) => {
+        const buttons = [...document.querySelectorAll<HTMLButtonElement>('button')];
+        buttons.find((b) => b.textContent.trim() === text)?.click();
+        TestBed.tick();
+      };
+      return { ...platform, point, until, press };
+    }
+
+    it('shows temperatures in another unit, and the day of the year', async () => {
+      const { clock, point, until, press } = await options('units');
+      clock.setPaused(true);
+      const radios = () => [
+        ...document.querySelectorAll<HTMLInputElement>('mc-units-options input'),
+      ];
+      await until(() => {
+        expect(radios()).toHaveLength(4);
+      });
+      expect(formatValue(point('thermal.battery'), 20)).toBe('20.0 °C');
+      radios()[1]?.click();
+      radios()[3]?.click();
+      press('OK');
+      await until(() => {
+        expect(formatValue(point('thermal.battery'), 20)).toBe('68.0 °F');
+      });
+      expect(formatValue(point('power.charge'), 20)).toBe('20.0 %');
+      const fixture = TestBed.createComponent(ClockWidget);
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('2027-015 06:00:00');
+    });
+
+    it('changes limits, but not to something that makes no sense', async () => {
+      const { point, until, press } = await options('limits');
+      const field = (name: string) => {
+        const found = document.querySelector<HTMLInputElement>(`[aria-label="${name}"]`);
+        if (!found) throw new Error(`no field ${name}`);
+        return found;
+      };
+      const type = (name: string, value: string) => {
+        field(name).value = value;
+        field(name).dispatchEvent(new Event('input'));
+        TestBed.tick();
+      };
+      await until(() => {
+        expect(field('Battery charge, Alarm below').value).toBe('55');
+      });
+      const charge = point('power.charge');
+      expect(conditionOf(charge, 70)).toBe('nominal');
+      type('Battery charge, Alarm below', '90');
+      expect(document.querySelector('.problem')?.textContent).toContain(
+        'Battery charge: Each limit',
+      );
+      expect(field('Battery charge, Alarm below').getAttribute('aria-invalid')).toBe('true');
+      type('Battery charge, Alarm below', '');
+      expect(document.querySelector('.problem')?.textContent).toContain('Enter a number');
+      type('Battery charge, Alarm below', '75,5');
+      type('Battery charge, Warning below', '80');
+      press('Apply');
+      await until(() => {
+        expect(conditionOf(charge, 70)).toBe('alarm');
+      });
+      expect(conditionOf(charge, 78)).toBe('warning');
+      press('Standard Limits');
+      press('OK');
+      await until(() => {
+        expect(charge.limits).toEqual({ warningLow: 65, alarmLow: 55 });
+      });
+    });
+
+    it('ignores stored limits that make no sense', async () => {
+      const { point, until } = await options('limits');
+      const preferences = TestBed.inject(PreferencesService).forModule('mc.simulation');
+      preferences
+        .get<unknown>('limits', null)
+        .set({ 'power.charge': { alarmLow: 99, warningLow: 'x' } });
+      await until(() => {
+        expect(point('power.charge').limits).toEqual({ warningLow: 65, alarmLow: 55 });
+      });
+      preferences.get<unknown>('limits', null).set('nonsense');
+      expect(point('power.charge').limits).toEqual({ warningLow: 65, alarmLow: 55 });
+    });
   });
 });

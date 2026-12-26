@@ -4,3 +4,44 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
 }
+
+/*
+ * A docking console is no use on a phone. Small screens get a page that says so; its link names
+ * itself as the target, which is all it takes to show the console.
+ */
+.small-screen {
+  display: none;
+}
+@media (max-width: 760px), (max-height: 420px) {
+  body:not(:has(#continue:target)) {
+    .small-screen {
+      display: block;
+      box-sizing: border-box;
+      min-block-size: 100vh;
+      padding: 24px;
+      color: #e8ecf4;
+      background: #14213d;
+    }
+    mp-main-window {
+      display: none;
+    }
+  }
+}
+.small-screen h1 {
+  margin: 0 0 12px;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.small-screen img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: 6px;
+}
+.small-screen a {
+  display: inline-block;
+  padding: 10px 16px;
+  color: #14213d;
+  background: #7aa2ff;
+  border-radius: 6px;
+}

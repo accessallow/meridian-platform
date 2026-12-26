@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { defineAction, registerActions } from '@meridian/actions';
+import { defineAction, quickSearchProvider, registerActions } from '@meridian/actions';
 import { defineModule, mergeLayers } from '@meridian/core';
 import { modeEntry, registerViews, WindowManager } from '@meridian/windows';
 import { TELEMETRY_ACTIONS_FOLDER, TelemetryChannel } from '@mc/model';
@@ -38,6 +38,13 @@ export const telemetryModule = defineModule({
   },
   layer: mergeLayers(
     {
+      QuickSearch: [
+        quickSearchProvider('mc.points', {
+          category: 'Telemetry',
+          position: 60,
+          provider: () => import('./point-search').then((m) => m.PointSearch),
+        }),
+      ],
       Icons: [
         { id: 'mc-chart', attrs: { paths: ['M4 4v16h16', 'M7 15l4-5 3 3 5-7'] } },
         { id: 'mc-values', attrs: { paths: ['M4 5h16v14H4z', 'M4 10h16M4 14.5h16M13 5v14'] } },

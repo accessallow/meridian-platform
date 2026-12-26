@@ -18,6 +18,8 @@ import {
   formatValue,
   MissionClock,
   PassPlan,
+  ProcedureProgress,
+  RunOutcome,
   Satellite,
   TelemetrySource,
 } from '@mc/model';
@@ -29,14 +31,12 @@ import { ProcedureDocument } from './procedure-key';
 export type StepState = 'todo' | 'running' | 'done' | 'failed';
 
 /** One run of a procedure on one satellite. */
-export interface ProcedureRun {
+export interface ProcedureRun extends ProcedureProgress {
   readonly file: ProcedureDocument;
-  readonly satellite: Satellite;
   /** The steps as they were when it started: editing the file does not change a run. */
   readonly steps: readonly Step[];
   /** The state of each step. */
   readonly states: Signal<readonly StepState[]>;
-  readonly outcome: Signal<'running' | 'done' | 'failed' | 'stopped'>;
   /** What the running step is waiting for, in words. */
   readonly waiting: Signal<string | null>;
 }
@@ -93,9 +93,10 @@ export class ProcedureRunner {
     const title = untracked(file.title);
     const { steps } = untracked(file.procedure);
     const states = signal<readonly StepState[]>(steps.map(() => 'todo'));
-    const outcome = signal<'running' | 'done' | 'failed' | 'stopped'>('running');
+    const outcome = signal<RunOutcome>('running');
     const waiting = signal<string | null>(null);
-    this.latest.set({ file, satellite, steps, states, outcome, waiting });
+    const deciding = signal(false);
+    this.latest.set({ file, satellite, steps, states, outcome, waiting, deciding });
     const mark = (index: number, state: StepState) => {
       states.update((all) => all.map((s, i) => (i === index ? state : s)));
     };
@@ -112,7 +113,15 @@ export class ProcedureRunner {
         handle.progress(text, index);
         mark(index, 'running');
         this.log.write(`${String(index + 1)}. ${text}`);
-        if (step.action) await this.perform(step.action, step, satellite, waiting, handle.signal);
+        if (step.action?.kind === 'confirm') {
+          deciding.set(true);
+          waiting.set('Waiting for your decision');
+          await this.decide(step.argument, satellite).finally(() => {
+            deciding.set(false);
+          });
+        } else if (step.action) {
+          await this.perform(step.action, satellite, waiting, handle.signal);
+        }
         waiting.set(null);
         mark(index, 'done');
       }
@@ -135,8 +144,7 @@ export class ProcedureRunner {
   }
 
   private async perform(
-    action: StepAction,
-    step: Step,
+    action: Exclude<StepAction, { kind: 'confirm' }>,
     satellite: Satellite,
     waiting: { set(text: string | null): void },
     abort: AbortSignal,
@@ -152,10 +160,6 @@ export class ProcedureRunner {
         }
         return;
       }
-      case 'confirm':
-        waiting.set('Waiting for your decision');
-        await this.decide(step.argument, satellite);
-        return;
       case 'wait': {
         const { duration } = action;
         if (duration === 'contact') {

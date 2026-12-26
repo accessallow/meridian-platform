@@ -1,4 +1,11 @@
-import { conditionName, conditionOf, formatValue, TelemetryPoint } from './telemetry';
+import {
+  conditionName,
+  conditionOf,
+  formatValue,
+  fromDisplay,
+  toDisplay,
+  TelemetryPoint,
+} from './telemetry';
 
 const charge: TelemetryPoint = {
   id: 'charge',
@@ -44,5 +51,13 @@ describe('telemetry values', () => {
       'Warning',
       'Alarm',
     ]);
+  });
+
+  it('read in the unit that the operator prefers', () => {
+    const point = { ...charge, unit: '°C', display: { unit: '°F', factor: 1.8, offset: 32 } };
+    expect(formatValue(point, 100)).toBe('212.0 °F');
+    expect(fromDisplay(point, toDisplay(point, 21))).toBeCloseTo(21);
+    expect(toDisplay(charge, 21)).toBe(21);
+    expect(fromDisplay(charge, 21)).toBe(21);
   });
 });

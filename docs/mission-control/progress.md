@@ -81,3 +81,22 @@ committed.
 - Bookings, runs and the Command Log start again after a reload. Procedure files are kept.
 - Procedures have no branches or loops, on purpose.
 - A browser that ran an earlier version has no sample procedures. The Procedures view says so.
+
+## M4: The story (first release)
+
+- [x] The Guide: the story of the plan (§3) as a view that follows the mission (ADR 036)
+- [x] The first screen is the running console, with the globe in front
+- [x] Layouts for Overview, Anomaly and Planning
+- [x] Quick Search for satellites, stations, telemetry points and procedures
+- [x] Options: limits, temperature unit and clock format
+- [x] A page for small screens, with a way to continue
+- [x] Performance on a laptop with integrated graphics (Intel Iris Xe, production build): the shell
+      usable after 1.8 s, 48 frames a second in real time and 55 at ×60, no task over 50 ms
+- [x] e2e: the story from the first visit to the repaired satellite; search; limits; the small screen;
+      axe in both themes for the Guide, the options and the small screen
+
+**Known limitations**
+
+- The offer to install a plugin joins the end of the story in M5.
+- Temperature is the only measurement with a choice of units.
+- The frame rate was measured by hand. CI has no graphics card to measure it on.

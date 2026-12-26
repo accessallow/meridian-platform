@@ -1,3 +1,4 @@
+import { quickSearchProvider } from '@meridian/actions';
 import { defineModule, mergeLayers, service } from '@meridian/core';
 import { registerViews } from '@meridian/windows';
 import { MissionFocus } from '@mc/model';
@@ -15,6 +16,7 @@ export const fleetModule = defineModule({
   description: 'The Fleet view and the satellite in focus.',
   version: '0.1.0',
   dependencies: {
+    'meridian.actions': '^0.1.0',
     'meridian.core': '^0.1.0',
     'meridian.explorer': '^0.1.0',
     'meridian.nodes': '^0.1.0',
@@ -26,6 +28,13 @@ export const fleetModule = defineModule({
   services: [service({ id: 'mc.fleet.focus', token: MissionFocus, useClass: SelectionFocus })],
   layer: mergeLayers(
     {
+      QuickSearch: [
+        quickSearchProvider('mc.satellites', {
+          category: 'Satellites',
+          position: 50,
+          provider: () => import('./satellite-search').then((m) => m.SatelliteSearch),
+        }),
+      ],
       Icons: [
         {
           id: 'mc-satellite',

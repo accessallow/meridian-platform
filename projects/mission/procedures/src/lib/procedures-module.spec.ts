@@ -1,7 +1,12 @@
 import { runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionService, actionsModule, provideMeridianActions } from '@meridian/actions';
-import { coreModule, defineModule, ModuleManager, service } from '@meridian/core';
+import {
+  ActionService,
+  actionsModule,
+  provideMeridianActions,
+  QuickSearchService,
+} from '@meridian/actions';
+import { coreModule, DefaultLookup, defineModule, ModuleManager, service } from '@meridian/core';
 import { DialogDisplayer, dialogsModule } from '@meridian/dialogs';
 import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
@@ -24,6 +29,7 @@ import {
   MissionClock,
   MissionFocus,
   missionModelModule,
+  Procedures,
   Satellite,
   TelemetryPoint,
   TelemetrySource,
@@ -439,5 +445,46 @@ describe('Send Command', () => {
     await sent;
     expect(mission.sent).toEqual(['system.ping', 'heater.reset']);
     expect(log().at(-1)).toBe('06:00:00  Sat 1 → Fine (South)');
+  });
+});
+
+describe('Procedures', () => {
+  const procedures = () => {
+    const found = TestBed.inject(DefaultLookup).lookup(Procedures);
+    if (!found) throw new Error('no procedures');
+    return found;
+  };
+
+  it('opens and runs a file by its path, and tells when it waits for a decision', async () => {
+    const { mission } = await boot({ '/p.procedure': 'confirm Go on?\nsend system.ping\n' });
+    mission.station.set(station);
+    expect(procedures().isOpen('/p.procedure')).toBe(false);
+    await procedures().open('/p.procedure');
+    expect(procedures().isOpen('/p.procedure')).toBe(true);
+    const ended = procedures().start('/p.procedure', satellite);
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(procedures().run()?.deciding()).toBe(true);
+    }, PATIENT);
+    await press('Go');
+    await ended;
+    expect(procedures().run()?.deciding()).toBe(false);
+    expect(procedures().run()?.outcome()).toBe('done');
+    await expect(procedures().open('/q.procedure')).rejects.toThrow('no procedure');
+  });
+
+  it('are found by name', async () => {
+    await boot();
+    const search = async (query: string) => {
+      const groups = await TestBed.inject(QuickSearchService).search(query, {
+        providers: ['mc.procedures'],
+      });
+      return groups[0]?.items ?? [];
+    };
+    expect(await search('')).toEqual([]);
+    const [battery] = await search('battery');
+    expect(battery?.title).toBe('Battery recovery');
+    await battery?.run();
+    expect(procedures().isOpen(battery?.id ?? '')).toBe(true);
   });
 });

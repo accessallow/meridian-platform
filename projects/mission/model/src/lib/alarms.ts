@@ -36,6 +36,8 @@ export interface AlarmLog {
   /** The worst condition of a satellite now. Reactive. */
   condition(satelliteId: string): Condition;
   acknowledge(alarm: Alarm): void;
+  /** Shows an alarm to the operator, where alarms are listed. */
+  show(alarm: Alarm): void;
   /** Sets an alarm aside for some minutes of mission time, or takes it back with 0. */
   shelve(alarm: Alarm, minutes: number): void;
 }

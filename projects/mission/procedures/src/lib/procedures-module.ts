@@ -1,5 +1,5 @@
-import { registerActions } from '@meridian/actions';
-import { defineModule, mergeLayers } from '@meridian/core';
+import { quickSearchProvider, registerActions } from '@meridian/actions';
+import { defineModule, mergeLayers, service } from '@meridian/core';
 import { registerTemplates, templateCategory } from '@meridian/dialogs';
 import {
   fileTemplateWizard,
@@ -10,9 +10,11 @@ import {
   ResourceObject,
 } from '@meridian/resources';
 import { registerViews } from '@meridian/windows';
+import { Procedures } from '@mc/model';
 import { MissionLog } from './mission-log';
 import { PROCEDURE_EXTENSION, PROCEDURE_MIME_TYPE } from './procedure';
 import { runProcedureAction, sendCommandAction, stopProcedureAction } from './procedure-actions';
+import { ProcedureDesk } from './procedure-desk';
 import { ProcedureRunner } from './procedure-runner';
 import { PROCEDURES_FOLDER } from './samples';
 
@@ -39,8 +41,16 @@ export const proceduresModule = defineModule({
     'mc.model': '^0.1.0',
   },
   providers: [MissionLog, ProcedureRunner],
+  services: [service({ id: 'mc.procedures.desk', token: Procedures, useClass: ProcedureDesk })],
   layer: mergeLayers(
     {
+      QuickSearch: [
+        quickSearchProvider('mc.procedures', {
+          category: 'Procedures',
+          position: 70,
+          provider: () => import('./procedure-search').then((m) => m.ProcedureSearch),
+        }),
+      ],
       Icons: [
         {
           id: 'mc-procedure',

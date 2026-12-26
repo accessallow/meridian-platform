@@ -24,6 +24,7 @@
     "@meridian/dialogs": "^0.1.0",
     "@meridian/explorer": "^0.1.0",
     "@meridian/nodes": "^0.1.0",
+    "@meridian/options": "^0.1.0",
     "@meridian/testing": "^0.1.0"
   }
 }

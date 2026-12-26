@@ -1,10 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { actionsModule, provideMeridianActions } from '@meridian/actions';
+import { actionsModule, provideMeridianActions, QuickSearchService } from '@meridian/actions';
 import { coreModule, DefaultLookup, defineModule, GlobalContext, service } from '@meridian/core';
 import { dialogsModule } from '@meridian/dialogs';
 import { explorerModule } from '@meridian/explorer';
 import { Node, nodesModule } from '@meridian/nodes';
+import { optionsModule } from '@meridian/options';
 import { createTestPlatform, expectDescriptorMatchesPackage } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, WindowManager, windowsModule, Workspace } from '@meridian/windows';
@@ -39,6 +40,7 @@ async function boot(...data: (typeof simulationModule)[]) {
       windowsModule,
       dialogsModule,
       explorerModule,
+      optionsModule,
       missionModelModule,
       orbitModule,
       ...data,
@@ -172,6 +174,7 @@ describe('fleetModule', () => {
       open: signal([]),
       condition: (id: string) => (id === 'heron-1' ? condition() : 'nominal'),
       acknowledge: () => undefined,
+      show: () => undefined,
       shelve: () => undefined,
     } satisfies AlarmLog;
     const alarms = defineModule({
@@ -248,5 +251,24 @@ describe('fleetTree', () => {
     ]);
     expect(point('Communications', 'comms.signal').at(-1)).toBe('None');
     expect(point('Thermal', 'thermal.heater')).toEqual(['Off', 'Nominal']);
+  });
+
+  it('finds satellites by name and payload, and goes to the one chosen', async () => {
+    const { host, until } = await boot(simulationModule);
+    const search = async (query: string) => {
+      const groups = await TestBed.inject(QuickSearchService).search(query, {
+        providers: ['mc.satellites'],
+      });
+      return groups[0]?.items ?? [];
+    };
+    expect(await search(' ')).toEqual([]);
+    const [petrel] = await search('petrel');
+    expect(petrel?.title).toBe('Petrel 1');
+    expect((await search(petrel?.detail ?? '')).map((i) => i.title)).toContain('Petrel 1');
+    await petrel?.run();
+    expect(mission().focus.satellite()?.id).toBe('petrel-1');
+    await until(() => {
+      expect(selected(host)).toEqual(['petrel-1']);
+    });
   });
 });

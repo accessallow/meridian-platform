@@ -413,7 +413,7 @@ layer: mergeLayers(
 - Read the repository with `lookupSignal(CustomerRepository)`, never by injecting a class, so
   views follow when another module supersedes it.
 
-## Mission Control (ADR 030–035)
+## Mission Control (ADR 030–036)
 
 - Its modules depend only on platform libraries, `@mc/model` and `@mc/orbit`, and meet through
   capabilities, Lookup and registry folders such as `Mission/Satellite/Actions`.
@@ -429,6 +429,10 @@ layer: mergeLayers(
   them when no station is in contact, and write them to the Command Log.
 - A procedure is its text: an editor changes lines of it and never keeps a model of its own. A new
   kind of step belongs in `procedure.ts` (parser), the runner, the highlighter and ADR 035.
+- Show telemetry with `formatValue`, which knows the operator's unit, and read `limits` where they are
+  used: they are live, so do not copy a `TelemetryPoint`.
+- The Guide (`projects/mission/app/src/app/guide/`) follows the state of the mission. When a change
+  moves the fault, its alarm or its procedure, play `e2e/mission/story.spec.ts`.
 - Show a condition with its icon shape and its word, never with colour alone.
 
 ## Testing rules (ADR 005)

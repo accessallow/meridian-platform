@@ -1,4 +1,11 @@
-import { conditionOf, formatMissionTime, TelemetryPoint, TelemetrySamples } from '@mc/model';
+import {
+  conditionOf,
+  formatMissionTime,
+  fromDisplay,
+  TelemetryPoint,
+  TelemetrySamples,
+  toDisplay,
+} from '@mc/model';
 
 /** The part of a 2D canvas context that the chart uses. */
 export type ChartContext = Pick<
@@ -211,7 +218,12 @@ function paintGrid(
   const { left, right, top, bottom } = plot;
   const ticks = point.states
     ? point.states.map((_, i) => i)
-    : valueTicks(plot.low, plot.high, Math.max(3, Math.floor((bottom - top) / 34)));
+    : // Round numbers in the unit that is shown, wherever they are on the plot.
+      valueTicks(
+        toDisplay(point, plot.low),
+        toDisplay(point, plot.high),
+        Math.max(3, Math.floor((bottom - top) / 34)),
+      );
   const step = Math.abs((ticks[1] ?? 1) - (ticks[0] ?? 0));
   const decimals = Math.max(0, -Math.floor(Math.log10(step || 1) + 1e-9));
   context.strokeStyle = style.grid;
@@ -221,9 +233,11 @@ function paintGrid(
   context.textBaseline = 'middle';
   context.beginPath();
   for (const tick of ticks) {
-    const y = Math.round(yOf(plot, tick)) + 0.5;
+    const y = Math.round(yOf(plot, point.states ? tick : fromDisplay(point, tick))) + 0.5;
     context.moveTo(left, y);
     context.lineTo(right, y);
+    // At the very top there is no room for all of the text.
+    if (y < top + 6) continue;
     context.fillText(point.states?.[tick] ?? tick.toFixed(decimals), left - 6, y);
   }
   context.stroke();

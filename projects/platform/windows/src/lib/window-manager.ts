@@ -78,9 +78,15 @@ export interface OpenViewOptions {
 export interface RoleDefinition {
   readonly id: string;
   readonly displayName: MessageRef;
-  /** Views the role's default layout opens; otherwise the `openAtStartup` views. */
-  readonly views: readonly string[] | null;
+  /**
+   * Views the role's default layout opens, in this order, so the last one of a mode is in front;
+   * otherwise the `openAtStartup` views.
+   */
+  readonly views: readonly RoleView[] | null;
 }
+
+/** A view of a role's default layout: its id, or its id and the mode it opens in there. */
+export type RoleView = string | { readonly view: string; readonly mode: string };
 
 /** An open view instance, for presenters (tabs, Quick Search, the Window menu). */
 export interface ViewInstance {
@@ -170,7 +176,7 @@ export class WindowManager implements ViewHost, ViewOpener {
       .map((e) => ({
         id: e.id,
         displayName: (e.attrs['displayName'] as MessageRef | undefined) ?? e.id,
-        views: Array.isArray(e.attrs['views']) ? (e.attrs['views'] as string[]) : null,
+        views: Array.isArray(e.attrs['views']) ? (e.attrs['views'] as RoleView[]) : null,
       }));
     return defined.some((r) => r.id === DEFAULT_ROLE)
       ? defined
@@ -823,16 +829,17 @@ export class WindowManager implements ViewHost, ViewOpener {
   private defaultLayout(roleId: string): WindowLayout {
     let layout = createLayout(this.modes());
     const role = this.roles().find((r) => r.id === roleId);
-    const ids =
+    const views: readonly RoleView[] =
       role?.views ?? [...this.views().values()].filter((v) => v.openAtStartup).map((v) => v.id);
-    for (const id of ids) {
-      const definition = this.views().get(id);
+    for (const item of views) {
+      const { view, mode } = typeof item === 'string' ? { view: item, mode: null } : item;
+      const definition = this.views().get(view);
       if (definition)
         layout = addView(
           layout,
           definition.id,
           { viewId: definition.id, key: null },
-          definition.mode,
+          mode ?? definition.mode,
         );
     }
     for (const definition of this.views().values()) {

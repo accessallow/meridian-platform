@@ -13,6 +13,22 @@
     <link rel="icon" href="data:," />
   </head>
   <body>
+    <!-- Shown on small screens instead of the console, until the visitor continues (styles.css). -->
+    <main class="small-screen">
+      <h1>Meridian Mission Control</h1>
+      <p>
+        A satellite operations console with docking windows, live telemetry and a globe. It is made
+        for a desktop screen, with a mouse and a keyboard.
+      </p>
+      <img
+        src="small-screen.jpg"
+        width="1280"
+        height="800"
+        loading="lazy"
+        alt="The console on a desktop: a globe with orbits, charts, telemetry and a guide."
+      />
+      <p><a id="continue" href="#continue">Continue anyway</a></p>
+    </main>
     <mp-main-window></mp-main-window>
   </body>
 </html>

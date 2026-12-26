@@ -4,6 +4,7 @@ import { ExplorerManager, OutlineColumn, OutlineView } from '@meridian/explorer'
 import { ArrayChildren, Node } from '@meridian/nodes';
 import { IconButton } from '@meridian/ui';
 import { Fleet, MissionClock, MissionFocus, Pass, PassPlan } from '@mc/model';
+import { PassRequests } from './pass-requests';
 import { PassNode } from './pass-node';
 import { PassTimeline } from './pass-timeline';
 
@@ -138,6 +139,8 @@ export class PassesView {
     return node instanceof PassNode ? node.pass.id : null;
   });
 
+  private readonly requests = inject(PassRequests);
+
   constructor() {
     this.manager.setRootContext(new Node({ displayName: 'Passes', children: this.children }));
     this.children.load();
@@ -146,6 +149,25 @@ export class PassesView {
       if (!plan) return;
       untracked(() => {
         this.children.set(passes.map((pass) => this.nodeOf(pass, plan)));
+      });
+    });
+    effect(() => {
+      const station = this.requests.requested();
+      if (!station) return;
+      const pass = this.plan()
+        ?.upcoming()
+        .find((p) => p.station.id === station.id);
+      if (!pass) return;
+      // The pass may be one that the view does not show now.
+      if (!this.passes().includes(pass)) {
+        untracked(() => {
+          this.shown.set('all');
+        });
+        return;
+      }
+      untracked(() => {
+        this.select(pass.id);
+        this.requests.done();
       });
     });
   }

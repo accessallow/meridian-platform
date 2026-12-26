@@ -64,7 +64,8 @@ trees save their expanded nodes this way (ADR 019).
   the default.
 - **Roles** are named layouts registered in `Windows/Roles`
   (`{ id: 'reports', attrs: { displayName: 'Reports', views: [...] } }`), switched from
-  **Window › Layouts**.
+  **Window › Layouts**. A view can open in another mode there: `{ view: 'acme.map', mode: 'editor' }`
+  (ADR 036).
 
 ## Rules
 

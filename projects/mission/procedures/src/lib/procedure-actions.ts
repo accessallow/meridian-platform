@@ -7,6 +7,7 @@ import { Command, CommandLink, MissionFocus, Satellite, SATELLITE_ACTIONS_FOLDER
 import { MissionLog } from './mission-log';
 import { PROCEDURE_MIME_TYPE } from './procedure';
 import { ProcedureDocument } from './procedure-key';
+import { openAndRun } from './procedure-desk';
 import { ProcedureRunner } from './procedure-runner';
 
 /** Run Procedure: the steps of the open or selected procedure, on the satellite in focus. */
@@ -28,16 +29,7 @@ export const runProcedureAction = defineAction<ProcedureDocument>({
     const dialogs = inject(DialogDisplayer);
     const satellite = inject(DefaultLookup).lookup(MissionFocus)?.satellite();
     if (!file || !satellite) return;
-    await file.open();
-    await file.load();
-    const problem = file.problem();
-    if (problem) {
-      await dialogs.notify(
-        new NotifyDescriptor.Message(problem, 'error', 'The procedure cannot run'),
-      );
-      return;
-    }
-    await runner.start(file, satellite);
+    await openAndRun(runner, dialogs, file, satellite);
   },
 });
 

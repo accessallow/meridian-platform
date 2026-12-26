@@ -1,9 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionService, actionsModule, provideMeridianActions } from '@meridian/actions';
+import {
+  ActionService,
+  actionsModule,
+  provideMeridianActions,
+  QuickSearchService,
+} from '@meridian/actions';
 import { coreModule, DefaultLookup } from '@meridian/core';
 import { dialogsModule } from '@meridian/dialogs';
 import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
+import { optionsModule } from '@meridian/options';
 import { createTestPlatform, expectDescriptorMatchesPackage } from '@meridian/testing';
 import { uiModule } from '@meridian/ui';
 import { provideMeridianWindows, WindowManager, windowsModule, Workspace } from '@meridian/windows';
@@ -35,6 +41,7 @@ async function boot() {
       windowsModule,
       dialogsModule,
       explorerModule,
+      optionsModule,
       missionModelModule,
       orbitModule,
       simulationModule,
@@ -174,5 +181,22 @@ describe('telemetryModule', () => {
         'Battery temperature',
       );
     });
+  });
+
+  it('finds telemetry points of the satellite in focus, and opens a chart', async () => {
+    const { focus, windows } = await boot();
+    focus('heron-1');
+    const search = async (query: string) => {
+      const groups = await TestBed.inject(QuickSearchService).search(query, {
+        providers: ['mc.points'],
+      });
+      return groups[0]?.items ?? [];
+    };
+    expect(await search('')).toEqual([]);
+    expect((await search('thermal')).map((i) => i.title)).toContain('Payload temperature');
+    const [voltage] = await search('bus voltage');
+    expect(voltage?.detail).toMatch(/^Heron 1 · [\d.]+ V$/);
+    await voltage?.run();
+    expect(windows.isOpen('mc.chartView:heron-1/power.voltage')).toBe(true);
   });
 });

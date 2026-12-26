@@ -95,6 +95,10 @@ export class AlarmMonitor implements AlarmLog {
     this.own(alarm)?.acknowledged.set(true);
   }
 
+  show(alarm: Alarm): void {
+    this.requests.show(this.own(alarm) ?? alarm);
+  }
+
   shelve(alarm: Alarm, minutes: number): void {
     const now = untracked(() => this.telemetry()?.updated() ?? 0);
     this.own(alarm)?.shelvedUntil.set(minutes > 0 ? now + minutes * MINUTE : null);
@@ -159,7 +163,7 @@ export class AlarmMonitor implements AlarmLog {
         {
           label: 'Show',
           perform: () => {
-            this.requests.show(alarm);
+            this.show(alarm);
           },
         },
       ],

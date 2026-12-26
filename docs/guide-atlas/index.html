@@ -945,7 +945,7 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit �
       <div><dt>The layout</dt><dd>An immutable split tree of modes. Users drag tabs onto a tab strip or an edge, use the splitter keys, or the tab menu (Move To, Split, Float, Minimize).</dd></div>
       <div><dt>Minimised and floating</dt><dd>Minimised views wait on a side bar; resting the mouse slides one in without activating it, and a click or the focus keeps it (ADR 023). Floating windows move and resize with their Move or Resize button's arrow keys (ADR 021).</dd></div>
       <div><dt>Persistence</dt><dd>Saved per role, debounced, through <code>StorageService</code>. <b>Window › Reset Windows</b> restores the default.</dd></div>
-      <div><dt>Roles</dt><dd>Named layouts in <code>Windows/Roles</code> (<code>{ id: 'reports', attrs: { displayName: 'Reports', views: [...] } }</code>), switched from <b>Window › Layouts</b>.</dd></div>
+      <div><dt>Roles</dt><dd>Named layouts in <code>Windows/Roles</code> (<code>{ id: 'reports', attrs: { displayName: 'Reports', views: [...] } }</code>), switched from <b>Window › Layouts</b>. An item <code>{ view, mode }</code> opens a view in another mode there.</dd></div>
     </dl>
     <div class="ledger">
       <div class="gain"><h4>Rules</h4><ul>

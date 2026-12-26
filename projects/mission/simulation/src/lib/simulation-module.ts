@@ -1,11 +1,13 @@
 import { registerActions, submenu } from '@meridian/actions';
 import { defineModule, mergeLayers, msg, service } from '@meridian/core';
+import { registerOptionsCategories, registerOptionsPanels } from '@meridian/options';
 import { CommandLink, Fleet, MissionClock, TelemetrySource } from '@mc/model';
 import { fasterAction, pauseAction, speedAction } from './clock-actions';
 import { SimulatedFleet } from './fleet-data';
 import { SimulatedLink } from './simulated-link';
 import { SimulatedTelemetry } from './simulated-telemetry';
 import { SimulationClock } from './simulation-clock';
+import { SimulationSettings } from './simulation-settings';
 
 /**
  * The `mc.simulation` module: the mission clock with its menu, toolbar and status bar display,
@@ -20,11 +22,13 @@ export const simulationModule = defineModule({
   dependencies: {
     'meridian.actions': '^0.1.0',
     'meridian.core': '^0.1.0',
+    'meridian.options': '^0.1.0',
+    'meridian.ui': '^0.1.0',
     'mc.model': '^0.1.0',
     'mc.orbit': '^0.1.0',
   },
   // One simulation behind both the telemetry and the command link.
-  providers: [SimulatedTelemetry],
+  providers: [SimulationSettings, SimulatedTelemetry],
   services: [
     service({ id: 'mc.simulation.clock', token: MissionClock, useClass: SimulationClock }),
     service({ id: 'mc.simulation.fleet', token: Fleet, useClass: SimulatedFleet }),
@@ -52,6 +56,31 @@ export const simulationModule = defineModule({
       ],
     },
     registerActions(pauseAction, speedAction, fasterAction),
+    registerOptionsCategories({
+      id: 'mission',
+      displayName: 'Mission Control',
+      icon: 'mission-logo',
+      position: 50,
+      keywords: ['satellite', 'telemetry'],
+    }),
+    registerOptionsPanels(
+      {
+        id: 'units',
+        category: 'mission',
+        displayName: 'Units and Time',
+        position: 100,
+        keywords: ['temperature', 'celsius', 'fahrenheit', 'clock', 'day of year'],
+        component: () => import('./units-options').then((m) => m.UnitsOptions),
+      },
+      {
+        id: 'limits',
+        category: 'mission',
+        displayName: 'Limits',
+        position: 200,
+        keywords: ['alarm', 'warning', 'threshold', 'battery'],
+        component: () => import('./limits-options').then((m) => m.LimitsOptions),
+      },
+    ),
   ),
   messages: { en: () => import('./i18n/messages.en').then((m) => m.messages) },
 });

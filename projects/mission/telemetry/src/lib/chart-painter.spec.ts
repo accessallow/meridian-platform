@@ -145,4 +145,19 @@ describe('paintChart', () => {
     expect(of('arc')).toHaveLength(2);
     expect(of('fill').map((c) => c.fill)).toEqual(['red', 'blue']);
   });
+
+  it('puts round numbers of the shown unit where their values are', () => {
+    const { context, of } = recorder();
+    const point: TelemetryPoint = {
+      ...charge,
+      limits: {},
+      display: { unit: '°F', factor: 1.8, offset: 32 },
+    };
+    const data = samples(10, 20, 30);
+    const plot = plotOf(point, data, { width: 400, height: 200 }, START, START + 2 * MINUTE);
+    paintChart(context, plot, point, data, style);
+    const label = of('fillText').find((c) => c.args[0] === '60');
+    // Lines are drawn on whole pixels.
+    expect(Math.abs(Number(label?.args[2]) - yOf(plot, (60 - 32) / 1.8))).toBeLessThan(1);
+  });
 });

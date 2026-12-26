@@ -20,10 +20,13 @@ export {
   conditionName,
   conditionOf,
   formatValue,
+  fromDisplay,
   TELEMETRY_ACTIONS_FOLDER,
   TelemetryChannel,
   TelemetrySource,
+  toDisplay,
   type Condition,
+  type DisplayUnit,
   type Limits,
   type TelemetryPoint,
   type TelemetrySamples,
@@ -37,4 +40,5 @@ export {
   type Booking,
   type PassActivity,
 } from './lib/passes';
+export { Procedures, type ProcedureProgress, type RunOutcome } from './lib/procedures';
 export { Alarm, ALARM_ACTIONS_FOLDER, AlarmLog, type Severity } from './lib/alarms';

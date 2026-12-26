@@ -118,7 +118,13 @@ const testViews: LayerDefinition = mergeLayers(
       { id: 'test.props' },
       { id: 'test.fixed', attrs: { open: false } },
     ],
-    'Windows/Roles': [{ id: 'reports', attrs: { displayName: 'Reports', views: ['test.props'] } }],
+    'Windows/Roles': [
+      { id: 'reports', attrs: { displayName: 'Reports', views: ['test.props'] } },
+      {
+        id: 'wide',
+        attrs: { views: ['test.tree', { view: 'test.props', mode: 'editor' }] },
+      },
+    ],
   },
 );
 
@@ -181,7 +187,7 @@ describe('WindowManager', () => {
         'output',
         'navigator',
       ]);
-      expect(windows.roles().map((r) => r.id)).toEqual(['default', 'reports']);
+      expect(windows.roles().map((r) => r.id)).toEqual(['default', 'reports', 'wide']);
     });
 
     it('reopens startup views only the first time', async () => {
@@ -830,6 +836,19 @@ describe('WindowManager', () => {
       expect(await storage.get('meridian.windows', 'role')).toBe('reports');
     });
 
+    it('puts a view where the role wants it, and only there', async () => {
+      const { windows } = await setup();
+      await windows.setRole('wide');
+      expect(modeOf(windows.layout(), 'test.tree')).toBe('explorer');
+      expect(modeOf(windows.layout(), 'test.props')).toBe('editor');
+      await windows.close('test.props');
+      await windows.reset();
+      expect(modeOf(windows.layout(), 'test.props')).toBe('editor');
+      await windows.setRole('default');
+      await windows.open('test.props');
+      expect(modeOf(windows.layout(), 'test.props')).toBe('properties');
+    });
+
     it('resets to the default layout, keeping documents', async () => {
       const { windows } = await setup();
       await windows.open('test.doc', { key: 'a' });
@@ -947,7 +966,7 @@ describe('WindowManager', () => {
       const items = roles?.kind === 'submenu' ? (roles.items?.() ?? []) : [];
       expect(
         items.map((i) => (i.kind === 'command' ? `${i.label}:${String(i.checked)}` : i.kind)),
-      ).toEqual(['Default:true', 'Reports:false']);
+      ).toEqual(['Default:true', 'Reports:false', 'wide:false']);
       const reports = items[1];
       if (reports?.kind === 'command') await reports.run();
       expect(windows.role()).toBe('reports');

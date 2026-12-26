@@ -2,6 +2,7 @@ import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { DefaultLookup, lookupSignal } from '@meridian/core';
 import { MissionClock, TelemetrySamples, TelemetrySource } from '@mc/model';
 import { FleetSimulation } from './fleet-simulation';
+import { SimulationSettings } from './simulation-settings';
 import { TELEMETRY_POINTS } from './telemetry-points';
 
 /**
@@ -13,7 +14,8 @@ export class SimulatedTelemetry implements TelemetrySource {
   /** The model behind it, which the command link changes. */
   readonly simulation = new FleetSimulation();
   private readonly newest = signal(this.simulation.now);
-  readonly points = TELEMETRY_POINTS;
+  private readonly settings = inject(SimulationSettings);
+  readonly points = TELEMETRY_POINTS.map((point) => this.settings.apply(point));
   readonly updated = this.newest.asReadonly();
 
   constructor() {

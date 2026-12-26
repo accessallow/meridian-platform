@@ -1,6 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionService, actionsModule, provideMeridianActions } from '@meridian/actions';
+import {
+  ActionService,
+  actionsModule,
+  provideMeridianActions,
+  QuickSearchService,
+} from '@meridian/actions';
 import { coreModule, DefaultLookup, defineModule, GlobalContext, service } from '@meridian/core';
 import { DialogDisplayer, dialogsModule } from '@meridian/dialogs';
 import { explorerModule } from '@meridian/explorer';
@@ -334,5 +339,45 @@ describe('passesModule', () => {
     expect(plan.bookingOf(passOf('Sat 1', 'South'))?.activity).toBe('commanding');
     await actions.perform('mc.pass.cancel');
     expect(plan.bookings()).toEqual([]);
+  });
+
+  it('shows the next pass over a station once the plan has found one', async () => {
+    const { plan, time } = await boot();
+    const { until } = await render();
+    const search = await TestBed.inject(QuickSearchService).search('south', {
+      providers: ['mc.stations'],
+    });
+    // The pass that the result was made of is over by the time it is chosen.
+    const before = plan.upcoming().find((p) => p.station.name === 'South');
+    time.set((before?.end ?? 0) + 1000);
+    await search[0]?.items[0]?.run();
+    await until(() => {
+      const next = plan.upcoming().find((p) => p.station.name === 'South');
+      expect(next?.id).not.toBe(before?.id);
+      expect(TestBed.inject(GlobalContext).lookup.lookup(Pass)?.id).toBe(next?.id);
+    });
+  });
+
+  it('finds stations, and shows the next pass over the one chosen', async () => {
+    const { plan } = await boot();
+    const { host, until } = await render();
+    const search = async (query: string) => {
+      const groups = await TestBed.inject(QuickSearchService).search(query, {
+        providers: ['mc.stations'],
+      });
+      return groups[0]?.items ?? [];
+    };
+    expect(await search(' ')).toEqual([]);
+    const next = plan.upcoming().find((p) => p.station.name === 'South');
+    // The view shows booked passes only, of which there are none.
+    choose(host, 'mc-passes-view select', 'booked');
+    const [south] = await search('south');
+    expect(south?.detail).toContain(next?.satellite.name);
+    await south?.run();
+    await until(() => {
+      expect(TestBed.inject(GlobalContext).lookup.lookup(Pass)?.id).toBe(next?.id);
+      const pressed = host.querySelector('mc-pass-timeline [aria-pressed="true"]');
+      expect(pressed?.getAttribute('data-pass')).toBe(next?.id);
+    });
   });
 });
