@@ -28,4 +28,13 @@ export {
   type TelemetryPoint,
   type TelemetrySamples,
 } from './lib/telemetry';
+export { CommandLink, type Command, type CommandReply } from './lib/commands';
+export {
+  activityName,
+  Pass,
+  PASS_ACTIONS_FOLDER,
+  PassPlan,
+  type Booking,
+  type PassActivity,
+} from './lib/passes';
 export { Alarm, ALARM_ACTIONS_FOLDER, AlarmLog, type Severity } from './lib/alarms';

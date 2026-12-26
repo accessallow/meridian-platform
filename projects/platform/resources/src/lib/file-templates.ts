@@ -14,6 +14,8 @@ export interface FileTemplateOptions {
   readonly extension?: string;
   /** The new file's text. */
   readonly content?: string;
+  /** The folder to start with when no file or folder is selected. Default: the root. */
+  readonly location?: string;
   /** Create a folder instead of a file. */
   readonly folder?: boolean;
 }
@@ -111,7 +113,7 @@ export function fileTemplate(options: FileTemplateOptions): WizardFactory {
       ? selected.isFolder
         ? untracked(selected.path)
         : untracked(selected.path).replace(/\/[^/]*$/, '') || '/'
-      : '/';
+      : (options.location ?? '/');
     const folder = signal(start);
     const folders = signal<readonly string[]>([start]);
     void system

@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  overflow: auto;
+}
+.chart {
+  display: grid;
+  grid-template-columns: max-content minmax(480px, 1fr);
+  align-items: center;
+  row-gap: var(--mp-space-1);
+  column-gap: var(--mp-space-3);
+  padding: var(--mp-space-2) var(--mp-space-3);
+}
+.axis {
+  grid-column: 2;
+  position: relative;
+  block-size: 1.4em;
+  overflow: hidden;
+  color: var(--mp-color-text-muted);
+  font-size: var(--mp-font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+.hour {
+  position: absolute;
+  padding-inline-start: var(--mp-space-1);
+}
+.station {
+  color: var(--mp-color-text-muted);
+}
+.row {
+  position: relative;
+  block-size: calc(var(--lanes) * 26px + 2px);
+  background: var(--mp-color-surface);
+  border-radius: var(--mp-radius);
+}
+.line,
+.now {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: var(--mp-color-border);
+}
+.now {
+  inline-size: 2px;
+  background: var(--mp-color-danger);
+  pointer-events: none;
+}
+.bar {
+  position: absolute;
+  inset-block-start: calc(var(--lane) * 26px + 2px);
+  block-size: 24px;
+  min-inline-size: 24px;
+  overflow: hidden;
+  padding: 0 3px;
+  font: inherit;
+  font-size: var(--mp-font-size-small);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mp-color-text);
+  background: var(--mp-color-background);
+  border: 1px solid var(--mp-color-control-border);
+  border-radius: var(--mp-radius);
+  cursor: pointer;
+}
+.bar:hover {
+  background: var(--mp-color-hover);
+}
+/* A booked pass is filled, one that cannot be booked is dashed: not only another colour. */
+.bar.booked {
+  color: var(--mp-color-accent-text);
+  background: var(--mp-color-accent);
+  border-color: var(--mp-color-accent);
+}
+.bar.blocked {
+  color: var(--mp-color-text-muted);
+  border-style: dashed;
+}
+.bar[aria-pressed='true'] {
+  outline: 2px solid var(--mp-color-focus);
+  outline-offset: 1px;
+  z-index: 1;
+}

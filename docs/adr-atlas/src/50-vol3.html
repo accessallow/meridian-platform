@@ -936,3 +936,65 @@ Lookups.keyed([Alarm, alarm])</pre>
     </div>
   </div>
 </article>
+
+<!-- ============================ 035 ============================ -->
+<article class="sheet" id="adr-035">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">035</span></div>
+    <div class="tb-title"><span class="lbl">mission control · operations</span><h3>Passes, commands and procedures</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-26</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-011">011</a><a class="delta" href="#adr-012">012</a><a class="delta" href="#adr-031">031</a><a class="delta" href="#adr-033">033</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A procedure is a text file with one step to a line. The Steps editor changes that text, and a runner carries it out by mission time. Commands go through a <code>CommandLink</code>, and only while a ground station is in contact. Passes are computed from the orbits.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The operator has to see when a satellite can be reached, reserve a station and send commands. In real operations a written procedure says what to check, when to ask for a decision and what must be true afterwards. All of it has to change the simulation, and not be a slideshow.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 230" role="img" aria-label="The Steps editor and the Source edit one procedure text. The runner carries it out: it waits for a pass, sends commands through the command link to the simulation, and verifies the telemetry that comes back. Every command goes to the command log.">
+          <rect x="20" y="24" width="125" height="54" class="bxp"/><text x="82.5" y="48" text-anchor="middle" class="tm">Steps</text><text x="82.5" y="66" text-anchor="middle" class="tms">rows</text>
+          <rect x="20" y="150" width="125" height="54" class="bxp"/><text x="82.5" y="174" text-anchor="middle" class="tm">Source</text><text x="82.5" y="192" text-anchor="middle" class="tms">text</text>
+          <rect x="185" y="86" width="120" height="58" class="bx"/><text x="245" y="112" text-anchor="middle" class="tm">Procedure</text><text x="245" y="130" text-anchor="middle" class="tms">one text file</text>
+          <rect x="345" y="86" width="120" height="58" class="bxa"/><text x="405" y="112" text-anchor="middle" class="tm">Runner</text><text x="405" y="130" text-anchor="middle" class="tms">mission time</text>
+          <rect x="505" y="24" width="120" height="54" class="bx"/><text x="565" y="48" text-anchor="middle" class="tm">CommandLink</text><text x="565" y="66" text-anchor="middle" class="tms">in contact</text>
+          <rect x="505" y="150" width="120" height="54" class="bx"/><text x="565" y="174" text-anchor="middle" class="tm">Telemetry</text><text x="565" y="192" text-anchor="middle" class="tms">verify</text>
+          <line x1="145" x2="185" y1="60" y2="98" class="ln"/><line x1="145" x2="185" y1="170" y2="132" class="ln"/><line x1="305" x2="345" y1="115" y2="115" class="ln"/>
+          <line x1="465" x2="505" y1="100" y2="62" class="ln"/><line x1="565" x2="565" y1="78" y2="150" class="lns dash"/><line x1="505" x2="465" y1="168" y2="130" class="ln"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 35.1</b> The loop closes through the simulation (dashed): a command changes the model that the telemetry comes from.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre">check thermal.heater = <span class="s">On</span>
+wait contact
+confirm <span class="s">Go for a reset of the thermostat?</span>
+send heater.reset
+verify thermal.heater = <span class="s">Off</span> within <span class="k">1 min</span>
+<span class="c"># comments survive the Steps editor</span></pre>
+      <dl class="specs">
+        <div><dt>Passes</dt><dd><code>passesOver</code> agrees with an independent library to within two seconds. Contacts in the simulation use the same elevation.</dd></div>
+        <div><dt>The search</dt><dd>It takes a station at a time, reports how far it is and can be stopped. No worker: a day of the fleet takes well under a second.</dd></div>
+        <div><dt>Bookings</dt><dd>A station serves one satellite at a time and needs two minutes to turn. Bookings remind the operator and do not limit the simulation.</dd></div>
+        <div><dt>Commands</dt><dd>They take effect at the next step of the simulation. A satellite can refuse one. All go to the Command Log.</dd></div>
+        <div><dt>The runner</dt><dd>A step that does not come out ends the run. A run keeps the steps it started with. One runs at a time.</dd></div>
+        <div><dt>Which satellite</dt><dd>The one in focus. The file names none.</dd></div>
+        <div><dt>New…</dt><dd>The platform gains <code>fileTemplateWizard</code>, for a module's own file type.</dd></div>
+        <div><dt>Repaired</dt><dd>Radio buttons look chosen only when they are. A wizard panel without fields takes the focus, so Escape works.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>The story of the fault has an end: a file the visitor can open, change and run.</li>
+        <li>A real ground segment could take the simulator's place.</li>
+        <li>Mistakes show next to the line while editing.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>No branches or loops in procedures, on purpose.</li>
+        <li>Bookings, runs and the log live in memory. Procedure files are saved in the browser.</li>
+        <li>Older workspaces have no <code>/Procedures</code> folder. The view says so.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

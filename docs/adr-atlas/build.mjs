@@ -251,6 +251,13 @@ const ADRS = [
     'R',
     'An entry belongs to the module that contributed its instance, and three small additions.',
   ],
+  [
+    35,
+    'Passes, commands and procedures',
+    '2026-12-26',
+    'R',
+    'Procedures are text files that the application edits and runs, by mission time.',
+  ],
 ];
 // [from, to, kind]: a = amends, i = implements, r = relates to
 const EDGES = [
@@ -292,11 +299,15 @@ const EDGES = [
   [34, 7, 'a'],
   [34, 13, 'r'],
   [34, 31, 'r'],
+  [35, 11, 'r'],
+  [35, 12, 'r'],
+  [35, 31, 'r'],
+  [35, 33, 'r'],
 ];
 const VOLS = {
   G: ['Volume I', 'Ground rules', '001–006 · day one, before any code'],
   P: ['Volume II', 'The platform, phase by phase', '007–016 · one sheet per build phase'],
-  R: ['Volume III', 'Revisions', '017–034 · follow-ups after real use'],
+  R: ['Volume III', 'Revisions', '017–035 · follow-ups after real use'],
 };
 
 const pad = (n) => String(n).padStart(3, '0');
@@ -305,7 +316,7 @@ const esc = (s) =>
 
 // ---- Revision map ----
 const X0 = 40,
-  STEP = 1080 / 33,
+  STEP = 1080 / 34,
   BASE = 330;
 const x = (n) => +(X0 + (n - 1) * STEP).toFixed(1);
 const inDeg = {},

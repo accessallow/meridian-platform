@@ -1269,6 +1269,78 @@
         }
       }
     },
+    "@mc/passes": {
+      "projectType": "library",
+      "root": "projects/mission/passes",
+      "sourceRoot": "projects/mission/passes/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/passes/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/passes/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/passes/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/passes/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/passes/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 80,
+              "functions": 90,
+              "lines": 90
+            }
+          }
+        }
+      }
+    },
+    "@mc/procedures": {
+      "projectType": "library",
+      "root": "projects/mission/procedures",
+      "sourceRoot": "projects/mission/procedures/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/procedures/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/procedures/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/procedures/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/procedures/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/procedures/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 85,
+              "functions": 90,
+              "lines": 90
+            }
+          }
+        }
+      }
+    },
     "mission-control": {
       "projectType": "application",
       "schematics": {},

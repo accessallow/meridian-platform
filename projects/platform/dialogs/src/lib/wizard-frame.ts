@@ -56,7 +56,7 @@ export interface WizardOutcome {
           }
         </ol>
       </nav>
-      <section class="mp-dialog-body panel" [attr.aria-labelledby]="panelTitleId">
+      <section class="mp-dialog-body panel" tabindex="-1" [attr.aria-labelledby]="panelTitleId">
         @if (current(); as panel) {
           <h3 class="panel-title" [id]="panelTitleId">{{ format(panel.title) }}</h3>
           @if (component.value(); as type) {
@@ -149,6 +149,9 @@ export interface WizardOutcome {
       li.current {
         font-weight: 600;
         color: var(--mp-color-text);
+      }
+      .panel:focus {
+        outline: none;
       }
       .panel {
         min-block-size: 220px;
@@ -243,7 +246,8 @@ export class WizardFrame {
         focused = id;
         const body = this.host.nativeElement.querySelector('.panel');
         if (!(body instanceof HTMLElement)) return;
-        focusFirstField(body);
+        // A panel may have no field, or none yet: the keyboard must not fall out of the dialog.
+        if (!focusFirstField(body)) body.focus();
       },
     });
   }

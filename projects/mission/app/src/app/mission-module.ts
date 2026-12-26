@@ -10,8 +10,10 @@ const FIRST_LAYOUT = {
   'Windows/Modes': [{ id: 'output', attrs: { weight: 0.4 } }],
   'Windows/Views': [
     { id: 'meridian.properties', attrs: { openAtStartup: true } },
+    { id: 'mc.proceduresView', position: 90 },
     { id: 'mc.groundTrack', position: 100 },
     { id: 'mc.alarmsView', position: 110 },
+    { id: 'mc.passesView', position: 115 },
     { id: 'mc.chartsView', position: 120 },
   ],
 };
@@ -28,6 +30,8 @@ export const missionModule = defineModule({
     'mc.globe': '^0.1.0',
     'mc.model': '^0.1.0',
     'mc.orbit': '^0.1.0',
+    'mc.passes': '^0.1.0',
+    'mc.procedures': '^0.1.0',
     'mc.simulation': '^0.1.0',
     'mc.telemetry': '^0.1.0',
     'meridian.actions': '^0.1.0',

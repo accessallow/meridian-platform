@@ -16,6 +16,8 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
+      "@mc/procedures": ["./projects/mission/procedures/src/public-api.ts"],
+      "@mc/passes": ["./projects/mission/passes/src/public-api.ts"],
       "@mc/alarms": ["./projects/mission/alarms/src/public-api.ts"],
       "@mc/telemetry": ["./projects/mission/telemetry/src/public-api.ts"],
       "@mc/globe": ["./projects/mission/globe/src/public-api.ts"],
@@ -262,6 +264,18 @@
     },
     {
       "path": "./projects/mission/alarms/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/passes/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/passes/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/procedures/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/procedures/tsconfig.spec.json"
     }
   ]
 }

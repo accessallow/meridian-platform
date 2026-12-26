@@ -1,4 +1,4 @@
-import { GroundStation, Satellite, TelemetrySamples } from '@mc/model';
+import { CommandReply, GroundStation, Satellite, TelemetrySamples } from '@mc/model';
 import { elevationOf, orbitOf } from '@mc/orbit';
 import { SATELLITES, STATIONS } from './fleet-data';
 import { SampleRing } from './sample-ring';
@@ -65,7 +65,20 @@ interface Craft {
   readonly satellite: Satellite;
   readonly spacecraft: Spacecraft;
   readonly ring: SampleRing;
-  surroundings: Surroundings;
+  surroundings: FleetSurroundings;
+}
+
+/** With the ground station that the satellite is in contact with. */
+interface FleetSurroundings extends Surroundings {
+  readonly station: GroundStation | null;
+}
+
+/** A command on its way: it takes effect at the next step. */
+interface PendingCommand {
+  readonly satelliteId: string;
+  readonly commandId: string;
+  readonly answer: (reply: CommandReply) => void;
+  readonly fail: (error: Error) => void;
 }
 
 /**
@@ -76,6 +89,7 @@ export class FleetSimulation {
   private readonly crafts: ReadonlyMap<string, Craft>;
   private time = MISSION_START - PROLOGUE_MS;
   private steps = 0;
+  private pending: PendingCommand[] = [];
 
   constructor(private readonly faults: readonly Fault[] = [HEATER_FAULT]) {
     const ids = TELEMETRY_POINTS.map((p) => p.id);
@@ -86,7 +100,7 @@ export class FleetSimulation {
           satellite,
           spacecraft: new Spacecraft(designOf(satellite), i + 1),
           ring: new SampleRing(ids, KEPT, STEP_MS),
-          surroundings: { sunlit: true, contact: null, latitude: 0 },
+          surroundings: { sunlit: true, contact: null, latitude: 0, station: null },
         },
       ]),
     );
@@ -119,6 +133,33 @@ export class FleetSimulation {
     );
   }
 
+  /** The ground station in contact with a satellite now. */
+  contact(satelliteId: string): GroundStation | null {
+    return this.crafts.get(satelliteId)?.surroundings.station ?? null;
+  }
+
+  /**
+   * Sends a command, to be carried out at the next step, so that it takes a moment of mission
+   * time and the same commands at the same time always have the same effect.
+   */
+  send(satelliteId: string, commandId: string): Promise<CommandReply> {
+    return new Promise((answer, fail) => {
+      this.pending.push({ satelliteId, commandId, answer, fail });
+    });
+  }
+
+  private carryOut({ satelliteId, commandId, answer, fail }: PendingCommand): void {
+    const craft = this.crafts.get(satelliteId);
+    const station = craft?.surroundings.station;
+    if (!craft || !station) {
+      fail(
+        new Error(`${craft?.satellite.name ?? satelliteId} is not in contact with any station.`),
+      );
+      return;
+    }
+    answer({ ...craft.spacecraft.execute(commandId), at: this.time, station });
+  }
+
   private step(): void {
     const from = this.time;
     this.time += STEP_MS;
@@ -126,6 +167,9 @@ export class FleetSimulation {
       const craft = this.crafts.get(fault.satelliteId);
       if (craft && fault.at > from && fault.at <= this.time) fault.apply(craft.spacecraft);
     }
+    const commands = this.pending;
+    this.pending = [];
+    for (const command of commands) this.carryOut(command);
     for (const craft of this.crafts.values()) {
       if (this.steps % SURROUNDINGS_STEPS === 0) {
         craft.surroundings = surroundingsOf(craft.satellite, this.time, craft.surroundings);
@@ -143,16 +187,20 @@ function designOf(satellite: Satellite): SpacecraftDesign {
   return design;
 }
 
-function surroundingsOf(satellite: Satellite, time: number, previous: Surroundings): Surroundings {
+function surroundingsOf(
+  satellite: Satellite,
+  time: number,
+  previous: FleetSurroundings,
+): FleetSurroundings {
   const state = orbitOf(satellite).stateAt(time);
   if (!state) return previous;
-  const elevations = STATIONS.map((station: GroundStation) => ({
-    elevation: elevationOf(state, station),
-    needed: station.minElevation,
-  })).filter((s) => s.elevation >= s.needed);
+  const best = STATIONS.map((station) => ({ station, elevation: elevationOf(state, station) }))
+    .filter((s) => s.elevation >= s.station.minElevation)
+    .sort((a, b) => b.elevation - a.elevation)[0];
   return {
     sunlit: state.sunlit,
     latitude: state.latitude,
-    contact: elevations.length ? Math.max(...elevations.map((s) => s.elevation)) : null,
+    contact: best?.elevation ?? null,
+    station: best?.station ?? null,
   };
 }

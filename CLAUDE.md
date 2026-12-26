@@ -40,8 +40,8 @@ projects/crm/<name>/        @crm/<name>       CRM modules: model, data-memory, d
                                               navigator, actions, branding (ADR 015)
 projects/crm/plugin-reports/ @crm/plugin-reports the crm.reports remote plugin (Angular project plugin-reports)
 projects/mission/<name>/    @mc/<name>        Mission Control (ADR 030): model, orbit (plain functions), simulation,
-                                              fleet, globe, telemetry, alarms, branding, app (@mc/studio, Angular project
-                                              mission-control)
+                                              fleet, globe, telemetry, alarms, passes, procedures, branding, app
+                                              (@mc/studio, Angular project mission-control)
 e2e/                        Playwright tests (e2e/mission: against its production build)
 tools/                      workspace scripts (.mjs, node:test self-tests)
 docs/adr/  docs/guide/  docs/spec/
@@ -413,7 +413,7 @@ layer: mergeLayers(
 - Read the repository with `lookupSignal(CustomerRepository)`, never by injecting a class, so
   views follow when another module supersedes it.
 
-## Mission Control (ADR 030–033)
+## Mission Control (ADR 030–035)
 
 - Its modules depend only on platform libraries, `@mc/model` and `@mc/orbit`, and meet through
   capabilities, Lookup and registry folders such as `Mission/Satellite/Actions`.
@@ -425,6 +425,10 @@ layer: mergeLayers(
 - Read health data from `TelemetrySource` and alarms from `AlarmLog`. The simulation runs in fixed
   2-second steps of mission time and must give the same samples however the clock ticks: no
   `Math.random()`, no `Date`.
+- Read passes and bookings from `PassPlan`. Send commands only through `CommandLink`, which refuses
+  them when no station is in contact, and write them to the Command Log.
+- A procedure is its text: an editor changes lines of it and never keeps a model of its own. A new
+  kind of step belongs in `procedure.ts` (parser), the runner, the highlighter and ADR 035.
 - Show a condition with its icon shape and its word, never with colour alone.
 
 ## Testing rules (ADR 005)

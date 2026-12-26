@@ -10,7 +10,8 @@ import { TELEMETRY_POINTS } from './telemetry-points';
  */
 @Injectable()
 export class SimulatedTelemetry implements TelemetrySource {
-  private readonly simulation = new FleetSimulation();
+  /** The model behind it, which the command link changes. */
+  readonly simulation = new FleetSimulation();
   private readonly newest = signal(this.simulation.now);
   readonly points = TELEMETRY_POINTS;
   readonly updated = this.newest.asReadonly();

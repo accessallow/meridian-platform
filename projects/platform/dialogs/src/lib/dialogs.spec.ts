@@ -374,6 +374,24 @@ describe('dialogs', () => {
     await expect(result).resolves.toBeNull();
   });
 
+  it('keeps the focus inside a wizard on a panel without fields', async () => {
+    const plain = (id: string) => ({ id, title: id, component: () => PlainPanel });
+    const result = displayer.runWizard(
+      new WizardDescriptor({
+        title: 'Plain',
+        panels: () => [plain('one'), { ...plain('two'), validate: () => 'Not yet.' }],
+        finish: () => 'done',
+      }),
+    );
+    await until(() => document.querySelector('mp-test-plain-panel'));
+    button('Next').focus();
+    button('Next').click();
+    await until(() => (current() === 'two' ? true : null));
+    await until(() => (document.activeElement?.matches('.panel') ? true : null));
+    key(document.activeElement ?? document.body, 'Escape');
+    await expect(result).resolves.toBeNull();
+  });
+
   it('nests wizards and finishes on a finishable panel', async () => {
     const inner = new WizardDescriptor({
       title: 'Inner',

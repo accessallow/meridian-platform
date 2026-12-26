@@ -5,6 +5,8 @@ import { fleetModule } from '@mc/fleet';
 import { globeModule } from '@mc/globe';
 import { missionModelModule } from '@mc/model';
 import { orbitModule } from '@mc/orbit';
+import { passesModule } from '@mc/passes';
+import { proceduresModule, SAMPLE_PROCEDURES } from '@mc/procedures';
 import { simulationModule } from '@mc/simulation';
 import { telemetryModule } from '@mc/telemetry';
 import { indexedDbStorage, StorageService } from '@meridian/core';
@@ -32,6 +34,7 @@ export const PLUGIN_CATALOGUE = 'plugins/catalog.json';
 /** The files a new Mission Control workspace starts with (Window › Files). */
 export const INITIAL_FILES: Readonly<Record<string, string>> = {
   '/Handover.md': '# Shift handover\n\nNotes for the next operator go here.\n',
+  ...SAMPLE_PROCEDURES,
 };
 
 /**
@@ -60,6 +63,8 @@ export function missionOptions(
       globeModule,
       telemetryModule,
       alarmsModule,
+      passesModule,
+      proceduresModule,
       missionBrandingModule,
       missionModule,
     ],

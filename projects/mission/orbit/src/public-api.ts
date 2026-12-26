@@ -19,3 +19,4 @@ export {
   type Vector3,
 } from './lib/orbit';
 export { orbitOf } from './lib/orbit-cache';
+export { passesOver, type PassWindow } from './lib/passes';

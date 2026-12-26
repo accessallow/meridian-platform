@@ -1,0 +1,101 @@
+import { inject } from '@angular/core';
+import { defineAction } from '@meridian/actions';
+import { DefaultLookup } from '@meridian/core';
+import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
+import { loaderFolder } from '@meridian/resources';
+import { Command, CommandLink, MissionFocus, Satellite, SATELLITE_ACTIONS_FOLDER } from '@mc/model';
+import { MissionLog } from './mission-log';
+import { PROCEDURE_MIME_TYPE } from './procedure';
+import { ProcedureDocument } from './procedure-key';
+import { ProcedureRunner } from './procedure-runner';
+
+/** Run Procedure: the steps of the open or selected procedure, on the satellite in focus. */
+export const runProcedureAction = defineAction<ProcedureDocument>({
+  id: 'mc.procedure.run',
+  category: 'Mission',
+  displayName: '&Run Procedure',
+  icon: 'mc-run',
+  keybinding: 'Ctrl+Alt+R',
+  context: { key: ProcedureDocument, cardinality: 'one' },
+  references: [
+    { path: 'Menu/Mission', position: 200 },
+    { path: 'Toolbars/Mission', position: 200 },
+    { path: loaderFolder(PROCEDURE_MIME_TYPE, 'Actions'), position: 50 },
+  ],
+  enabledWhen: () => !inject(ProcedureRunner).running(),
+  perform: async ([file]) => {
+    const runner = inject(ProcedureRunner);
+    const dialogs = inject(DialogDisplayer);
+    const satellite = inject(DefaultLookup).lookup(MissionFocus)?.satellite();
+    if (!file || !satellite) return;
+    await file.open();
+    await file.load();
+    const problem = file.problem();
+    if (problem) {
+      await dialogs.notify(
+        new NotifyDescriptor.Message(problem, 'error', 'The procedure cannot run'),
+      );
+      return;
+    }
+    await runner.start(file, satellite);
+  },
+});
+
+/** Stop Procedure. */
+export const stopProcedureAction = defineAction({
+  id: 'mc.procedure.stop',
+  category: 'Mission',
+  displayName: 'S&top Procedure',
+  icon: 'mc-stop',
+  references: [
+    { path: 'Menu/Mission', position: 210 },
+    { path: 'Toolbars/Mission', position: 210 },
+  ],
+  enabledWhen: () => inject(ProcedureRunner).running(),
+  perform: () => {
+    inject(ProcedureRunner).stop();
+  },
+});
+
+/** Send Command: a single command, by hand. The critical ones ask first. */
+export const sendCommandAction = defineAction<Satellite>({
+  id: 'mc.command.send',
+  category: 'Mission',
+  displayName: '&Send Command',
+  context: { key: Satellite, cardinality: 'one' },
+  references: [{ path: SATELLITE_ACTIONS_FOLDER, position: 200 }],
+  menuItems: ([satellite]) => {
+    const link = inject(DefaultLookup).lookup(CommandLink);
+    const [log, dialogs] = [inject(MissionLog), inject(DialogDisplayer)];
+    if (!satellite || !link) return [];
+    if (!link.contact(satellite.id)) {
+      return [{ id: 'none', label: 'Not in contact', disabled: true, run: () => undefined }];
+    }
+    return link.commands.map((command) => ({
+      id: command.id,
+      label: command.critical ? `${command.name}…` : command.name,
+      run: () => sendByHand(log, dialogs, satellite, command),
+    }));
+  },
+  perform: () => undefined,
+});
+
+async function sendByHand(
+  log: MissionLog,
+  dialogs: DialogDisplayer,
+  satellite: Satellite,
+  command: Command,
+): Promise<void> {
+  if (command.critical) {
+    const answer = await dialogs.notify(
+      new NotifyDescriptor.Confirmation(
+        `Send “${command.name}” to ${satellite.name}? ${command.description}`,
+        { title: 'Critical command', optionType: 'okCancel' },
+      ),
+    );
+    if (answer !== 'ok') return;
+  }
+  log.show();
+  // The log tells what came of it, also when it did not arrive.
+  await log.send(satellite, command).catch(() => undefined);
+}

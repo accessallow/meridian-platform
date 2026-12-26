@@ -47,7 +47,10 @@ import { platformThemeCss, themeRules } from './tokens';
       box-sizing: border-box;
     }
 
-    /* Check boxes and radio buttons in the theme's colours, at the size of the text. */
+    /*
+     * Check boxes and radio buttons in the theme's colours, at the size of the text. Radio buttons
+     * are all :indeterminate while none of their group is chosen, which must not look chosen.
+     */
     :is(.mp-root, .cdk-overlay-container) :is(input[type='checkbox'], input[type='radio']) {
       appearance: none;
       display: inline-grid;
@@ -85,7 +88,7 @@ import { platformThemeCss, themeRules } from './tokens';
       border-radius: 50%;
     }
     :is(.mp-root, .cdk-overlay-container)
-      :is(input[type='checkbox'], input[type='radio']):is(:checked, :indeterminate) {
+      :is(input[type='radio']:checked, input[type='checkbox']:is(:checked, :indeterminate)) {
       background: var(--mp-color-accent);
       border-color: var(--mp-color-accent);
     }
@@ -108,7 +111,10 @@ import { platformThemeCss, themeRules } from './tokens';
       border-color: var(--mp-color-text-disabled);
     }
     :is(.mp-root, .cdk-overlay-container)
-      :is(input[type='checkbox'], input[type='radio']):disabled:is(:checked, :indeterminate) {
+      :is(
+        input[type='radio']:checked,
+        input[type='checkbox']:is(:checked, :indeterminate)
+      ):disabled {
       background: var(--mp-color-text-disabled);
     }
     /* Forced colours replace backgrounds, which draw the marks: keep the system's controls. */

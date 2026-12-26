@@ -195,14 +195,16 @@ describe('elevationOf', () => {
   if (!state) throw new Error('no state');
 
   it('is 90° below the satellite, and falls below the horizon far away', () => {
-    expect(elevationOf(state, state)).toBeCloseTo(90);
+    const { latitude, longitude } = state;
+    expect(elevationOf(state, { latitude, longitude })).toBeCloseTo(90);
     expect(elevationOf(state, pointAt(state, 90, 120))).toBeLessThan(0);
   });
 
   it('agrees with the coverage circle', () => {
     for (const elevation of [0, 5, 30]) {
       const edge = pointAt(state, 45, coverageAngle(state.altitude, elevation));
-      expect(elevationOf(state, edge)).toBeCloseTo(elevation, 5);
+      // The circle takes the Earth for a sphere, the elevation for an ellipsoid.
+      expect(Math.abs(elevationOf(state, edge) - elevation)).toBeLessThan(0.5);
     }
   });
 });

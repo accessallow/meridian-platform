@@ -4,6 +4,8 @@
 
 export { resourcesModule } from './lib/resources-module';
 export { openAction } from './lib/resources-actions';
+import type { FileTemplateOptions } from './lib/file-templates';
+
 export {
   baseName,
   checkName,
@@ -65,4 +67,7 @@ export {
 /** Loads the built-in Source element, to register it for another MIME type or under another name. */
 export const textSourceElement = () =>
   import('./lib/text-source-element').then((m) => m.TextSourceElement);
-export { type FileTemplateOptions } from './lib/file-templates';
+/** The wizard of a template that creates a file: for `registerTemplates({ wizard })`. */
+export const fileTemplateWizard = (options: FileTemplateOptions) =>
+  import('./lib/file-templates').then((m) => m.fileTemplate(options));
+export type { FileTemplateOptions } from './lib/file-templates';

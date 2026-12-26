@@ -61,6 +61,23 @@ committed.
 
 **Known limitations**
 
-- Nothing can be done about the fault yet. Commands come with procedures in M3.
 - Alarms and samples start again after a reload.
 - A chart goes back three hours of mission time at most.
+
+## M3: Operations
+
+- [x] `@mc/orbit`: passes over ground stations, checked against an independent library
+- [x] `@mc/passes`: the timeline and table of passes, and a wizard that books one (ADR 035)
+- [x] `@mc/simulation`: commands change the satellite, only while a station is in contact
+- [x] `@mc/procedures`: procedure files with a Steps and a Source editor, a runner with go/no-go
+      decisions, and the Command Log
+- [x] The platform: `fileTemplateWizard`, radio buttons that look chosen only when they are, and wizard
+      panels without fields that keep the keyboard
+- [x] e2e: the wizard books a pass; an edited procedure survives a reload and repairs the satellite;
+      axe in both themes
+
+**Known limitations**
+
+- Bookings, runs and the Command Log start again after a reload. Procedure files are kept.
+- Procedures have no branches or loops, on purpose.
+- A browser that ran an earlier version has no sample procedures. The Procedures view says so.

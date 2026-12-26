@@ -1,14 +1,16 @@
 import { registerActions, submenu } from '@meridian/actions';
 import { defineModule, mergeLayers, msg, service } from '@meridian/core';
-import { Fleet, MissionClock, TelemetrySource } from '@mc/model';
+import { CommandLink, Fleet, MissionClock, TelemetrySource } from '@mc/model';
 import { fasterAction, pauseAction, speedAction } from './clock-actions';
 import { SimulatedFleet } from './fleet-data';
+import { SimulatedLink } from './simulated-link';
 import { SimulatedTelemetry } from './simulated-telemetry';
 import { SimulationClock } from './simulation-clock';
 
 /**
  * The `mc.simulation` module: the mission clock with its menu, toolbar and status bar display,
- * and the invented fleet with its telemetry. A module over real data would provide the same capabilities instead.
+ * and the invented fleet with its telemetry and command link. A module over real data would
+ * provide the same capabilities instead.
  */
 export const simulationModule = defineModule({
   id: 'mc.simulation',
@@ -21,14 +23,17 @@ export const simulationModule = defineModule({
     'mc.model': '^0.1.0',
     'mc.orbit': '^0.1.0',
   },
+  // One simulation behind both the telemetry and the command link.
+  providers: [SimulatedTelemetry],
   services: [
     service({ id: 'mc.simulation.clock', token: MissionClock, useClass: SimulationClock }),
     service({ id: 'mc.simulation.fleet', token: Fleet, useClass: SimulatedFleet }),
     service({
       id: 'mc.simulation.telemetry',
       token: TelemetrySource,
-      useClass: SimulatedTelemetry,
+      useFactory: (context) => context.injector.get(SimulatedTelemetry),
     }),
+    service({ id: 'mc.simulation.link', token: CommandLink, useClass: SimulatedLink }),
   ],
   layer: mergeLayers(
     {

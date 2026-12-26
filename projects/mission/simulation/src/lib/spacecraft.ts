@@ -1,3 +1,24 @@
+import { Command } from '@mc/model';
+
+/** What the simulated satellites can be told to do. */
+export const COMMANDS: readonly Command[] = [
+  { id: 'system.ping', name: 'Ping', description: 'Asks for an answer and changes nothing.' },
+  {
+    id: 'heater.reset',
+    name: 'Reset heater thermostat',
+    description: 'Switches the battery heater off and restarts its thermostat.',
+    critical: true,
+  },
+  { id: 'payload.off', name: 'Payload off', description: 'Stops the payload, to save power.' },
+  { id: 'payload.on', name: 'Payload on', description: 'Lets the payload work again.' },
+  {
+    id: 'safe.exit',
+    name: 'Leave safe mode',
+    description: 'Goes back to normal work after the satellite protected itself.',
+    critical: true,
+  },
+];
+
 /** What surrounds a satellite at one moment. */
 export interface Surroundings {
   readonly sunlit: boolean;
@@ -25,6 +46,8 @@ export interface SpacecraftDesign {
 const THERMOSTAT = { on: 6, off: 12 };
 /** Below this charge the satellite switches its payload off to save itself. */
 const SAFE_MODE_CHARGE = 35;
+/** From this charge on it leaves that mode by itself, or when told to. */
+const RECOVERED_CHARGE = 50;
 const TRANSMITTER_POWER = 45;
 
 /** A repeatable value between -1 and 1 for a step, so that a run never depends on call order. */
@@ -49,6 +72,7 @@ export class Spacecraft {
   private storage = 30;
   private heater = false;
   private safe = false;
+  private payloadAllowed = true;
   private array = 0;
   private load = 0;
   private flow = 0;
@@ -68,7 +92,7 @@ export class Spacecraft {
     this.count++;
     const { sunlit, contact } = surroundings;
     if (this.charge < SAFE_MODE_CHARGE) this.safe = true;
-    else if (this.charge > SAFE_MODE_CHARGE + 15) this.safe = false;
+    else if (this.charge > RECOVERED_CHARGE) this.safe = false;
     if (this.batteryTemperature < THERMOSTAT.on) this.heater = true;
     else if (this.batteryTemperature > THERMOSTAT.off) this.heater = false;
     if (this.heaterStuck) this.heater = true;
@@ -94,6 +118,35 @@ export class Spacecraft {
     const emptying = contact === null ? 0 : 7;
     this.storage = clamp(this.storage + ((filling - emptying) * seconds) / 60, 0, 100);
     this.wheel += (surroundings.latitude * 38 - this.wheel) * (seconds / 300);
+  }
+
+  /** Carries a command out. Returns whether it did, and what the satellite says about it. */
+  execute(commandId: string): { readonly accepted: boolean; readonly detail: string } {
+    const done = (detail: string) => ({ accepted: true, detail });
+    switch (commandId) {
+      case 'system.ping':
+        return done('All systems answer');
+      case 'heater.reset':
+        this.heaterStuck = false;
+        this.heater = false;
+        return done('Thermostat restarted, heater off');
+      case 'payload.off':
+        this.payloadAllowed = false;
+        return done('Payload off');
+      case 'payload.on':
+        this.payloadAllowed = true;
+        return done('Payload on');
+      case 'safe.exit':
+        if (!this.safe) return done('Not in safe mode');
+        // On its own it would go back at the next step.
+        if (this.charge < RECOVERED_CHARGE) {
+          return { accepted: false, detail: `Battery charge is only ${this.charge.toFixed(0)} %` };
+        }
+        this.safe = false;
+        return done('Safe mode left');
+      default:
+        return { accepted: false, detail: `Unknown command ${commandId}` };
+    }
   }
 
   /** The present values, by telemetry point. `NaN` where there is nothing to measure. */
@@ -123,7 +176,9 @@ export class Spacecraft {
 
   private get recording(): boolean {
     const { sunlit, latitude } = this.surroundings;
-    return !this.safe && sunlit && Math.abs(latitude) < 62 && this.storage < 90;
+    return (
+      this.payloadAllowed && !this.safe && sunlit && Math.abs(latitude) < 62 && this.storage < 90
+    );
   }
 }
 

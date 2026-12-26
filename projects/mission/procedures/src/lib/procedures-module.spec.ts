@@ -1,0 +1,443 @@
+import { runInInjectionContext, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActionService, actionsModule, provideMeridianActions } from '@meridian/actions';
+import { coreModule, defineModule, ModuleManager, service } from '@meridian/core';
+import { DialogDisplayer, dialogsModule } from '@meridian/dialogs';
+import { explorerModule } from '@meridian/explorer';
+import { nodesModule } from '@meridian/nodes';
+import { notificationsModule, NotificationService } from '@meridian/notifications';
+import { IOProvider, outputModule } from '@meridian/output';
+import { progressModule } from '@meridian/progress';
+import {
+  DataObjects,
+  MemoryResourceProvider,
+  RESOURCE_PROVIDER,
+  resourcesModule,
+} from '@meridian/resources';
+import { createTestPlatform, expectDescriptorMatchesPackage } from '@meridian/testing';
+import { uiModule } from '@meridian/ui';
+import { provideMeridianWindows, WindowManager, windowsModule, Workspace } from '@meridian/windows';
+import {
+  CommandLink,
+  CommandReply,
+  GroundStation,
+  MissionClock,
+  MissionFocus,
+  missionModelModule,
+  Satellite,
+  TelemetryPoint,
+  TelemetrySource,
+} from '@mc/model';
+import packageJson from '../../package.json';
+import { COMMAND_LOG } from './mission-log';
+import { sendCommandAction } from './procedure-actions';
+import { ProcedureFile } from './procedure-file';
+import { ProcedureRunner } from './procedure-runner';
+import { proceduresModule } from './procedures-module';
+import { SAMPLE_PROCEDURES } from './samples';
+
+/** A view's code loads when it is first shown, which takes a while on a busy machine. */
+const PATIENT = { timeout: 10_000 };
+vi.setConfig({ testTimeout: 30_000 });
+
+const START = Date.parse('2027-01-15T06:00:00Z');
+const satellite = { id: 'one', name: 'Sat 1' } as unknown as Satellite;
+const station = { id: 'south', name: 'South' } as unknown as GroundStation;
+const points: TelemetryPoint[] = [
+  { id: 'power.charge', name: 'Charge', subsystem: 'Power', unit: '%', decimals: 0 },
+];
+
+/** A satellite that a test moves by hand. */
+class Mission {
+  readonly time = signal(START);
+  readonly charge = signal(50);
+  readonly station = signal<GroundStation | null>(null);
+  readonly sent: string[] = [];
+  answer: Partial<CommandReply> = {};
+
+  readonly clock = { time: this.time, now: () => this.time() } as unknown as MissionClock;
+  readonly telemetry = {
+    points,
+    updated: this.time,
+    value: () => this.charge(),
+  } as unknown as TelemetrySource;
+  readonly link: CommandLink = {
+    commands: [
+      { id: 'system.ping', name: 'Ping', description: 'Asks.' },
+      { id: 'heater.reset', name: 'Reset', description: 'Resets.', critical: true },
+    ],
+    contact: () => this.station(),
+    send: (_, commandId) => {
+      this.sent.push(commandId);
+      const contact = this.station();
+      if (!contact) return Promise.reject(new Error('Sat 1 is not in contact.'));
+      return Promise.resolve({
+        accepted: true,
+        detail: 'Fine',
+        at: this.time(),
+        station: contact,
+        ...this.answer,
+      });
+    },
+  };
+
+  pass(seconds: number): void {
+    this.time.update((t) => t + seconds * 1000);
+    TestBed.tick();
+  }
+}
+
+async function boot(files: Record<string, string> = SAMPLE_PROCEDURES) {
+  const mission = new Mission();
+  const focus = { satellite: signal(satellite), node: signal(null) } as unknown as MissionFocus;
+  await createTestPlatform({
+    modules: [
+      coreModule,
+      uiModule,
+      actionsModule,
+      nodesModule,
+      windowsModule,
+      dialogsModule,
+      explorerModule,
+      progressModule,
+      notificationsModule,
+      outputModule,
+      resourcesModule,
+      missionModelModule,
+      defineModule({
+        id: 'test.mission',
+        displayName: 'Mission',
+        version: '1.0.0',
+        services: [
+          service({ id: 'test.clock', token: MissionClock, useValue: mission.clock }),
+          service({ id: 'test.telemetry', token: TelemetrySource, useValue: mission.telemetry }),
+          service({ id: 'test.link', token: CommandLink, useValue: mission.link }),
+          service({ id: 'test.focus', token: MissionFocus, useValue: focus }),
+        ],
+      }),
+      proceduresModule,
+    ],
+    providers: [
+      provideMeridianActions({ isMac: false }),
+      provideMeridianWindows(),
+      { provide: RESOURCE_PROVIDER, useValue: new MemoryResourceProvider(files) },
+    ],
+  });
+  const runner = TestBed.inject(ModuleManager)
+    .injectorFor({ contributors: ['mc.procedures'] })
+    .get(ProcedureRunner);
+  const fileAt = async (path: string): Promise<ProcedureFile> => {
+    const data = await TestBed.inject(DataObjects).findPath(path);
+    if (!(data instanceof ProcedureFile)) throw new Error(`${path} is no procedure`);
+    await data.load();
+    return data;
+  };
+  /** The command log, without colours. */
+  const log = () =>
+    TestBed.inject(IOProvider)
+      .getIO(COMMAND_LOG)
+      .lines()
+      .map((l) => l.text);
+  return { fileAt, log, mission, runner };
+}
+
+/** Boots with one procedure, made of `lines`, and starts it. */
+async function run(...lines: string[]) {
+  const platform = await boot({ '/p.procedure': `${lines.join('\n')}\n` });
+  const file = await platform.fileAt('/p.procedure');
+  const ended = platform.runner.start(file, satellite);
+  return { ...platform, ended, file };
+}
+
+const settle = () =>
+  vi.waitFor(() => {
+    TestBed.tick();
+  });
+
+/** Waits until the runner says that it waits for something, and what. */
+const waitsFor = (runner: ProcedureRunner, text: string) =>
+  vi.waitFor(() => {
+    TestBed.tick();
+    expect(runner.run()?.waiting()).toBe(text);
+  }, PATIENT);
+
+async function press(label: string) {
+  await vi.waitFor(() => {
+    TestBed.tick();
+    const button = [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        '[role="dialog"] button, [role="alertdialog"] button',
+      ),
+    ].find((b) => b.textContent.trim() === label);
+    if (!button) throw new Error(`no button ${label}`);
+    button.click();
+  }, PATIENT);
+}
+
+afterEach(() => {
+  TestBed.inject(DialogDisplayer).closeAll();
+  document.body.replaceChildren();
+});
+
+describe('proceduresModule', () => {
+  it('matches package.json', () => {
+    expectDescriptorMatchesPackage(proceduresModule, packageJson);
+  });
+});
+
+describe('ProcedureRunner', () => {
+  it('goes through every kind of step by mission time, and logs what it does', async () => {
+    const { ended, log, mission, runner } = await run(
+      'title Test',
+      'note Look',
+      'check power.charge < 60',
+      'wait contact',
+      'wait 1 min',
+      'confirm Go?',
+      'send heater.reset',
+      'verify power.charge > 60 within 2 min',
+    );
+    await waitsFor(runner, 'Waiting for contact');
+    expect(runner.run()?.states()).toEqual([
+      'done',
+      'done',
+      'running',
+      ...Array<string>(4).fill('todo'),
+    ]);
+    expect(runner.running()).toBe(true);
+    mission.station.set(station);
+    await waitsFor(runner, 'Until 06:01:00');
+    mission.pass(59);
+    expect(runner.run()?.waiting()).toBe('Until 06:01:00');
+    mission.pass(1);
+    await waitsFor(runner, 'Waiting for your decision');
+    expect(mission.sent).toEqual([]);
+    await press('Go');
+    await waitsFor(runner, 'Until 06:03:00 at the latest');
+    expect(mission.sent).toEqual(['heater.reset']);
+    mission.charge.set(61);
+    TestBed.tick();
+    expect(await ended).toBe('done');
+    expect(runner.run()?.states()).toEqual(Array<string>(7).fill('done'));
+    expect(runner.running()).toBe(false);
+    expect(log()).toEqual([
+      '06:00:00  Test started for Sat 1',
+      '06:00:00  1. Look',
+      '06:00:00  2. Check that Charge is below 60 %',
+      '06:00:00  3. Wait for contact with a ground station',
+      '06:00:00  4. Wait for 1 min',
+      '06:01:00  5. Go?',
+      '06:01:00  Go',
+      '06:01:00  6. Send “Reset”',
+      '06:01:00  Sat 1 ← heater.reset',
+      '06:01:00  Sat 1 → Fine (South)',
+      '06:01:00  7. Verify that Charge is above 60 % within 2 min',
+      '06:01:00  Test finished',
+    ]);
+    expect(TestBed.inject(NotificationService).notifications()[0]?.title).toBe('Test finished');
+  });
+
+  it('ends at a step that does not come out, and says why', async () => {
+    const { ended, log, runner } = await run('check power.charge > 60', 'send system.ping');
+    expect(await ended).toBe('failed');
+    expect(runner.run()?.states()).toEqual(['failed', 'todo']);
+    expect(log().at(-1)).toBe('06:00:00  p.procedure ended at step 1: Charge is 50 %');
+    const [note] = TestBed.inject(NotificationService).notifications();
+    expect([note?.category, note?.detail]).toEqual(['error', 'Charge is 50 %']);
+    const open = vi.spyOn(TestBed.inject(WindowManager), 'open').mockResolvedValue(null);
+    void note?.actions[0]?.perform();
+    expect(open).toHaveBeenCalledWith('meridian.output');
+  });
+
+  it('gives up on a value that does not come in time', async () => {
+    const { ended, log, mission, runner } = await run('verify power.charge > 60 within 30 s');
+    await waitsFor(runner, 'Until 06:00:30 at the latest');
+    mission.pass(31);
+    expect(await ended).toBe('failed');
+    expect(log().at(-1)).toContain('Charge is still 50 %');
+  });
+
+  it('does not go on after a no-go, a refusal or a lost contact', async () => {
+    const first = await run('confirm Go?', 'send system.ping');
+    await press('No-go');
+    expect(await first.ended).toBe('failed');
+    expect(first.log().at(-1)).toContain('No-go');
+    expect(first.mission.sent).toEqual([]);
+
+    const again = () => void first.runner.start(first.file, satellite);
+    again();
+    await press('Go');
+    await vi.waitFor(() => {
+      expect(first.log().at(-1)).toContain('Sat 1 is not in contact.');
+    }, PATIENT);
+    first.mission.station.set(station);
+    first.mission.answer = { accepted: false, detail: 'Not now' };
+    again();
+    await press('Go');
+    await vi.waitFor(() => {
+      expect(first.log().at(-1)).toContain('ended at step 2: Not now');
+    }, PATIENT);
+  });
+
+  it('stops when the operator says so', async () => {
+    const { ended, log, runner } = await run('wait 10 min', 'send system.ping');
+    await waitsFor(runner, 'Until 06:10:00');
+    await TestBed.inject(ActionService).perform('mc.procedure.stop');
+    expect(await ended).toBe('stopped');
+    expect(log().at(-1)).toContain('Stopped by the operator');
+  });
+
+  it('runs one procedure at a time, and only one without mistakes', async () => {
+    const { ended, fileAt, file, runner } = await run('wait 10 min');
+    await waitsFor(runner, 'Until 06:10:00');
+    await expect(runner.start(file, satellite)).rejects.toThrow('already running');
+    runner.stop();
+    await ended;
+    const same = await fileAt('/p.procedure');
+    for (const [text, problem] of [
+      ['launch', 'begins with “launch”'],
+      ['note a\nsend x', 'Step 2: There is no command “x”'],
+      ['# nothing', 'The procedure has no steps.'],
+    ] as const) {
+      same.setText(text);
+      await expect(runner.start(same, satellite)).rejects.toThrow(problem);
+    }
+  });
+});
+
+describe('the sample procedures', () => {
+  it('have no mistakes but the points and commands this test lacks', async () => {
+    const { fileAt } = await boot();
+    for (const path of Object.keys(SAMPLE_PROCEDURES)) {
+      const file = await fileAt(path);
+      const { problems, steps, title } = file.procedure();
+      expect(problems).toEqual([]);
+      expect(title).toBe(path.replace(/^.*\/|\.procedure$/g, ''));
+      for (const { problem } of steps) {
+        if (problem) expect(problem).toMatch(/^There is no (command|telemetry point)/);
+      }
+    }
+  });
+});
+
+describe('the Steps of a procedure', () => {
+  async function open(text: string) {
+    const platform = await boot({ '/p.procedure': text });
+    const windows = TestBed.inject(WindowManager);
+    await windows.restore();
+    const fixture = TestBed.createComponent(Workspace);
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    const until = (check: () => void) =>
+      vi.waitFor(async () => {
+        await fixture.whenStable();
+        check();
+      }, PATIENT);
+    const file = await platform.fileAt('/p.procedure');
+    await file.open();
+    const steps = () => host.querySelector('mc-steps-element');
+    await until(() => {
+      expect(steps()?.querySelector('li input')).toBeTruthy();
+    });
+    const tool = async (label: string) => {
+      const button = host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+      if (!button) throw new Error(`no tool ${label}`);
+      button.click();
+      await fixture.whenStable();
+    };
+    const set = async (selector: string, index: number, value: string) => {
+      const field = steps()?.querySelectorAll<HTMLInputElement | HTMLSelectElement>(selector)[
+        index
+      ];
+      if (!field) throw new Error(`no ${selector}`);
+      field.value = value;
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+    };
+    return { ...platform, file, set, steps, tool, until };
+  }
+
+  it('changes the text, keeps the comments, and can be undone', async () => {
+    const { file, set, steps, tool } = await open('# why\nnote a\nwait contact\n');
+    await set('input', 0, ' b ');
+    expect(file.text()).toBe('# why\nnote b\nwait contact\n');
+    await set('select', 1, 'send');
+    expect(file.text()).toBe('# why\nnote b\nsend system.ping\n');
+    await set('input', 1, 'nothing');
+    expect(steps()?.querySelector('.hint.problem')?.textContent).toContain('no command “nothing”');
+    expect(steps()?.querySelectorAll('input')[1]?.getAttribute('aria-invalid')).toBe('true');
+    await tool('Move Step Down');
+    expect(file.text()).toBe('# why\nsend nothing\nnote b\n');
+    await tool('Move Step Up');
+    await tool('Add Step');
+    expect(file.text()).toBe('# why\nnote b\nnote What the operator should know\nsend nothing\n');
+    await tool('Remove Step');
+    expect(file.text()).toBe('# why\nnote b\nsend nothing\n');
+    expect(file.modified()).toBe(true);
+    const actions = TestBed.inject(ActionService);
+    for (let i = 0; i < 7; i++) await actions.perform('meridian.undo');
+    expect(file.text()).toBe('# why\nnote a\nwait contact\n');
+    expect(file.modified()).toBe(false);
+  });
+
+  it('follows the run, on the satellite in focus', async () => {
+    const { mission, runner, steps, until } = await open(
+      'title T\nwait contact\nsend system.ping\n',
+    );
+    expect(steps()?.querySelector('header')?.textContent).toContain(
+      'Runs on Sat 1, which is not in contact.',
+    );
+    const done = TestBed.inject(ActionService).perform('mc.procedure.run');
+    await until(() => {
+      expect(steps()?.querySelector('[aria-current="step"]')?.textContent).toContain(
+        'Wait for contact',
+      );
+    });
+    expect(steps()?.querySelector('input')).toBeNull();
+    expect(steps()?.querySelector('header')?.textContent).toContain('Running on Sat 1');
+    mission.station.set(station);
+    await settle();
+    await done;
+    await until(() => {
+      expect(steps()?.querySelectorAll('li.done')).toHaveLength(2);
+    });
+    expect(steps()?.querySelector('header')?.textContent).toContain(
+      'in contact with South. Last run, on Sat 1: finished.',
+    );
+    expect(runner.run()?.outcome()).toBe('done');
+  });
+
+  it('says what keeps a procedure from running', async () => {
+    const { runner, steps, until } = await open('note a\nlaunch\n');
+    await until(() => {
+      expect(steps()?.querySelector('[role="alert"]')?.textContent).toContain('launch');
+    });
+    const done = TestBed.inject(ActionService).perform('mc.procedure.run');
+    await press('OK');
+    await done;
+    expect(runner.run()).toBeNull();
+  });
+});
+
+describe('Send Command', () => {
+  it('offers the commands in contact, and asks before a critical one', async () => {
+    const { log, mission } = await boot();
+    const context = TestBed.inject(ModuleManager).injectorFor({ contributors: ['mc.procedures'] });
+    const items = () =>
+      runInInjectionContext(context, () => sendCommandAction.menuItems?.([satellite]) ?? []);
+    expect(items().map((i) => [i.label, i.disabled])).toEqual([['Not in contact', true]]);
+    mission.station.set(station);
+    expect(items().map((i) => i.label)).toEqual(['Ping', 'Reset…']);
+    await items()[0]?.run();
+    expect(mission.sent).toEqual(['system.ping']);
+    const refused = items()[1]?.run();
+    await press('Cancel');
+    await refused;
+    expect(mission.sent).toEqual(['system.ping']);
+    const sent = items()[1]?.run();
+    await press('OK');
+    await sent;
+    expect(mission.sent).toEqual(['system.ping', 'heater.reset']);
+    expect(log().at(-1)).toBe('06:00:00  Sat 1 → Fine (South)');
+  });
+});

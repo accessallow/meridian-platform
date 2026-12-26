@@ -4,6 +4,8 @@ import { OrbitalElements } from '@mc/model';
 const DEGREES = 180 / Math.PI;
 const EARTH_RADIUS = 6371;
 const EQUATOR_RADIUS = 6378.137;
+/** The square of the eccentricity of the WGS 84 ellipsoid. */
+const FLATNESS = 0.00669437999014;
 const DAY_MINUTES = 1440;
 const DAY_MS = 86_400_000;
 /** The J2000 epoch: noon on 1 January 2000. */
@@ -204,9 +206,25 @@ export function terminatorLatitude(sun: GeoPoint, longitude: number): number {
   return Math.atan(-Math.cos(hourAngle) / Math.tan(declination)) * DEGREES;
 }
 
-/** How high a satellite stands above the horizon of a place, in degrees. Negative is below. */
-export function elevationOf(satellite: OrbitState, place: GeoPoint): number {
-  const arc = arcBetween(satellite, place) / DEGREES;
-  const ratio = EARTH_RADIUS / (EARTH_RADIUS + satellite.altitude);
-  return Math.atan2(Math.cos(arc) - ratio, Math.sin(arc)) * DEGREES;
+/**
+ * How high a satellite stands above the horizon of a place on the ellipsoid, in degrees. Negative
+ * is below. `altitude` is in kilometres.
+ */
+export function elevationOf(
+  satellite: OrbitState,
+  place: GeoPoint & { readonly altitude?: number },
+): number {
+  const [lat, lon] = [place.latitude / DEGREES, place.longitude / DEGREES];
+  const altitude = place.altitude ?? 0;
+  const up = {
+    x: Math.cos(lat) * Math.cos(lon),
+    y: Math.cos(lat) * Math.sin(lon),
+    z: Math.sin(lat),
+  };
+  const curve = EQUATOR_RADIUS / Math.sqrt(1 - FLATNESS * up.z * up.z);
+  const { fixed } = satellite;
+  const x = fixed.x - (curve + altitude) * up.x;
+  const y = fixed.y - (curve + altitude) * up.y;
+  const z = fixed.z - (curve * (1 - FLATNESS) + altitude) * up.z;
+  return Math.asin((x * up.x + y * up.y + z * up.z) / Math.hypot(x, y, z)) * DEGREES;
 }
