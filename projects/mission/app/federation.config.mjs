@@ -22,6 +22,10 @@ export default withNativeFederation({
     'rxjs/testing',
     'rxjs/webSocket',
     'es-module-shims',
+    // Bundled with the modules that use them, so that unused parts are left out and three.js
+    // loads only with the globe.
+    'satellite.js',
+    /^three/,
     '@angular/localize',
     /^@angular\/cdk\/schematics/,
   ],

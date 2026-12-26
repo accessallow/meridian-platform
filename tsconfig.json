@@ -16,6 +16,11 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
+      "@mc/globe": ["./projects/mission/globe/src/public-api.ts"],
+      "@mc/fleet": ["./projects/mission/fleet/src/public-api.ts"],
+      "@mc/simulation": ["./projects/mission/simulation/src/public-api.ts"],
+      "@mc/orbit": ["./projects/mission/orbit/src/public-api.ts"],
+      "@mc/model": ["./projects/mission/model/src/public-api.ts"],
       "@mc/branding": ["./projects/mission/branding/src/public-api.ts"],
       "@crm/model": ["./projects/crm/model/src/public-api.ts"],
       "@crm/data-memory": ["./projects/crm/data-memory/src/public-api.ts"],
@@ -213,6 +218,36 @@
     },
     {
       "path": "./projects/mission/app/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/model/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/model/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/orbit/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/orbit/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/simulation/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/simulation/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/fleet/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/fleet/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/globe/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/globe/tsconfig.spec.json"
     }
   ]
 }

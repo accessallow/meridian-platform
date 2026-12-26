@@ -1,5 +1,10 @@
 import { inject, isDevMode } from '@angular/core';
 import { MISSION_BRANDING, missionBrandingModule } from '@mc/branding';
+import { fleetModule } from '@mc/fleet';
+import { globeModule } from '@mc/globe';
+import { missionModelModule } from '@mc/model';
+import { orbitModule } from '@mc/orbit';
+import { simulationModule } from '@mc/simulation';
 import { indexedDbStorage, StorageService } from '@meridian/core';
 import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
@@ -46,6 +51,11 @@ export function missionOptions(
       resourcesModule,
       optionsModule,
       pluginsModule,
+      missionModelModule,
+      orbitModule,
+      simulationModule,
+      fleetModule,
+      globeModule,
       missionBrandingModule,
       missionModule,
     ],

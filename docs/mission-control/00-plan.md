@@ -103,7 +103,7 @@ projects/mission/plugin-debris/  @mc/plugin-debris  a remote plugin
 
 | Library                 | Version | Licence | Use                                                   |
 | ----------------------- | ------- | ------- | ----------------------------------------------------- |
-| `satellite.js`          | 7.2.0   | MIT     | SGP4                                                  |
+| `satellite.js`          | 6.0.2   | MIT     | SGP4 (7.x cannot be bundled yet, ADR 032)             |
 | `three`, `@types/three` | 0.188.0 | MIT     | The globe, loaded only when the globe opens           |
 | `world-atlas`           | 2.0.2   | ISC     | Coastlines (Natural Earth, public domain); build time |
 | `topojson-client`       | 3.1.0   | ISC     | Converts the coastlines; build time                   |

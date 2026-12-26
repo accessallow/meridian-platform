@@ -20,11 +20,23 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'chromium', testIgnore: 'mission/**', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      testIgnore: ['mission/**', 'performance.spec.ts'],
+      use: { ...devices['Desktop Chrome'] },
+    },
     {
       name: 'mission',
       testDir: './e2e/mission',
       use: { ...devices['Desktop Chrome'], baseURL: MISSION_URL },
+    },
+    {
+      // Times are only worth measuring on a machine that is not running the other tests too.
+      name: 'performance',
+      testMatch: 'performance.spec.ts',
+      dependencies: ['chromium', 'mission'],
+      fullyParallel: false,
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
   webServer: [

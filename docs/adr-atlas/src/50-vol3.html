@@ -706,3 +706,118 @@ catalogs: [<span class="s">'plugins/catalog.json'</span>]</pre>
     </div>
   </div>
 </article>
+
+<!-- ============================ 031 ============================ -->
+<article class="sheet" id="adr-031">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">031</span></div>
+    <div class="tb-title"><span class="lbl">mission control · state</span><h3>Mission time and mission focus</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-26</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-007">007</a><a class="delta" href="#adr-009">009</a><a class="delta" href="#adr-010">010</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Every view reads the time from a <code>MissionClock</code> and the satellite in question from a <code>MissionFocus</code>. The focus is the last satellite the global context held, and the first of the fleet until there has been one. The clock starts at a fixed date, can pause, and runs at ×1, ×10 or ×60.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The globe, the map and the property sheet must agree on what time it is and which satellite they show. The global context alone is not the answer: when the operator clicks into a log or selects a ground station it holds no satellite, and a globe that followed it directly would go blank.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 230" role="img" aria-label="The Fleet view, the globe and the map each publish the selected satellite to the global context. The mission focus remembers the last satellite there, and every view follows it.">
+          <rect x="30" y="20" width="150" height="46" class="bx"/><text x="105" y="48" text-anchor="middle" class="tm">Fleet view</text>
+          <rect x="30" y="92" width="150" height="46" class="bx"/><text x="105" y="120" text-anchor="middle" class="tm">Globe</text>
+          <rect x="30" y="164" width="150" height="46" class="bx"/><text x="105" y="192" text-anchor="middle" class="tm">Ground Track</text>
+          <rect x="260" y="86" width="150" height="58" class="bxp"/><text x="335" y="112" text-anchor="middle" class="tm">Global context</text><text x="335" y="130" text-anchor="middle" class="tms">the active view</text>
+          <rect x="470" y="86" width="150" height="58" class="bxa"/><text x="545" y="112" text-anchor="middle" class="tm">Mission focus</text><text x="545" y="130" text-anchor="middle" class="tms">the last satellite</text>
+          <line x1="180" x2="260" y1="43" y2="96" class="ln"/><line x1="180" x2="260" y1="115" y2="115" class="ln"/><line x1="180" x2="260" y1="187" y2="134" class="ln"/>
+          <line x1="410" x2="470" y1="115" y2="115" class="ln"/>
+          <polyline points="545,144 545,220 105,220 105,210" class="lns dash" fill="none"/><text x="400" y="212" text-anchor="middle" class="tms">every view follows</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 31.1</b> Selection goes out through the platform's own context, and comes back through the focus.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="c">// a view that is not an explorer</span>
+focus.select(satellite);
+view.activatedNodes.set([focus.node()]);
+<span class="c">// the app overrides the platform's layout</span>
+<span class="s">'Windows/Modes'</span>: [
+  { id: <span class="s">'output'</span>, attrs: { weight: <span class="k">0.4</span> } }]</pre>
+      <dl class="specs">
+        <div><dt>Figures</dt><dd><code>time</code> is a signal that changes four times a second.</dd></div>
+        <div><dt>Animation</dt><dd><code>now()</code> is exact and not reactive, so 60 frames a second do not update the rest of the interface.</dd></div>
+        <div><dt>At once</dt><dd>A view publishes a new selection immediately, not in an effect. Otherwise the click that also activates the view would bring the old satellite back.</dd></div>
+        <div><dt>First layout</dt><dd>The application adds attributes to entries that platform modules own; the registry merges them.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Every run starts with the same sky, so tests can name a position and a seeded fault recurs at the same mission time.</li>
+        <li>A view that follows the operator reads one capability and need not know the other views.</li>
+        <li>Properties, menus and context actions work with no knowledge of the focus.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>The focus and the context can differ, by design. Actions act on the context only.</li>
+        <li>The elements are given for the start of the mission and fit a fictional fleet only.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============================ 032 ============================ -->
+<article class="sheet" id="adr-032">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">032</span></div>
+    <div class="tb-title"><span class="lbl">mission control · graphics</span><h3>Drawing the Earth</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-26</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-013">013</a><a class="delta" href="#adr-014">014</a><a class="delta" href="#adr-030">030</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Positions come from <code>satellite.js</code> 6 (SGP4), wrapped by <code>@mc/orbit</code> and checked against published vectors. The globe is <code>three.js</code>, used directly by one class. The Earth is drawn from coastlines in the theme's colours, by one painter for the globe and the map.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The positions must be right, and the globe and map must look deliberate in both themes. They must not slow the first screen, must have an answer for a machine without WebGL, and must be usable by someone who cannot see them.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 230" role="img" aria-label="Coastlines and theme tokens feed one painter, which draws the map and the globe's texture. SGP4 gives both views the satellites' positions.">
+          <rect x="30" y="24" width="160" height="50" class="bx"/><text x="110" y="46" text-anchor="middle" class="tm">Coastlines</text><text x="110" y="64" text-anchor="middle" class="tms">Natural Earth, 46 KB</text>
+          <rect x="30" y="90" width="160" height="50" class="bx"/><text x="110" y="112" text-anchor="middle" class="tm">Design tokens</text><text x="110" y="130" text-anchor="middle" class="tms">light and dark</text>
+          <rect x="30" y="156" width="160" height="50" class="bxp"/><text x="110" y="178" text-anchor="middle" class="tm">@mc/orbit</text><text x="110" y="196" text-anchor="middle" class="tms">SGP4 · Sun · coverage</text>
+          <rect x="260" y="54" width="130" height="56" class="bxa"/><text x="325" y="80" text-anchor="middle" class="tm">One painter</text><text x="325" y="98" text-anchor="middle" class="tms">2D canvas</text>
+          <rect x="460" y="34" width="150" height="56" class="bx"/><text x="535" y="60" text-anchor="middle" class="tm">Globe</text><text x="535" y="78" text-anchor="middle" class="tms">WebGL texture</text>
+          <rect x="460" y="134" width="150" height="56" class="bx"/><text x="535" y="160" text-anchor="middle" class="tm">Ground Track</text><text x="535" y="178" text-anchor="middle" class="tms">no WebGL needed</text>
+          <line x1="190" x2="260" y1="49" y2="72" class="ln"/><line x1="190" x2="260" y1="115" y2="94" class="ln"/>
+          <line x1="390" x2="460" y1="74" y2="62" class="ln"/><line x1="390" x2="460" y1="96" y2="148" class="ln"/>
+          <polyline points="190,181 425,181 460,174" class="lns dash" fill="none"/><polyline points="425,181 425,84 460,80" class="lns dash" fill="none"/><text x="300" y="172" text-anchor="middle" class="tms">positions</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 32.1</b> One painter, so the globe and the map always agree. The dashed lines carry positions.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="c">// federation.config.mjs: bundled, not shared</span>
+skip: [<span class="s">'satellite.js'</span>, <span class="s">/^three/</span>]
+<span class="c">// draw only what has visibly moved</span>
+<span class="k">if</span> (time - last &lt; visibleStep(…)) <span class="k">return</span>;</pre>
+      <dl class="specs">
+        <div><dt>Why version 6</dt><dd>Version 7's WebAssembly build imports <code>node:module</code>, which the browser bundler cannot resolve.</dd></div>
+        <div><dt>The Sun</dt><dd>Our own few lines from the Astronomical Almanac, within 0.05°. The library's was 0.22° out at the equinox in our test.</dd></div>
+        <div><dt>Frames</dt><dd>The loop stops while the view is hidden, and draws when a satellite has moved a quarter of a pixel: about once a second in real time, every frame at ×60.</dd></div>
+        <div><dt>Equivalents</dt><dd>The map's satellites are real buttons, and the Fleet view shows every position as a table.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li><code>three.js</code> loads when the globe opens, not before.</li>
+        <li>A change of theme repaints the globe: its colours are the design tokens.</li>
+        <li>No photograph to download or credit.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>jsdom has no WebGL, so end-to-end tests check that the globe starts and can be picked on.</li>
+        <li>Coastlines at 1:110m are coarse, and zooming in adds no detail.</li>
+        <li>The Earth's shadow has no penumbra, so eclipses start a few seconds from the true moment.</li>
+        <li>A clean browser build of <code>satellite.js</code> 7 must be watched for.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

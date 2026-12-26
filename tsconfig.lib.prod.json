@@ -3,6 +3,11 @@
   "compilerOptions": {
     "declarationMap": false,
     "paths": {
+      "@mc/globe": ["./dist/mission/globe"],
+      "@mc/fleet": ["./dist/mission/fleet"],
+      "@mc/simulation": ["./dist/mission/simulation"],
+      "@mc/orbit": ["./dist/mission/orbit"],
+      "@mc/model": ["./dist/mission/model"],
       "@mc/branding": ["./dist/mission/branding"],
       "@crm/model": ["./dist/crm/model"],
       "@crm/data-memory": ["./dist/crm/data-memory"],

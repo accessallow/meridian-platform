@@ -1,0 +1,56 @@
+import {
+  afterNextRender,
+  DestroyRef,
+  Directive,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+
+/** Paints a canvas of `width` × `height` CSS pixels. Reads signals to repaint when they change. */
+export type Painter = (
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  canvas: HTMLCanvasElement,
+) => void;
+
+/**
+ * Keeps a canvas as sharp as the screen, and repaints it when its size changes or a signal that
+ * the painter read changes.
+ */
+@Directive({ selector: 'canvas[mcPainter]' })
+export class CanvasPainter {
+  readonly painter = input.required<Painter>({ alias: 'mcPainter' });
+  private readonly canvas = inject<ElementRef<HTMLCanvasElement>>(ElementRef).nativeElement;
+  private readonly size = signal({ width: 0, height: 0 });
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const observer = new ResizeObserver(() => {
+        this.size.set({ width: this.canvas.clientWidth, height: this.canvas.clientHeight });
+      });
+      observer.observe(this.canvas);
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+      });
+    });
+    effect(() => {
+      const { width, height } = this.size();
+      const paint = this.painter();
+      const context = width > 0 && height > 0 ? this.canvas.getContext('2d') : null;
+      if (!context) return;
+      const scale = window.devicePixelRatio || 1;
+      const [w, h] = [Math.round(width * scale), Math.round(height * scale)];
+      if (this.canvas.width !== w || this.canvas.height !== h) {
+        this.canvas.width = w;
+        this.canvas.height = h;
+      }
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      paint(context, width, height, this.canvas);
+    });
+  }
+}

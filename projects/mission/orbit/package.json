@@ -1,0 +1,20 @@
+{
+  "name": "@mc/orbit",
+  "version": "0.1.0",
+  "description": "Orbit propagation (SGP4), eclipses and coverage, as pure functions.",
+  "private": true,
+  "peerDependencies": {
+    "@angular/common": "~22.2.0",
+    "@angular/core": "~22.2.0",
+    "@mc/model": "^0.1.0",
+    "@meridian/core": "^0.1.0",
+    "satellite.js": "^6.0.2"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@meridian/testing": "^0.1.0"
+  }
+}

@@ -1,0 +1,104 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mp-space-2) var(--mp-space-4);
+  padding: var(--mp-space-2) var(--mp-space-3);
+  border-block-end: 1px solid var(--mp-color-border);
+}
+.figures {
+  color: var(--mp-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The map keeps its 2:1 shape and fills as much of the view as that allows. */
+.area {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-block-size: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.map {
+  position: relative;
+  inline-size: min(100cqw, 200cqh);
+  aspect-ratio: 2;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.station,
+.satellite {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  font-size: var(--mp-font-size-small);
+  white-space: nowrap;
+}
+.name {
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-start: -8px;
+  padding-inline: 3px;
+  color: var(--mp-color-text);
+  background: color-mix(in srgb, var(--mp-color-background) 82%, transparent);
+  border-radius: var(--mp-radius);
+}
+.station::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: var(--mp-color-text-muted);
+}
+.station .name {
+  color: var(--mp-color-text-muted);
+}
+.satellite {
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  font-family: inherit;
+  background: none;
+  border: 0;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.satellite::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  background: var(--mp-color-accent);
+  border: 1.5px solid var(--mp-color-background);
+  border-radius: 50%;
+}
+.satellite .name {
+  inset-inline-start: 20px;
+  inset-block-start: 3px;
+}
+.station.flip .name {
+  inset-inline: auto 8px;
+}
+.satellite.flip .name {
+  inset-inline: auto 20px;
+}
+.satellite.focused {
+  z-index: 1;
+}
+.satellite.focused::before {
+  inset: 5px;
+  background: var(--mp-color-warning);
+}
+.satellite.focused .name {
+  font-weight: 600;
+}
+.satellite:focus-visible {
+  outline: 2px solid var(--mp-color-focus);
+}

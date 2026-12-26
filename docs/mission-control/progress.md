@@ -23,6 +23,25 @@ committed.
 - The federation build warns that it shares only the Angular entry points the host imports, so a
   plugin that needs another would load its own Angular. To settle in M5.
 - Nothing is deployed. GitHub Pages is set up in M6.
-- CRM Studio's "starts in under 2 seconds" test measured 2,019 ms once, with the other e2e tests
-  running beside it; on its own it passed five times out of five. If it recurs as Mission
-  Control's tests grow, the performance tests should run by themselves.
+- CRM Studio's "starts in under 2 seconds" test failed twice while other e2e tests ran beside it
+  (2.0 and 2.8 s), and passed every time on its own. The performance tests now run by themselves,
+  after the others.
+
+## M1: Orbits
+
+- [x] `@mc/model`: the capabilities every module meets through, including the mission clock and the
+      mission focus (ADR 031)
+- [x] `@mc/orbit`: SGP4, checked against published verification vectors; the Sun, eclipses, coverage
+- [x] `@mc/simulation`: the fictional fleet and stations, and a clock that starts at a fixed time,
+      pauses and runs at ×1, ×10 or ×60
+- [x] `@mc/fleet`: the Fleet view as a tree or a table of live positions; live Properties
+- [x] `@mc/globe`: the globe and the ground track, in the theme's colours (ADR 032)
+- [x] e2e: a satellite selected in the tree, the map, a picker or on the globe itself is selected
+      everywhere; the clock; axe in both themes with every view open
+
+**Known limitations**
+
+- Coastlines are coarse (1:110m), and eclipses have no penumbra.
+- Names on the map can overlap when satellites and stations are close together.
+- Headless browsers draw the globe in software. The frame rate on a real graphics card is measured
+  in M4.

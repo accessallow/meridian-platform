@@ -223,6 +223,20 @@ const ADRS = [
     'R',
     'Mission Control joins CRM Studio, and one build runs from any folder of a static host.',
   ],
+  [
+    31,
+    'Mission time and mission focus',
+    '2026-12-26',
+    'R',
+    'One clock and one satellite in question, which every Mission Control view follows.',
+  ],
+  [
+    32,
+    'Drawing the Earth',
+    '2026-12-26',
+    'R',
+    'SGP4 positions on a WebGL globe and a flat map, both drawn from the theme.',
+  ],
 ];
 // [from, to, kind]: a = amends, i = implements, r = relates to
 const EDGES = [
@@ -252,11 +266,17 @@ const EDGES = [
   [29, 18, 'a'],
   [30, 2, 'a'],
   [30, 3, 'a'],
+  [31, 7, 'r'],
+  [31, 9, 'r'],
+  [31, 10, 'r'],
+  [32, 13, 'r'],
+  [32, 14, 'r'],
+  [32, 30, 'r'],
 ];
 const VOLS = {
   G: ['Volume I', 'Ground rules', '001–006 · day one, before any code'],
   P: ['Volume II', 'The platform, phase by phase', '007–016 · one sheet per build phase'],
-  R: ['Volume III', 'Revisions', '017–030 · follow-ups after real use'],
+  R: ['Volume III', 'Revisions', '017–032 · follow-ups after real use'],
 };
 
 const pad = (n) => String(n).padStart(3, '0');
@@ -265,7 +285,7 @@ const esc = (s) =>
 
 // ---- Revision map ----
 const X0 = 40,
-  STEP = 1080 / 29,
+  STEP = 1080 / 31,
   BASE = 330;
 const x = (n) => +(X0 + (n - 1) * STEP).toFixed(1);
 const inDeg = {},

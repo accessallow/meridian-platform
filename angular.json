@@ -1047,6 +1047,158 @@
         }
       }
     },
+    "@mc/model": {
+      "projectType": "library",
+      "root": "projects/mission/model",
+      "sourceRoot": "projects/mission/model/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/model/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/model/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/model/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/model/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/model/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@mc/orbit": {
+      "projectType": "library",
+      "root": "projects/mission/orbit",
+      "sourceRoot": "projects/mission/orbit/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/orbit/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/orbit/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/orbit/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/orbit/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/orbit/src/**/*.ts"],
+            "coverageThresholds": { "statements": 90, "branches": 90, "functions": 90, "lines": 90 }
+          }
+        }
+      }
+    },
+    "@mc/simulation": {
+      "projectType": "library",
+      "root": "projects/mission/simulation",
+      "sourceRoot": "projects/mission/simulation/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/simulation/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/simulation/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/simulation/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/simulation/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/simulation/src/**/*.ts"],
+            "coverageThresholds": { "statements": 90, "branches": 90, "functions": 90, "lines": 90 }
+          }
+        }
+      }
+    },
+    "@mc/fleet": {
+      "projectType": "library",
+      "root": "projects/mission/fleet",
+      "sourceRoot": "projects/mission/fleet/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/fleet/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/fleet/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/fleet/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/fleet/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/fleet/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "@mc/globe": {
+      "projectType": "library",
+      "root": "projects/mission/globe",
+      "sourceRoot": "projects/mission/globe/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/globe/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/globe/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/globe/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/globe/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/globe/src/**/*.ts"]
+          }
+        }
+      }
+    },
     "mission-control": {
       "projectType": "application",
       "schematics": {},

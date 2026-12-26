@@ -5,6 +5,11 @@
   "private": true,
   "dependencies": {
     "@mc/branding": "^0.1.0",
+    "@mc/fleet": "^0.1.0",
+    "@mc/globe": "^0.1.0",
+    "@mc/model": "^0.1.0",
+    "@mc/orbit": "^0.1.0",
+    "@mc/simulation": "^0.1.0",
     "@meridian/actions": "^0.1.0",
     "@meridian/core": "^0.1.0",
     "@meridian/dialogs": "^0.1.0",
