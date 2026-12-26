@@ -328,6 +328,9 @@ test.describe('CRM Studio', () => {
     });
     await expect(log).toContainText('Exporting 200 customers');
     await expect(log).not.toContainText('Exported 200 customers.');
+    // It stays where the user scrolled to: rendering a line must not scroll to it.
+    await page.waitForTimeout(300);
+    expect(await log.evaluate((element) => element.scrollTop)).toBe(0);
     expect(await lines.count()).toBeLessThan(100);
   });
 

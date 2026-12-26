@@ -288,6 +288,35 @@ describe('OutputView', () => {
     expect(log.scrollTop).toBe(1000);
   });
 
+  it('scrolls to the current match only, and to nothing without a search', async () => {
+    const seen: string[] = [];
+    const scroll = vi.fn(function (this: Element) {
+      seen.push(this.textContent);
+    });
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      value: scroll,
+      configurable: true,
+    });
+    try {
+      const { fixture, host } = await render();
+      const io = provider.getIO('Quiet');
+      io.out.println('one');
+      io.out.println('two');
+      await fixture.whenStable();
+      expect(seen).toEqual([]);
+      expect(host.querySelector('.current')).toBeNull();
+      await actionMap.get(CallbackKeys.find)?.perform();
+      await fixture.whenStable();
+      const input = el(host, '.find input') as HTMLInputElement;
+      input.value = 'two';
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(new Set(seen)).toEqual(new Set(['two']));
+    } finally {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    }
+  });
+
   it('renders only the lines in view, follows the end, and renders the current match', async () => {
     const { fixture, host } = await render();
     const io = provider.getIO('Long');

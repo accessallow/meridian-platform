@@ -48,6 +48,8 @@ test.describe('progress, output and notifications', () => {
     await expect(find).toBeHidden();
     await expect(log).toBeFocused();
 
+    // Only the lines in view are rendered, and the link is on the last one.
+    await page.keyboard.press('End');
     await log.getByRole('button', { name: 'Show the Sample Explorer' }).click();
     await expect(page.getByRole('tree', { name: 'Sample data' })).toBeVisible();
 

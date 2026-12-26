@@ -156,8 +156,8 @@ import { ScrollIntoView, StickToBottom } from './output-directives';
                     type="button"
                     [class]="piece.classes"
                     [class.match]="piece.match !== null"
-                    [class.current]="piece.match === current()"
-                    [mpScrollIntoView]="piece.match === current()"
+                    [class.current]="piece.match !== null && piece.match === current()"
+                    [mpScrollIntoView]="piece.match !== null && piece.match === current()"
                     [textContent]="piece.text"
                     (click)="follow(link)"
                   ></button>
@@ -165,8 +165,8 @@ import { ScrollIntoView, StickToBottom } from './output-directives';
                   <span
                     [class]="piece.classes"
                     [class.match]="piece.match !== null"
-                    [class.current]="piece.match === current()"
-                    [mpScrollIntoView]="piece.match === current()"
+                    [class.current]="piece.match !== null && piece.match === current()"
+                    [mpScrollIntoView]="piece.match !== null && piece.match === current()"
                     [textContent]="piece.text"
                   ></span>
                 }
