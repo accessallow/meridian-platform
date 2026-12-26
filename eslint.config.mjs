@@ -25,6 +25,8 @@ export default defineConfig(
     // So are the Decision Atlas and the Field Guide.
     'docs/adr-atlas/**/*.html',
     'docs/guide-atlas/**/*.html',
+    // And so is the project's website.
+    'site/**/*.html',
   ]),
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },

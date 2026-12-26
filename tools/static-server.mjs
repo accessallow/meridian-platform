@@ -1,5 +1,6 @@
 // Serves a built application from a sub-folder, as a static host such as GitHub Pages would:
 //   node tools/static-server.mjs --project mission-control --base /demo/ --port 4331 [--build]
+//   node tools/static-server.mjs --site [--base /demo/] [--build]     the public website instead
 // Nothing outside the folder is served and unknown paths are 404s, so a build that assumes it
 // lives at the root fails here first (ADR 030). A missing build is built; `--build` rebuilds.
 import { spawnSync } from 'node:child_process';
@@ -12,10 +13,12 @@ const TYPES = {
   '.css': 'text/css',
   '.html': 'text/html; charset=utf-8',
   '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg',
   '.js': 'text/javascript',
   '.json': 'application/json',
   '.map': 'application/json',
   '.svg': 'image/svg+xml',
+  '.webm': 'video/webm',
 };
 
 /**
@@ -34,7 +37,7 @@ export function fileFor(dir, base, pathname) {
   } catch {
     return null;
   }
-  const file = normalize(join(dir, path === '' ? 'index.html' : path));
+  const file = normalize(join(dir, path === '' || path.endsWith('/') ? `${path}index.html` : path));
   if (!file.startsWith(dir + sep) || !existsSync(file) || !statSync(file).isFile()) return null;
   return file;
 }
@@ -47,11 +50,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const project = option('--project', 'mission-control');
   const base = option('--base', '/demo/');
   const port = Number(option('--port', '4331'));
-  const dir = join(rootDir, 'dist', project, 'browser');
+  const site = args.includes('--site');
+  const dir = site ? join(rootDir, 'dist/site') : join(rootDir, 'dist', project, 'browser');
 
   if (args.includes('--build') || !existsSync(join(dir, 'index.html'))) {
-    const build = join(rootDir, 'tools/build.mjs');
-    const { status } = spawnSync(process.execPath, [build, project], {
+    const command = site
+      ? [join(rootDir, 'tools/site.mjs'), ...args.filter((arg) => arg === '--build')]
+      : [join(rootDir, 'tools/build.mjs'), project];
+    const { status } = spawnSync(process.execPath, command, {
       cwd: rootDir,
       stdio: 'inherit',
     });
@@ -71,6 +77,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       response.end(readFileSync(file));
     }
   }).listen(port, () => {
-    console.log(`${project}: http://localhost:${String(port)}${base}`);
+    console.log(`${site ? 'The website' : project}: http://localhost:${String(port)}${base}`);
   });
 }

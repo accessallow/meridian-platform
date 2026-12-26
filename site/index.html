@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meridian Platform: desktop-class applications in Angular</title>
+    <meta
+      name="description"
+      content="A modular application framework for Angular, after the NetBeans Platform. Try it as a satellite operations console that runs in your browser."
+    />
+    <meta property="og:title" content="Meridian Platform" />
+    <meta
+      property="og:description"
+      content="A modular application framework for Angular. Try it as a satellite operations console."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://accessallow.github.io/meridian-platform/" />
+    <meta
+      property="og:image"
+      content="https://accessallow.github.io/meridian-platform/media/console-dark.jpg"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="top">
+      <a class="brand" href="./"><img src="logo.svg" alt="" width="28" height="28" />Meridian</a>
+      <nav aria-label="Site">
+        <a href="#shift">The demo</a>
+        <a href="#module">A module</a>
+        <a href="#read">Read on</a>
+        <a href="https://github.com/accessallow/meridian-platform">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="words">
+          <h1>Build applications people work in all day, in Angular.</h1>
+          <p class="lead">
+            Meridian Platform brings the architecture of the NetBeans Platform to the browser:
+            modules, docking windows, explorers, editors, and plugins that install while the
+            application runs.
+          </p>
+          <p class="go">
+            <a class="button" href="demo/">Open Mission Control</a>
+            <a href="https://github.com/accessallow/meridian-platform">Read the source</a>
+          </p>
+          <p class="hint">
+            The demo is a satellite operations console. It needs no account and is made for a large
+            screen and a keyboard.
+          </p>
+        </div>
+        <figure>
+          <video
+            controls
+            muted
+            playsinline
+            preload="none"
+            width="1440"
+            height="900"
+            poster="media/console-dark.jpg"
+            aria-label="The story of the demo in about a minute, without sound"
+          >
+            <source src="media/story.webm" type="video/webm" />
+          </video>
+          <figcaption>
+            From a quiet shift to a repaired satellite. There is no sound; the captions are in the
+            picture.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="shift" aria-labelledby="shift-title">
+        <h2 id="shift-title">Three minutes on shift</h2>
+        <p class="lead">
+          You look after six satellites. Something goes wrong with one of them, and the console has
+          what you need to put it right. A guide inside the demo leads the way.
+        </p>
+
+        <article class="scene">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="media/alarm-dark.jpg" />
+            <img
+              src="media/alarm-light.jpg"
+              alt="Charts of Kestrel 1: the battery charge falls while the battery heater stays on."
+              loading="lazy"
+            />
+          </picture>
+          <div>
+            <h3>An alarm, and every view follows</h3>
+            <p>
+              A battery drains too fast. Select the alarm, and the globe, the charts, the passes and
+              the properties all turn to that satellite.
+            </p>
+            <p class="how">
+              <strong>In the platform:</strong> the selection is the context. A view publishes what
+              is selected in its <em>lookup</em>, and no view knows the others.
+              <a
+                href="https://github.com/accessallow/meridian-platform/blob/main/projects/mission/alarms/src/lib/alarms-view.ts"
+                >The Alarms view</a
+              >
+            </p>
+          </div>
+        </article>
+
+        <article class="scene">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="media/procedure-dark.jpg" />
+            <img
+              src="media/procedure-light.jpg"
+              alt="A running procedure: its steps on the left, and a diagram of the satellite in which a command is on its way to the battery heater."
+              loading="lazy"
+            />
+          </picture>
+          <div>
+            <h3>A repair you can watch, and edit</h3>
+            <p>
+              The procedure waits for a ground station, asks for your decision and sends the
+              command. You see it travel to the heater, and the answer come back.
+            </p>
+            <p class="how">
+              <strong>In the platform:</strong> a procedure is a text file with three editors on one
+              document: steps, diagram and source. Undo, save and the exit prompt come with it.
+              <a
+                href="https://github.com/accessallow/meridian-platform/blob/main/projects/mission/procedures/src/lib/procedures-module.ts"
+                >The procedures module</a
+              >
+            </p>
+          </div>
+        </article>
+
+        <article class="scene">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="media/plugin-dark.jpg" />
+            <img
+              src="media/plugin-light.jpg"
+              alt="The Close Approaches view of the Debris Watch plugin: a table of fragments that pass near the fleet, and a plot of one encounter."
+              loading="lazy"
+            />
+          </picture>
+          <div>
+            <h3>A plugin, without a reload</h3>
+            <p>
+              Install Debris Watch into the running console. A menu, a view and new alarms appear.
+              The plugin is a separate build that lies beside the demo as plain files.
+            </p>
+            <p class="how">
+              <strong>In the platform:</strong> Native Federation shares one Angular between the two
+              builds, and a hash in the catalogue protects what is loaded.
+              <a
+                href="https://github.com/accessallow/meridian-platform/tree/main/projects/mission/plugin-debris"
+                >The plugin</a
+              >
+            </p>
+          </div>
+        </article>
+        <p class="go"><a class="button" href="demo/">Start your shift</a></p>
+      </section>
+
+      <section id="module" aria-labelledby="module-title">
+        <h2 id="module-title">What a module looks like</h2>
+        <p class="lead">
+          Everything in an application comes from modules, and a module is a description of what it
+          adds. This is the plugin from the demo, shortened.
+        </p>
+        <pre
+          tabindex="0"
+          aria-label="The descriptor of the Debris Watch plugin"
+        ><code>export const plugin = <b>defineModule</b>({
+  id: <i>'mc.debris'</i>,
+  displayName: <i>'Debris Watch'</i>,
+  version: <i>'0.1.0'</i>,
+  dependencies: { <i>'meridian.windows'</i>: <i>'^0.1.0'</i>, <i>'mc.model'</i>: <i>'^0.1.0'</i> },
+  services: [
+    <b>service</b>({
+      id: <i>'mc.debris.alarms'</i>,
+      token: AlarmSource, <s>// the alarm log follows every one of these</s>
+      useFactory: ({ injector }) =&gt; injector.get(ApproachWatch),
+    }),
+  ],
+  layer: <b>mergeLayers</b>(
+    { Menu: [<b>submenu</b>(<i>'Debris'</i>, <i>'&amp;Debris'</i>, 450)] },
+    <b>registerViews</b>({
+      id: <i>'mc.debris.approaches'</i>,
+      component: () =&gt; import(<i>'./approaches-view'</i>).then((m) =&gt; m.ApproachesView),
+      mode: <i>'output'</i>, <s>// where it docks</s>
+      displayName: <i>'Close Approaches'</i>,
+    }),
+    <b>registerActions</b>(showApproachAction, nextApproachAction),
+  ),
+});</code></pre>
+        <ul class="facts">
+          <li>
+            <h3>Modules that stay apart</h3>
+            <p>
+              They meet through interfaces and never import each other. The build fails when one
+              does.
+            </p>
+          </li>
+          <li>
+            <h3>Nothing loads early</h3>
+            <p>
+              The code of a view or an action arrives when it is first needed. The 3D globe is not
+              in the first download.
+            </p>
+          </li>
+          <li>
+            <h3>Signals throughout</h3>
+            <p>
+              Zoneless Angular 22. Lookups, menus and preferences are signals, so a plugin's menu
+              appears by itself.
+            </p>
+          </li>
+          <li>
+            <h3>Keyboard and screen reader</h3>
+            <p>
+              Every command has a key or a menu. Automated accessibility checks run on every change,
+              in both themes.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="real-title">
+        <h2 id="real-title">What is real, and what is not</h2>
+        <div class="table">
+          <table>
+            <tbody>
+              <tr>
+                <th scope="row">Orbits, passes, day and night</th>
+                <td>Real calculations, with the SGP4 model that satellite operators use</td>
+              </tr>
+              <tr>
+                <th scope="row">Satellites, stations, debris</th>
+                <td>Invented, with orbits of our own</td>
+              </tr>
+              <tr>
+                <th scope="row">Telemetry, the fault, the answers to commands</th>
+                <td>Simulated in your browser. The same run gives the same values</td>
+              </tr>
+              <tr>
+                <th scope="row">Your data</th>
+                <td>Stays in your browser. There is no server and no tracking</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="read" aria-labelledby="read-title">
+        <h2 id="read-title">Read on</h2>
+        <ul class="books">
+          <li>
+            <a href="guide-atlas/">The Field Guide</a>
+            <p>How to build with the platform, illustrated, on one page.</p>
+          </li>
+          <li>
+            <a href="brain-book/">The Brain Book</a>
+            <p>Learn by taking a sample application apart, with exercises.</p>
+          </li>
+          <li>
+            <a href="adr-atlas/">The Decision Atlas</a>
+            <p>Every design decision: why it was made, and what it costs.</p>
+          </li>
+          <li>
+            <a href="https://github.com/accessallow/meridian-platform/tree/main/docs/guide"
+              >The developer guide</a
+            >
+            <p>From the first run to publishing a plugin.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Built by <a href="https://accessallow.github.io">Pankaj Tiwari</a>.
+        <a href="https://github.com/accessallow/meridian-platform/blob/main/LICENSE">MIT licence</a
+        >. Coastlines from Natural Earth.
+      </p>
+      <p>Not affiliated with Apache NetBeans.</p>
+    </footer>
+  </body>
+</html>

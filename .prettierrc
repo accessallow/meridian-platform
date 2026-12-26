@@ -7,6 +7,12 @@
       "options": {
         "parser": "angular"
       }
+    },
+    {
+      "files": "site/*.html",
+      "options": {
+        "parser": "html"
+      }
     }
   ]
 }

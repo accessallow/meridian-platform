@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4310;
-/** Mission Control's production build, served from a sub-folder (e2e/mission, ADR 030). */
-const MISSION_URL = 'http://localhost:4312/some/path/';
+/** The public website, with Mission Control's production build in it (e2e/mission, ADR 030). */
+const MISSION_URL = 'http://localhost:4312/meridian-platform/demo/';
 const isCI = !!process.env['CI'];
 
 /**
@@ -55,8 +55,7 @@ export default defineConfig({
     },
     {
       // Always rebuilt, so that the tests never pass against an old build.
-      command:
-        'node tools/static-server.mjs --project mission-control --base /some/path/ --port 4312 --build',
+      command: 'node tools/static-server.mjs --site --base /meridian-platform/ --port 4312 --build',
       url: MISSION_URL,
       reuseExistingServer: !isCI,
       timeout: 300_000,

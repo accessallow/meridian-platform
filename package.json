@@ -36,6 +36,8 @@
     "e2e:install": "playwright install chromium",
     "ci": "node tools/ci.mjs",
     "plugins": "node tools/plugin-server.mjs",
+    "site": "node tools/site.mjs",
+    "site:serve": "node tools/static-server.mjs --site --base /meridian-platform/ --port 4332",
     "site:mission": "node tools/static-server.mjs --project mission-control --base /demo/ --port 4331"
   },
   "dependencies": {
