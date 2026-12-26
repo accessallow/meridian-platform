@@ -1,0 +1,171 @@
+:host {
+  --done: var(--mp-color-flow-done, var(--mp-color-accent));
+  display: block;
+  block-size: 100%;
+  container-type: inline-size;
+}
+.flow {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 2.7fr);
+  block-size: 100%;
+}
+.sequence {
+  overflow: auto;
+  padding: 0 var(--mp-space-3);
+  border-inline-end: 1px solid var(--mp-color-border);
+}
+.sequence:focus-visible {
+  outline: 2px solid var(--mp-color-focus);
+  outline-offset: -2px;
+}
+header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding-block: var(--mp-space-3);
+  background: var(--mp-color-surface);
+}
+h2 {
+  margin: 0;
+  font-size: 1.15em;
+}
+.status {
+  margin: var(--mp-space-1) 0 0;
+  color: var(--mp-color-text-muted);
+}
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The step under way has the colour of what it moves. */
+li {
+  --now: var(--mp-color-flow-telemetry, var(--mp-color-accent));
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: var(--mp-space-3);
+  padding-block-end: var(--mp-space-3);
+  scroll-margin-block: 72px 24px;
+}
+li.send {
+  --now: var(--mp-color-flow-command, var(--mp-color-accent));
+}
+li.confirm,
+li.note {
+  --now: var(--mp-color-flow-operator, var(--mp-color-accent));
+}
+li.wait {
+  --now: var(--mp-color-flow-power, var(--mp-color-warning));
+}
+li.failed {
+  --now: var(--mp-color-danger);
+}
+/* The line to the next step */
+li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 30px 0;
+  inset-inline-start: 14px;
+  inline-size: 2px;
+  background: var(--mp-color-border);
+}
+li.done:not(:last-child)::before {
+  background: var(--done);
+}
+.disc {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  box-sizing: border-box;
+  color: var(--mp-color-text-muted);
+  background: var(--mp-color-background);
+  border: 1.5px solid var(--mp-color-control-border);
+  border-radius: 50%;
+}
+.done .disc {
+  color: var(--mp-color-surface);
+  background: var(--done);
+  border-color: var(--done);
+}
+.running .disc,
+.failed .disc {
+  color: var(--mp-color-surface);
+  background: var(--now);
+  border-color: var(--now);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--now) 25%, transparent);
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+.kind {
+  font-weight: 600;
+}
+.kind::first-letter {
+  text-transform: uppercase;
+}
+.running .kind,
+.failed .kind {
+  color: var(--now);
+}
+.outcome {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.what {
+  color: var(--mp-color-text-muted);
+}
+.running .what,
+.failed .what {
+  color: var(--mp-color-text);
+}
+.until {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mp-space-2);
+}
+.bar {
+  block-size: 5px;
+  margin-block-start: var(--mp-space-1);
+  overflow: hidden;
+  background: var(--mp-color-border);
+  border-radius: 3px;
+}
+.bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--now);
+}
+
+.plant {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: var(--mp-space-2);
+}
+mc-plant-mimic {
+  flex: 1;
+}
+/* In a narrow editor, the diagram stands above the steps. */
+@container (max-width: 620px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .plant {
+    order: -1;
+    max-block-size: 60cqi;
+  }
+}

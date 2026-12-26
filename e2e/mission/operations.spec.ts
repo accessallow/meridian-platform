@@ -70,14 +70,22 @@ test('a procedure edited in the application repairs the satellite', async ({ pag
   await expect(page.locator('mc-alarm-badge')).toContainText('1 alarm', { timeout: 60_000 });
   await steps.getByLabel('Step 1, what to do').focus();
   await page.keyboard.press('Control+Alt+r');
-  await expect(page.locator('[aria-current="step"]')).toContainText('Wait for contact');
+  // The run comes to the front as a diagram of the satellite.
+  const flow = page.locator('mc-flow-element');
+  await expect(flow.locator('[aria-current="step"]')).toContainText('Contact with a ground');
   const decision = page.getByRole('alertdialog').or(page.getByRole('dialog'));
   await expect(decision).toContainText('Go for a reset', { timeout: 30_000 });
   await decision.getByRole('button', { name: 'Go', exact: true }).click();
+  await expect(flow.locator('.traffic.command')).toBeAttached();
+  await expect(flow.locator('[data-part="heater"]')).toContainText('Off');
   await expect(page.locator('[data-point="thermal.heater"]')).toContainText('Off');
-  await expect(page.getByText('Last run, on Kestrel 1: finished.')).toBeVisible({
-    timeout: 90_000,
+  // The diagram shows each step for a moment, so it is some seconds behind the run.
+  await expect(flow.getByText('Telemetry from Battery: Battery charge')).toBeVisible({
+    timeout: 20_000,
   });
+  await expect(flow.getByText('Finished on Kestrel 1')).toBeVisible({ timeout: 90_000 });
+  await page.getByRole('tab', { name: 'Steps', exact: true }).click();
+  await expect(page.getByText('Last run, on Kestrel 1: finished.')).toBeVisible();
   // The alarms are over. They stay until the operator has acknowledged them.
   await page.getByRole('menuitem', { name: 'Mission' }).click();
   await page.getByRole('menuitem', { name: 'Acknowledge All Alarms' }).click();
@@ -91,6 +99,9 @@ for (const theme of ['light', 'dark'] as const) {
     await tab(page, 'Passes').click();
     await page.getByRole('button', { name: /^K1, Kestrel 1 over Sierra Alta, 06:28/ }).click();
     await openProcedure(page, 'Battery recovery.procedure');
+    expect(await violations(page)).toEqual([]);
+    await tab(page, 'Flow').click();
+    await expect(page.locator('mc-plant-mimic svg')).toBeVisible();
     expect(await violations(page)).toEqual([]);
     await page.getByRole('button', { name: 'Show passes as a table' }).click();
     await page.getByRole('tab', { name: 'Source' }).click();

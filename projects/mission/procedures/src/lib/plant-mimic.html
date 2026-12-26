@@ -1,0 +1,90 @@
+<svg
+  [attr.viewBox]="'0 0 ' + drawing.width + ' ' + drawing.height"
+  role="img"
+  [attr.aria-label]="label()"
+>
+  <rect
+    class="spacecraft"
+    rx="28"
+    [attr.x]="spacecraft.x"
+    [attr.y]="spacecraft.y"
+    [attr.width]="spacecraft.width"
+    [attr.height]="spacecraft.height"
+  />
+  <g transform="translate(188 16)">
+    <path class="satellite" transform="rotate(-40 16 16)" [attr.d]="satelliteIcon" />
+    <text class="title" x="44" y="23">{{ satellite()?.name }}</text>
+  </g>
+
+  <path class="data" [attr.d]="dataLines" />
+  <path class="data" [class.silent]="!station()" [attr.d]="air" />
+  @for (line of power(); track line.id) {
+    <path class="power" [class.off]="!line.on" [attr.d]="line.path" />
+    @if (line.on) {
+      <path class="dots" [class.heat]="line.id === 'heater'" [attr.d]="line.path" />
+    }
+  }
+  @if (traffic()?.path; as way) {
+    <g [class]="'traffic ' + (failed() ? 'failed' : traffic()?.kind)">
+      <path class="way" [attr.d]="way" />
+      <path class="dots" [attr.d]="way" />
+    </g>
+  }
+
+  @for (part of parts(); track part.id) {
+    <g
+      [class]="'part ' + part.tone + ' ' + part.condition + ' ' + part.look"
+      [attr.data-part]="part.id"
+      [attr.transform]="'translate(' + part.x + ' ' + part.y + ')'"
+    >
+      <circle class="halo" [attr.r]="part.r + 6" />
+      <circle class="ring" [attr.r]="part.r - 3" />
+      @if (part.share > 0) {
+        <circle
+          class="share"
+          pathLength="100"
+          transform="rotate(-90)"
+          [attr.r]="part.r - 3"
+          [attr.stroke-dasharray]="part.share * 100 + ' 100'"
+        />
+      }
+      <circle class="disc" [attr.r]="part.r - 11" />
+      <path
+        class="icon"
+        [attr.d]="part.icon"
+        [attr.transform]="'scale(' + (part.id === 'computer' ? 1.6 : 1.1) + ') translate(-12 -12)'"
+      />
+      @if (part.condition !== 'nominal') {
+        <g
+          class="badge"
+          [attr.transform]="'translate(' + part.r * 0.74 + ' ' + -part.r * 0.74 + ')'"
+        >
+          <circle r="12" />
+          <path d="M0-5.5V1M0 5v.2" />
+        </g>
+      }
+      <text
+        class="name"
+        [attr.x]="part.at.x"
+        [attr.y]="part.at.name"
+        [attr.text-anchor]="part.at.anchor"
+      >
+        {{ part.name }}
+      </text>
+      <text
+        class="value"
+        [attr.x]="part.at.x"
+        [attr.y]="part.at.value"
+        [attr.text-anchor]="part.at.anchor"
+      >
+        {{ part.value }}
+      </text>
+    </g>
+  }
+</svg>
+<p class="caption">
+  <span class="now">{{ traffic()?.text ?? 'Nothing is being sent' }}</span>
+  <span class="key command">Command</span>
+  <span class="key telemetry">Telemetry</span>
+  <span class="key power">Power</span>
+</p>

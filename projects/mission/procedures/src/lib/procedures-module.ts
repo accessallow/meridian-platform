@@ -14,7 +14,7 @@ import { Procedures } from '@mc/model';
 import { MissionLog } from './mission-log';
 import { PROCEDURE_EXTENSION, PROCEDURE_MIME_TYPE } from './procedure';
 import { runProcedureAction, sendCommandAction, stopProcedureAction } from './procedure-actions';
-import { ProcedureDesk } from './procedure-desk';
+import { FLOW_ELEMENT, ProcedureDesk } from './procedure-desk';
 import { ProcedureRunner } from './procedure-runner';
 import { PROCEDURES_FOLDER } from './samples';
 
@@ -75,13 +75,22 @@ export const proceduresModule = defineModule({
         (m) => (resource: ResourceObject) => new m.ProcedureFile(resource),
       ),
     ),
-    registerMultiViewElements({
-      id: 'steps',
-      mimeType: PROCEDURE_MIME_TYPE,
-      displayName: 'Steps',
-      position: 100,
-      component: () => import('./steps-element').then((m) => m.StepsElement),
-    }),
+    registerMultiViewElements(
+      {
+        id: 'steps',
+        mimeType: PROCEDURE_MIME_TYPE,
+        displayName: 'Steps',
+        position: 100,
+        component: () => import('./steps-element').then((m) => m.StepsElement),
+      },
+      {
+        id: FLOW_ELEMENT,
+        mimeType: PROCEDURE_MIME_TYPE,
+        displayName: 'Flow',
+        position: 110,
+        component: () => import('./flow-element').then((m) => m.FlowElement),
+      },
+    ),
     registerHighlighters({
       mimeType: PROCEDURE_MIME_TYPE,
       tokenizer: () => import('./highlighter').then((m) => m.tokenize),

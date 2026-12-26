@@ -6,7 +6,12 @@ import { Procedures, Satellite } from '@mc/model';
 import { ProcedureDocument } from './procedure-key';
 import { ProcedureRunner } from './procedure-runner';
 
-/** Opens `file` and runs it on `satellite`, or says what keeps it from running. */
+/** The element of the editor that shows a run: the procedure and the satellite as a mimic diagram. */
+export const FLOW_ELEMENT = 'flow';
+
+/**
+ * Runs `file` on `satellite` and shows the run in its editor, or says what keeps it from running.
+ */
 export async function openAndRun(
   runner: ProcedureRunner,
   dialogs: DialogDisplayer,
@@ -22,6 +27,7 @@ export async function openAndRun(
     );
     return;
   }
+  await file.open({ element: FLOW_ELEMENT });
   await runner.start(file, satellite);
 }
 

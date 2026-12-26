@@ -29,6 +29,8 @@ import {
   MissionClock,
   MissionFocus,
   missionModelModule,
+  Pass,
+  PassPlan,
   Procedures,
   Satellite,
   TelemetryPoint,
@@ -61,7 +63,11 @@ class Mission {
   readonly sent: string[] = [];
   answer: Partial<CommandReply> = {};
 
-  readonly clock = { time: this.time, now: () => this.time() } as unknown as MissionClock;
+  readonly clock = {
+    time: this.time,
+    now: () => this.time(),
+    paused: signal(false),
+  } as unknown as MissionClock;
   readonly telemetry = {
     points,
     updated: this.time,
@@ -86,6 +92,9 @@ class Mission {
       });
     },
   };
+
+  readonly upcoming = signal<readonly Pass[]>([]);
+  readonly plan = { upcoming: this.upcoming } as unknown as PassPlan;
 
   pass(seconds: number): void {
     this.time.update((t) => t + seconds * 1000);
@@ -118,6 +127,7 @@ async function boot(files: Record<string, string> = SAMPLE_PROCEDURES) {
           service({ id: 'test.clock', token: MissionClock, useValue: mission.clock }),
           service({ id: 'test.telemetry', token: TelemetrySource, useValue: mission.telemetry }),
           service({ id: 'test.link', token: CommandLink, useValue: mission.link }),
+          service({ id: 'test.plan', token: PassPlan, useValue: mission.plan }),
           service({ id: 'test.focus', token: MissionFocus, useValue: focus }),
         ],
       }),
@@ -241,6 +251,21 @@ describe('ProcedureRunner', () => {
       '06:01:00  Test finished',
     ]);
     expect(TestBed.inject(NotificationService).notifications()[0]?.title).toBe('Test finished');
+  });
+
+  it('says when the next contact is as soon as the plan knows', async () => {
+    const { ended, mission, runner } = await run('wait contact');
+    await waitsFor(runner, 'Waiting for contact');
+    expect(runner.run()?.period()).toBeNull();
+    mission.pass(10);
+    const start = START + 60_000;
+    mission.upcoming.set([{ satellite, station, start } as unknown as Pass]);
+    await waitsFor(runner, 'South at 06:01:00');
+    expect(runner.run()?.period()).toEqual({ from: START, until: start });
+    mission.station.set(station);
+    await settle();
+    expect(await ended).toBe('done');
+    expect(runner.run()?.period()).toBeNull();
   });
 
   it('ends at a step that does not come out, and says why', async () => {
@@ -422,6 +447,93 @@ describe('the Steps of a procedure', () => {
     await press('OK');
     await done;
     expect(runner.run()).toBeNull();
+  });
+});
+
+describe('the Flow of a procedure', () => {
+  async function start(text: string, prepare: (mission: Mission) => void = () => undefined) {
+    const platform = await boot({ '/p.procedure': text });
+    prepare(platform.mission);
+    await TestBed.inject(WindowManager).restore();
+    const fixture = TestBed.createComponent(Workspace);
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    const file = await platform.fileAt('/p.procedure');
+    await file.open();
+    const until = (check: () => void) =>
+      vi.waitFor(async () => {
+        await fixture.whenStable();
+        check();
+      }, PATIENT);
+    const shown = (selector: string) =>
+      host.querySelector(`mc-flow-element ${selector}`)?.textContent.replace(/\s+/g, ' ').trim();
+    await until(() => {
+      expect(host.querySelector('mc-steps-element li input')).toBeTruthy();
+    });
+    const ended = TestBed.inject(ActionService).perform('mc.procedure.run');
+    await until(() => {
+      expect(shown('h2')).toBe('T');
+    });
+    return { ...platform, ended, file, host, shown, until };
+  }
+
+  it('comes to the front with a run, and shows what the step reads or sends', async () => {
+    const { ended, host, mission, shown, until } = await start(
+      'title T\ncheck power.charge < 60\nwait contact\nsend system.ping\nverify power.charge > 60 within 2 min\n',
+    );
+    expect(host.querySelector('[role="tab"][aria-selected="true"]')).toBeTruthy();
+    // Control goes through the check, although the runner is past it already.
+    await until(() => {
+      expect(shown('[aria-current="step"]')).toContain('Charge: 50 %');
+      expect(shown('.now')).toBe('Latest telemetry from Battery: Charge');
+      expect(host.querySelector('mc-flow-element .active')?.getAttribute('data-part')).toBe(
+        'battery',
+      );
+    });
+    await until(() => {
+      expect(shown('[aria-current="step"]')).toContain('Waiting for contact');
+    });
+    expect(shown('[aria-current="step"] .what')).toBe('Contact with a ground station');
+    expect(shown('.status')).toBe('Running on Sat 1: step 2 of 4');
+    expect(shown('[data-part="station"]')).toContain('No contact');
+    mission.station.set(station);
+    await until(() => {
+      expect(shown('.now')).toBe('Command to Computer: Ping');
+    });
+    expect(shown('[data-part="station"] .name')).toBe('South');
+    await until(() => {
+      expect(shown('[aria-current="step"]')).toContain('T−02:00');
+    });
+    mission.pass(30);
+    await until(() => {
+      expect(shown('[aria-current="step"]')).toContain('T−01:30');
+      expect(host.querySelector<HTMLElement>('.bar span')?.style.inlineSize).toBe('25%');
+    });
+    mission.charge.set(61);
+    await settle();
+    await ended;
+    await until(() => {
+      expect(shown('.status')).toBe('Finished on Sat 1');
+      expect(host.querySelectorAll('mc-flow-element li.done')).toHaveLength(4);
+    });
+    expect(shown('.now')).toBe('Nothing is being sent');
+  });
+
+  it('stays where a run failed, until the steps change', async () => {
+    const { ended, file, host, shown, until } = await start(
+      'title T\nnote a\ncheck power.charge > 60\nnote b\n',
+    );
+    await ended;
+    await until(() => {
+      expect(shown('li.failed')).toContain('Charge: 50 %');
+    });
+    expect(shown('.status')).toBe('Failed on Sat 1');
+    expect(host.querySelector('[data-part].failed')?.getAttribute('data-part')).toBe('battery');
+    expect(host.querySelectorAll('mc-flow-element li.done')).toHaveLength(1);
+    file.setText('title T\nnote a\n');
+    await until(() => {
+      expect(shown('.status')).toBe('Ready to run on Sat 1');
+    });
   });
 });
 

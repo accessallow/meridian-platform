@@ -124,6 +124,12 @@ export class DataObject implements LookupProvider {
   /** Registered with the {@link SavableRegistry} while modified. */
   readonly savable: Savable;
 
+  /**
+   * The element that the editor should show next. The editor takes the request and clears it.
+   * @internal
+   */
+  readonly elementRequest = signal<string | null>(null);
+
   constructor(readonly resource: ResourceObject) {
     this.displayName = computed(() => this.label());
     this.savable = {
@@ -203,9 +209,13 @@ export class DataObject implements LookupProvider {
     if (this.loading) await this.reload();
   }
 
-  /** Opens the file in its MultiView editor, or activates the editor if it is open. */
-  async open(): Promise<void> {
+  /**
+   * Opens the file in its MultiView editor, or activates the editor if it is open. `element` is
+   * the id of the element to show; without it, an open editor stays as it is.
+   */
+  async open(options: { readonly element?: string } = {}): Promise<void> {
     if (!this.windows) return;
+    if (options.element !== undefined) this.elementRequest.set(options.element);
     await this.editors.ready();
     if (this.editor && this.windows.isOpen(this.editor)) {
       this.windows.activate(this.editor, true);

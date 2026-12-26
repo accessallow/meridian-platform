@@ -1,0 +1,55 @@
+<div class="flow">
+  <section class="sequence" tabindex="0" aria-label="Flow of the steps">
+    <header>
+      <h2>{{ data.title() }}</h2>
+      <p class="status" role="status">{{ status() }}</p>
+    </header>
+    <ol aria-label="Steps">
+      @for (row of rows(); track $index) {
+        <li
+          [class]="row.step.kind + ' ' + row.state"
+          [attr.aria-current]="row.state === 'running' ? 'step' : null"
+          [mcReveal]="row.reveal"
+        >
+          <span class="disc">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <path [attr.d]="row.icon" />
+            </svg>
+          </span>
+          <div class="card">
+            <span class="kind">
+              {{ row.step.kind }}
+              @if (row.outcome) {
+                <span class="outcome">{{ row.outcome }}</span>
+              }
+            </span>
+            <span class="what">{{ row.step.problem ?? row.text }}</span>
+            @if (row.value) {
+              <strong>{{ row.value }}</strong>
+            }
+            @if (row.state === 'running' && waiting(); as wait) {
+              <span class="until">
+                <span>{{ wait.text }}</span>
+                <strong>{{ wait.left }}</strong>
+              </span>
+              @if (wait.percent !== null) {
+                <span class="bar" aria-hidden="true"
+                  ><span [style.inline-size.%]="wait.percent"></span
+                ></span>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+  <section class="plant" aria-label="What the steps act on">
+    <mc-plant-mimic
+      [satellite]="satellite()"
+      [traffic]="traffic()"
+      [failed]="current()?.state === 'failed'"
+      [deciding]="deciding()"
+      [paused]="paused()"
+    />
+  </section>
+</div>

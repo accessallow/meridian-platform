@@ -249,6 +249,15 @@ export class MultiViewEditor implements ViewLifecycle {
       this.view.undoRedo.set(loaded?.context.undoRedo ?? null);
     });
     effect(() => {
+      const data = this.dataObject();
+      const element = data?.elementRequest();
+      if (!data || element == null) return;
+      untracked(() => {
+        this.select(element);
+        data.elementRequest.set(null);
+      });
+    });
+    effect(() => {
       if (this.dataObject()?.resource.valid() === false) void this.view.close();
     });
   }

@@ -17,6 +17,7 @@ import {
   formatMissionTime,
   formatValue,
   MissionClock,
+  Pass,
   PassPlan,
   ProcedureProgress,
   RunOutcome,
@@ -30,6 +31,12 @@ import { ProcedureDocument } from './procedure-key';
 /** Where a step of a run is. */
 export type StepState = 'todo' | 'running' | 'done' | 'failed';
 
+/** A period of mission time. */
+export interface Period {
+  readonly from: number;
+  readonly until: number;
+}
+
 /** One run of a procedure on one satellite. */
 export interface ProcedureRun extends ProcedureProgress {
   readonly file: ProcedureDocument;
@@ -39,6 +46,8 @@ export interface ProcedureRun extends ProcedureProgress {
   readonly states: Signal<readonly StepState[]>;
   /** What the running step is waiting for, in words. */
   readonly waiting: Signal<string | null>;
+  /** How long the running step waits, at most or at least, if that is known. */
+  readonly period: Signal<Period | null>;
 }
 
 /** A step that did not come out as the procedure wants: it stops the run. */
@@ -95,8 +104,16 @@ export class ProcedureRunner {
     const states = signal<readonly StepState[]>(steps.map(() => 'todo'));
     const outcome = signal<RunOutcome>('running');
     const waiting = signal<string | null>(null);
+    const period = signal<Period | null>(null, {
+      equal: (a, b) => a?.from === b?.from && a?.until === b?.until,
+    });
     const deciding = signal(false);
-    this.latest.set({ file, satellite, steps, states, outcome, waiting, deciding });
+    this.latest.set({ file, satellite, steps, states, outcome, waiting, period, deciding });
+    let began = 0;
+    const wait = (text: string, until: number | null) => {
+      waiting.set(text);
+      period.set(until === null ? null : { from: began, until });
+    };
     const mark = (index: number, state: StepState) => {
       states.update((all) => all.map((s, i) => (i === index ? state : s)));
     };
@@ -108,6 +125,7 @@ export class ProcedureRunner {
     try {
       for (const [index, step] of steps.entries()) {
         at = index;
+        began = this.now();
         handle.signal.throwIfAborted();
         const text = describeStep(step);
         handle.progress(text, index);
@@ -120,9 +138,10 @@ export class ProcedureRunner {
             deciding.set(false);
           });
         } else if (step.action) {
-          await this.perform(step.action, satellite, waiting, handle.signal);
+          await this.perform(step.action, satellite, wait, handle.signal);
         }
         waiting.set(null);
+        period.set(null);
         mark(index, 'done');
       }
       outcome.set('done');
@@ -132,6 +151,7 @@ export class ProcedureRunner {
       const stopped = isAbortError(error);
       const reason = stopped ? 'Stopped by the operator' : messageOf(error);
       waiting.set(null);
+      period.set(null);
       mark(at, 'failed');
       outcome.set(stopped ? 'stopped' : 'failed');
       this.log.write(`${title} ended at step ${String(at + 1)}: ${reason}`, 'bad');
@@ -146,7 +166,7 @@ export class ProcedureRunner {
   private async perform(
     action: Exclude<StepAction, { kind: 'confirm' }>,
     satellite: Satellite,
-    waiting: { set(text: string | null): void },
+    wait: (text: string, until: number | null) => void,
     abort: AbortSignal,
   ): Promise<void> {
     switch (action.kind) {
@@ -163,11 +183,18 @@ export class ProcedureRunner {
       case 'wait': {
         const { duration } = action;
         if (duration === 'contact') {
-          waiting.set(this.nextContact(satellite));
-          await this.until(() => this.link()?.contact(satellite.id) != null, abort);
+          await this.until(() => {
+            // The plan may know the next pass only a moment later.
+            const next = this.nextContact(satellite);
+            const text = next
+              ? `${next.station.name} at ${formatMissionTime(next.start).slice(11)}`
+              : 'Waiting for contact';
+            wait(text, next?.start ?? null);
+            return this.link()?.contact(satellite.id) != null;
+          }, abort);
         } else {
           const end = this.now() + duration;
-          waiting.set(`Until ${formatMissionTime(end).slice(11)}`);
+          wait(`Until ${formatMissionTime(end).slice(11)}`, end);
           await this.until(() => (this.clock()?.time() ?? 0) >= end, abort);
         }
         return;
@@ -182,7 +209,7 @@ export class ProcedureRunner {
         const { comparison, within } = action;
         const { point } = comparison;
         const end = this.now() + within;
-        waiting.set(`Until ${formatMissionTime(end).slice(11)} at the latest`);
+        wait(`Until ${formatMissionTime(end).slice(11)} at the latest`, end);
         const met = () => holds(comparison, this.value(satellite, point.id));
         await this.until(() => met() || (this.clock()?.time() ?? 0) > end, abort);
         if (!untracked(met)) {
@@ -207,14 +234,11 @@ export class ProcedureRunner {
     this.log.write('Go', 'good');
   }
 
-  private nextContact(satellite: Satellite): string {
-    const next = untracked(() =>
-      this.plan()
-        ?.upcoming()
-        .find((p) => p.satellite.id === satellite.id),
-    );
-    if (!next) return 'Waiting for contact';
-    return `${next.station.name} at ${formatMissionTime(next.start).slice(11)}`;
+  /** Reactive. */
+  private nextContact(satellite: Satellite): Pass | undefined {
+    return this.plan()
+      ?.upcoming()
+      .find((p) => p.satellite.id === satellite.id);
   }
 
   /** Resolves once `met` is true. It reads signals, and is looked at again when they change. */

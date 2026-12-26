@@ -307,6 +307,24 @@ describe('resources', () => {
     savables.unregister(working);
   });
 
+  it('opens a file on the element asked for, also in an open editor', async () => {
+    const note = await find('/docs/todo.note');
+    await note.open({ element: 'source' });
+    const chosen = () =>
+      document.querySelector('mp-multiview-editor [role="tab"][aria-selected="true"]')?.textContent;
+    await until(fixture, () => chosen()?.trim() === 'Source');
+    await note.open({ element: 'preview' });
+    await until(fixture, () => chosen()?.trim() === 'Preview');
+    await note.open();
+    await settle(fixture);
+    expect(chosen()?.trim()).toBe('Preview');
+    // The same request again counts, after the reader went elsewhere.
+    el(document, 'mp-multiview-editor [role="tab"]:last-of-type').click();
+    await until(fixture, () => chosen()?.trim() === 'Source');
+    await note.open({ element: 'preview' });
+    await until(fixture, () => chosen()?.trim() === 'Preview');
+  });
+
   it('opens a MultiView editor with switchable elements, toolbars and undo per element', async () => {
     const note = await find('/docs/todo.note');
     await note.open();
