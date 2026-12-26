@@ -272,6 +272,20 @@ const ADRS = [
     'R',
     'A plugin installs from plain files beside the application, and any module may raise alarms.',
   ],
+  [
+    38,
+    'The flow of a procedure',
+    '2026-12-27',
+    'R',
+    'A running procedure as a live diagram: what moves on the screen is what happens.',
+  ],
+  [
+    39,
+    'The soft globe',
+    '2026-12-27',
+    'R',
+    'Discs, badges, contacts and names that make room for each other, on a pale Earth.',
+  ],
 ];
 // [from, to, kind]: a = amends, i = implements, r = relates to
 const EDGES = [
@@ -327,11 +341,19 @@ const EDGES = [
   [37, 30, 'r'],
   [37, 33, 'r'],
   [37, 36, 'r'],
+  [38, 12, 'a'],
+  [38, 35, 'a'],
+  [38, 31, 'r'],
+  [38, 33, 'r'],
+  [39, 32, 'a'],
+  [39, 13, 'r'],
+  [39, 33, 'r'],
+  [39, 38, 'r'],
 ];
 const VOLS = {
   G: ['Volume I', 'Ground rules', '001–006 · day one, before any code'],
   P: ['Volume II', 'The platform, phase by phase', '007–016 · one sheet per build phase'],
-  R: ['Volume III', 'Revisions', '017–037 · follow-ups after real use'],
+  R: ['Volume III', 'Revisions', '017–039 · follow-ups after real use'],
 };
 
 const pad = (n) => String(n).padStart(3, '0');
@@ -340,7 +362,7 @@ const esc = (s) =>
 
 // ---- Revision map ----
 const X0 = 40,
-  STEP = 1080 / 36,
+  STEP = 1080 / 38,
   BASE = 330;
 const x = (n) => +(X0 + (n - 1) * STEP).toFixed(1);
 const inDeg = {},

@@ -31,6 +31,7 @@ class Host {
 
 describe('CanvasPainter', () => {
   const setTransform = vi.fn();
+  const clearRect = vi.fn();
   let [width, height] = [100, 50];
 
   beforeEach(() => {
@@ -43,6 +44,7 @@ describe('CanvasPainter', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockImplementation(() => height);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
       setTransform,
+      clearRect,
     } as unknown as null);
   });
 
@@ -56,6 +58,16 @@ describe('CanvasPainter', () => {
     await fixture.whenStable();
     expect(painted).toEqual(['red 100x50 on 200x100']);
     expect(setTransform).toHaveBeenLastCalledWith(2, 0, 0, 2, 0, 0);
+  });
+
+  it('covers the last column of pixels on a screen with a fractional scale', async () => {
+    vi.stubGlobal('devicePixelRatio', 1.5);
+    width = 101;
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    expect(painted.at(-1)).toContain('101x50 on 152x75');
+    expect(setTransform).toHaveBeenLastCalledWith(152 / 101, 0, 0, 1.5, 0, 0);
+    expect(clearRect).toHaveBeenLastCalledWith(0, 0, 101, 50);
   });
 
   it('paints again when its size or a signal the painter read changes', async () => {

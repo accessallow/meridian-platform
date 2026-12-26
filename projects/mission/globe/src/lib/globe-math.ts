@@ -35,6 +35,13 @@ export function hiddenByEarth(eye: Vector3, point: Vector3): boolean {
   return nearest > 0 && nearest < 1;
 }
 
+/** A place on the screen, in CSS pixels, and whether the Earth is in front of it. */
+export interface ScreenPoint {
+  readonly x: number;
+  readonly y: number;
+  readonly hidden: boolean;
+}
+
 /** Something on the screen that can be picked, in CSS pixels. */
 export interface PickTarget<T> {
   readonly value: T;

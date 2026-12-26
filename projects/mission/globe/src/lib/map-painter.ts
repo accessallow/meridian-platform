@@ -10,6 +10,7 @@ export type MapContext = Pick<
   | 'fill'
   | 'fillRect'
   | 'fillStyle'
+  | 'globalCompositeOperation'
   | 'lineJoin'
   | 'lineTo'
   | 'lineWidth'
@@ -19,12 +20,16 @@ export type MapContext = Pick<
   | 'strokeStyle'
 >;
 
-/** Paints the equirectangular base map (180° W on the left): sea, grid, land and coasts. */
+/**
+ * Paints the equirectangular base map (180° W on the left): sea, grid, land and coasts. The grid
+ * has a line every `step` degrees.
+ */
 export function paintBaseMap(
   context: MapContext,
   width: number,
   height: number,
   palette: MapPalette,
+  step = 30,
 ): void {
   const x = (longitude: number) => ((longitude + 180) / 360) * width;
   const y = (latitude: number) => ((90 - latitude) / 180) * height;
@@ -32,13 +37,13 @@ export function paintBaseMap(
   context.fillRect(0, 0, width, height);
 
   context.strokeStyle = palette.grid;
-  context.lineWidth = Math.max(1, width / 2048);
+  context.lineWidth = Math.min(2, Math.max(1, width / 2048));
   context.beginPath();
-  for (let longitude = -150; longitude < 180; longitude += 30) {
+  for (let longitude = step - 180; longitude < 180; longitude += step) {
     context.moveTo(x(longitude), 0);
     context.lineTo(x(longitude), height);
   }
-  for (let latitude = -60; latitude < 90; latitude += 30) {
+  for (let latitude = step - 90; latitude < 90; latitude += step) {
     context.moveTo(0, y(latitude));
     context.lineTo(width, y(latitude));
   }
@@ -46,33 +51,65 @@ export function paintBaseMap(
 
   context.fillStyle = palette.land;
   context.beginPath();
-  forEachPoint((lon, lat, first) => {
-    if (first) context.moveTo(x(lon), y(lat));
-    else context.lineTo(x(lon), y(lat));
-  });
+  for (const { points } of outlines()) {
+    points.forEach(([lon, lat], i) => {
+      if (i === 0) context.moveTo(x(lon), y(lat));
+      else context.lineTo(x(lon), y(lat));
+    });
+  }
   context.fill();
 
-  // The outlines are cut along the map's edges; those cuts are not coasts.
+  // Most outlines are cut along the map's edges; those cuts are not coasts.
   context.strokeStyle = palette.coast;
-  context.lineWidth = Math.max(0.75, width / 1600);
+  context.lineWidth = Math.min(2.6, Math.max(0.75, width / 1600));
   context.lineJoin = 'round';
   context.beginPath();
-  let edge = false;
-  forEachPoint((lon, lat, first) => {
-    const onEdge = Math.abs(lon) >= 180 || lat <= -90;
-    if (first || (edge && onEdge)) context.moveTo(x(lon), y(lat));
-    else context.lineTo(x(lon), y(lat));
-    edge = onEdge;
-  });
+  for (const { points, across } of outlines()) {
+    let edge = false;
+    points.forEach(([lon, lat], i) => {
+      const onEdge = !across && (Math.abs(lon) >= 180 || lat <= -90);
+      if (i === 0 || (edge && onEdge)) context.moveTo(x(lon), y(lat));
+      else context.lineTo(x(lon), y(lat));
+      edge = onEdge;
+    });
+  }
   context.stroke();
 }
 
-function forEachPoint(visit: (longitude: number, latitude: number, first: boolean) => void): void {
-  for (const ring of LAND) {
+interface Outline {
+  readonly points: readonly (readonly [longitude: number, latitude: number])[];
+  /** It crosses 180° of longitude, and part of it is beyond the edge of the map. */
+  readonly across: boolean;
+}
+
+/**
+ * The outlines of the land. One that crosses 180° of longitude without being cut there goes on
+ * beyond the edge of the map, and comes a second time, a whole turn away, for its other part.
+ */
+export function outlines(land: readonly (readonly number[])[] = LAND): Outline[] {
+  return land.flatMap((ring): Outline[] => {
+    const points: [number, number][] = [];
+    let turn = 0;
     for (let i = 0; i + 1 < ring.length; i += 2) {
-      visit((ring[i] ?? 0) / 10, (ring[i + 1] ?? 0) / 10, i === 0);
+      const longitude = (ring[i] ?? 0) / 10;
+      const step = i === 0 ? 0 : longitude - (ring[i - 2] ?? 0) / 10;
+      if (Math.abs(step) > 180) turn -= Math.sign(step) * 360;
+      points.push([longitude + turn, (ring[i + 1] ?? 0) / 10]);
     }
-  }
+    const longitudes = points.map(([longitude]) => longitude);
+    const [least, most] = [Math.min(...longitudes), Math.max(...longitudes)];
+    if (most - least >= 360) {
+      // Antarctica goes once around the Earth: it is closed along the South Pole.
+      points.push([most, -90], [least, -90]);
+      return [{ points, across: false }];
+    }
+    if (least >= -180 && most <= 180) return [{ points, across: false }];
+    const other = most > 180 ? -360 : 360;
+    return [
+      { points, across: true },
+      { points: points.map(([lon, lat]): [number, number] => [lon + other, lat]), across: true },
+    ];
+  });
 }
 
 /** Shades the half of an equirectangular map that is in the night. */
@@ -83,6 +120,7 @@ export function paintNight(
   palette: MapPalette,
   sun: GeoPoint,
 ): void {
+  context.globalCompositeOperation = 'multiply';
   context.fillStyle = palette.night;
   context.beginPath();
   // With the Sun over the northern half, the South Pole is dark, and the other way round.
@@ -95,6 +133,7 @@ export function paintNight(
   context.lineTo(width, dark);
   context.closePath();
   context.fill();
+  context.globalCompositeOperation = 'source-over';
 }
 
 /**

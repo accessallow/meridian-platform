@@ -45,12 +45,20 @@ import { SatellitePicker } from './satellite-picker';
       <canvas
         mcGlobe
         #globe="mcGlobe"
+        [marks]="marks"
         tabindex="0"
         role="application"
         aria-label="Globe. Arrow keys turn it, plus and minus zoom. The Fleet view lists the positions."
         [hidden]="failed()"
         (unavailable)="failed.set(true)"
       ></canvas>
+      <canvas #marks class="marks" aria-hidden="true" [hidden]="failed()"></canvas>
+      @if (!failed()) {
+        <ul class="legend">
+          <li><span class="area-key"></span>Can see the satellite</li>
+          <li><span class="contact-key"></span>In contact</li>
+        </ul>
+      }
       @if (failed()) {
         <p>
           The globe needs WebGL, which this browser does not offer. The Ground Track (Window menu)
@@ -80,6 +88,40 @@ import { SatellitePicker } from './satellite-picker';
       flex: 1;
       min-block-size: 0;
       overflow: hidden;
+      background: linear-gradient(var(--mp-color-surface), var(--mp-color-background));
+    }
+    .marks,
+    .legend {
+      pointer-events: none;
+    }
+    .legend {
+      position: absolute;
+      inset-block-end: var(--mp-space-2);
+      inset-inline-end: var(--mp-space-3);
+      display: flex;
+      gap: var(--mp-space-4);
+      margin: 0;
+      padding: 1px var(--mp-space-2);
+      background: color-mix(in srgb, var(--mp-color-background) 80%, transparent);
+      border-radius: var(--mp-radius);
+      font-size: var(--mp-font-size-small);
+      color: var(--mp-color-text-muted);
+      list-style: none;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: var(--mp-space-2);
+    }
+    .area-key {
+      inline-size: 12px;
+      block-size: 12px;
+      border: 1.5px dashed var(--mp-color-accent);
+      border-radius: 50%;
+    }
+    .contact-key {
+      inline-size: 16px;
+      border-block-end: 2px solid var(--mp-color-flow-telemetry);
     }
     canvas {
       position: absolute;

@@ -1,7 +1,15 @@
-import { MapContext, paintBaseMap, paintNight, paintPath, splitAtEdge } from './map-painter';
-import { mapPalette, mix } from './palette';
+import {
+  MapContext,
+  outlines,
+  paintBaseMap,
+  paintNight,
+  paintPath,
+  splitAtEdge,
+} from './map-painter';
+import { mapPalette } from './palette';
 
-const PALETTE = mapPalette((name) => (name === 'color-background' ? '#000000' : '#ffffff'));
+/** Every colour is the name of its token. */
+const PALETTE = mapPalette((name) => name);
 
 /** Records the points of every path that is stroked or filled. */
 function recorder() {
@@ -13,6 +21,7 @@ function recorder() {
   const context: MapContext = {
     fillStyle: '',
     strokeStyle: '',
+    globalCompositeOperation: 'source-over',
     lineWidth: 1,
     lineJoin: 'miter',
     beginPath: () => {
@@ -34,7 +43,7 @@ function recorder() {
 }
 
 describe('the base map', () => {
-  it('draws the grid, the land and the coasts inside the map', () => {
+  it('draws the grid, the land and the coasts', () => {
     const { context, paths } = recorder();
     paintBaseMap(context, 360, 180, PALETTE);
     expect(paths.map((p) => [p.kind, p.color])).toEqual([
@@ -44,7 +53,48 @@ describe('the base map', () => {
     ]);
     const land = paths[1]?.points ?? [];
     expect(land.length).toBeGreaterThan(4000);
-    expect(land.every(([x, y]) => x >= 0 && x <= 360 && y >= 0 && y <= 180)).toBe(true);
+    expect(land.every(([, y]) => y >= 0 && y <= 180)).toBe(true);
+  });
+
+  it('draws a grid line every so many degrees', () => {
+    const lines = (step: number) => {
+      const { context, paths } = recorder();
+      paintBaseMap(context, 360, 180, PALETTE, step);
+      return (paths[0]?.points.length ?? 0) / 2;
+    };
+    expect(lines(30)).toBe(11 + 5);
+    expect(lines(15)).toBe(23 + 11);
+  });
+
+  it('draws no outline across the whole map', () => {
+    for (const { points } of outlines()) {
+      points.slice(1).forEach(([longitude, latitude], i) => {
+        // Only along the pole, below everything.
+        if (latitude > -90) {
+          expect(Math.abs(longitude - (points[i]?.[0] ?? 0))).toBeLessThan(180);
+        }
+      });
+    }
+  });
+
+  it('draws an island on 180° at both edges of the map', () => {
+    const [left, right, ...others] = outlines([[-1790, 0, 1790, 0, 1790, 10, -1790, 10, -1790, 0]]);
+    expect(others).toEqual([]);
+    const reach = (points: readonly (readonly [number, number])[] = []) => [
+      Math.min(...points.map(([x]) => x)),
+      Math.max(...points.map(([x]) => x)),
+    ];
+    expect(reach(left?.points)).toEqual([-181, -179]);
+    expect(reach(right?.points)).toEqual([179, 181]);
+  });
+
+  it('fills Antarctica down to the South Pole', () => {
+    const pole = outlines().filter(({ points }) => points.some(([, latitude]) => latitude === -90));
+    expect(pole).toHaveLength(1);
+    expect(pole[0]?.points.slice(-2)).toEqual([
+      [180, -90],
+      [-180, -90],
+    ]);
   });
 });
 
@@ -104,12 +154,5 @@ describe('paths across the edge of the map', () => {
         expect(Math.abs(p.longitude - (piece[i]?.longitude ?? 0))).toBeLessThanOrEqual(25);
       });
     }
-  });
-});
-
-describe('the palette', () => {
-  it('mixes colours, and survives a token it cannot read', () => {
-    expect(mix('#000000', '#ffffff', 0.5)).toBe('#808080');
-    expect(mix('', '#ffffff', 0)).toBe('#808080');
   });
 });

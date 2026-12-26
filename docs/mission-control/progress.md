@@ -118,3 +118,18 @@ committed.
 - Debris is not drawn on the globe or the map.
 - The fleet report, the optional second plugin of the plan, was not built.
 - Orbits are taken as exact. Real screening works with uncertainties.
+
+## Between M5 and M6: two redesigns
+
+- [x] The Flow view: a running procedure as a live diagram of the satellite (ADR 038)
+- [x] The soft globe: discs, alarm badges, contacts and names that do not cover each other (ADR 039)
+- [x] Fixed: thin bands around the Earth from outlines that cross 180°, and open sea at the South Pole
+- [x] The Ground Track zooms and moves: wheel, drag, keys and buttons
+- [x] Fixed: lines that piled up at the edge of a canvas on a screen with a fractional scale
+      (`CanvasPainter` in `@meridian/ui`)
+- [x] The platform: `DataObject.open({ element })`
+
+**Known limitations**
+
+- The Flow view knows the simulated satellites' telemetry points by id.
+- The Ground Track has no alarm badges, and its names can still cover each other.

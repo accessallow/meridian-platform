@@ -5,15 +5,20 @@ import {
   effect,
   ElementRef,
   inject,
+  input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
+import { GlobeMarks } from './globe-marks';
 import { GlobeScene } from './globe-scene';
 import { GlobeRequests, MissionScene } from './mission-scene';
-import { paletteOf } from './palette';
+import { MapPalette, paletteOf } from './palette';
 
 const TURN_STEP = Math.PI / 24;
 const ZOOM_STEP = 0.85;
+/** How often the dots of a contact move while nothing else does, in milliseconds. */
+const DOTS_MS = 33;
 /** A pointer that moved further than this, in pixels, was dragging the globe. */
 const CLICK_TOLERANCE = 4;
 
@@ -31,12 +36,17 @@ const CLICK_TOLERANCE = 4;
   },
 })
 export class GlobeCanvas {
+  /** The canvas over this one, for satellites, stations and names. */
+  readonly marks = input.required<HTMLCanvasElement>();
   /** WebGL is not available, so there is no globe. */
   readonly unavailable = output();
   private readonly canvas = inject<ElementRef<HTMLCanvasElement>>(ElementRef).nativeElement;
   private readonly mission = inject(MissionScene);
   private readonly requests = inject(GlobeRequests);
   private readonly scene = signal<GlobeScene | null>(null);
+  /** What the canvas above draws with; a change of status alone is drawn there only. */
+  private palette: MapPalette | null = null;
+  private marksDirty = true;
   private pressed = { x: 0, y: 0 };
 
   constructor() {
@@ -68,15 +78,42 @@ export class GlobeCanvas {
         stations: this.mission.stations(),
         focused: this.mission.focused(),
       };
-      this.scene()?.update(content, paletteOf(this.canvas));
+      this.palette = paletteOf(this.canvas);
+      this.scene()?.update(content, this.palette);
+    });
+
+    effect(() => {
+      this.mission.status();
+      this.marksDirty = true;
     });
 
     effect((onCleanup) => {
       const [scene, clock] = [this.scene(), this.mission.clock()];
       if (!scene || !clock || !this.mission.showing()) return;
-      let frame = 0;
+      const marks = new GlobeMarks(this.marks());
+      const font = getComputedStyle(this.canvas).fontFamily;
+      let [frame, painted] = [0, 0];
       const draw = () => {
-        scene.render(clock.now());
+        const [time, now] = [clock.now(), performance.now()];
+        const status = untracked(this.mission.status);
+        const dots = now - painted > DOTS_MS && status.some((s) => s.station) && this.animate();
+        if ((scene.render(time) || this.marksDirty || dots) && this.palette) {
+          this.marksDirty = false;
+          painted = now;
+          marks.paint({
+            width: this.canvas.clientWidth,
+            height: this.canvas.clientHeight,
+            palette: this.palette,
+            font,
+            satellites: scene.satellites(),
+            stations: scene.stations(),
+            status,
+            focused: untracked(this.mission.focused),
+            focusState: scene.focusState(time),
+            project: (point) => scene.project(point),
+            now: this.animate() ? now : 0,
+          });
+        }
         frame = requestAnimationFrame(draw);
       };
       frame = requestAnimationFrame(draw);

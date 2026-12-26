@@ -13,7 +13,7 @@ const marker = (page: Page, name: string) =>
 const picker = (page: Page, view: string) =>
   page.locator(view).getByRole('combobox', { name: 'Satellite' });
 const payloadField = (page: Page) => page.locator('mp-property-sheet').getByLabel('Payload');
-const globe = (page: Page) => page.locator('mc-globe-view canvas');
+const globe = (page: Page) => page.locator('mc-globe-view canvas[role="application"]');
 
 async function start(page: Page): Promise<void> {
   await page.goto('./');
@@ -58,6 +58,44 @@ test('a satellite can be picked on the globe itself', async ({ page }) => {
   await expectEverywhere(page, 'Kestrel 1', KESTREL);
   await globe(page).click();
   await expectEverywhere(page, 'Heron 1', HERON);
+});
+
+test('the ground track zooms with Ctrl and the wheel, and moves', async ({ page }) => {
+  await start(page);
+  await page.keyboard.press('Control+Shift+Space');
+  const map = page.locator('mc-ground-track .map');
+  const station = (name: string) => map.locator('.station', { hasText: name });
+  const place = async (name: string) => {
+    const box = await station(name).boundingBox();
+    if (!box) throw new Error(`${name} is not on the map`);
+    return box;
+  };
+  const before = await place('Ghat Ridge');
+  await page.mouse.move(before.x, before.y);
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  // What is under the pointer stays there: within the pixel that the browser rounds to, magnified.
+  await expect(station('Sierra Alta')).toHaveCount(0);
+  const after = await place('Ghat Ridge');
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(8);
+  expect(await page.evaluate(() => window.visualViewport?.scale)).toBe(1);
+
+  await page.mouse.down();
+  await page.mouse.move(before.x - 60, before.y + 20, { steps: 4 });
+  await page.mouse.up();
+  expect((await place('Ghat Ridge')).x - after.x).toBeCloseTo(-60, 0);
+  // A satellite chosen elsewhere is brought into view.
+  await row(page, 'Heron 2').click();
+  await expect(marker(page, 'Heron 2')).toBeVisible();
+
+  await map.focus();
+  await page.keyboard.press('0');
+  await expect(station('Sierra Alta').locator('.name')).toBeVisible();
+  await page.keyboard.press('+');
+  expect((await place('Ghat Ridge')).x).not.toBeCloseTo(before.x, 0);
+  await page.getByRole('button', { name: 'Show the whole map' }).click();
+  expect((await place('Ghat Ridge')).x).toBeCloseTo(before.x, 0);
 });
 
 test('the mission clock starts at a fixed time and can pause', async ({ page }) => {

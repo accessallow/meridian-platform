@@ -334,6 +334,7 @@ await data?.open();
 
 - One `ResourceObject` per path (compare with `===`). One `DataObject` per resource, shared by
   every element of its editor. Create DataObjects in an injection context (factories are).
+- `data.open({ element: 'form' })` opens a file on one of its elements (ADR 038).
 - Factories and elements apply along the MIME chain (`text/x-a+json` → `application/json` →
   `text/plain`), so text types get the built-in Source element.
 - `Savable` is in a DataObject's lookup only while it is modified. Save and Save All, the close
@@ -414,7 +415,7 @@ layer: mergeLayers(
 - Read the repository with `lookupSignal(CustomerRepository)`, never by injecting a class, so
   views follow when another module supersedes it.
 
-## Mission Control (ADR 030–037)
+## Mission Control (ADR 030–039)
 
 - Its modules depend only on platform libraries, `@mc/model` and `@mc/orbit`, and meet through
   capabilities, Lookup and registry folders such as `Mission/Satellite/Actions`.
@@ -430,6 +431,11 @@ layer: mergeLayers(
   them when no station is in contact, and write them to the Command Log.
 - A procedure is its text: an editor changes lines of it and never keeps a model of its own. A new
   kind of step belongs in `procedure.ts` (parser), the runner, the highlighter and ADR 035.
+- The Flow view draws the satellite from `plant.ts`: describe equipment there, as data. What moves in it
+  must be what happens (ADR 038).
+- On the globe, what is in space belongs in `GlobeScene` (WebGL), and marks and names in `GlobeMarks`
+  (a flat canvas above it). Colours are `color-map-*` and `color-flow-*` tokens in `@mc/branding` (ADR 039).
+  The part of the Ground Track on show is a `MapWindow`.
 - Show telemetry with `formatValue`, which knows the operator's unit, and read `limits` where they are
   used: they are live, so do not copy a `TelemetryPoint`.
 - The Guide (`projects/mission/app/src/app/guide/`) follows the state of the mission. When a change

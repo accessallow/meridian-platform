@@ -1,5 +1,4 @@
 import {
-  BackSide,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
@@ -9,11 +8,10 @@ import {
   LineLoop,
   Mesh,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
   ShaderMaterial,
   SphereGeometry,
-  Sprite,
-  SpriteMaterial,
   SRGBColorSpace,
   Vector3 as ThreeVector,
   WebGLRenderer,
@@ -24,17 +22,19 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { GroundStation, Satellite } from '@mc/model';
 import {
-  circleAround,
   coverageAngle,
   earthRotation,
   orbitOf,
+  OrbitState,
   subsolarPoint,
   Vector3,
 } from '@mc/orbit';
+import { COVERAGE_ELEVATION } from './globe-marks';
 import {
   directionOf,
   hiddenByEarth,
   nearestTarget,
+  ScreenPoint,
   toGlobe,
   turnBetween,
   visibleStep,
@@ -47,6 +47,10 @@ const ORBIT_POINTS = 180;
 const TEXTURE_WIDTH = 4096;
 const DISTANCE = { min: 1.4, start: 3.4, max: 8 };
 const TURN_MS = 600;
+/** How far the glow reaches, in radii of the Earth. */
+const AIR = 1.5;
+/** The coverage of nothing: no direction is that near to another. */
+const NOWHERE = 2;
 
 const EARTH_VERTEX = `
   varying vec2 vUv;
@@ -57,32 +61,47 @@ const EARTH_VERTEX = `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
-/** The map, darker on the night side with a soft edge between. */
+/**
+ * The map with a soft night, a soft edge, and a tint on the area that can see the satellite in
+ * focus. The Earth has radius 1, so the normal is also the position.
+ */
 const EARTH_FRAGMENT = `
   uniform sampler2D map;
   uniform vec3 sun;
+  uniform vec3 night;
+  uniform vec3 focus;
+  uniform vec3 below;
+  uniform float reach;
   varying vec2 vUv;
   varying vec3 vNormal;
   void main() {
-    vec4 color = texture2D(map, vUv);
-    float day = smoothstep(-0.12, 0.12, dot(normalize(vNormal), sun));
-    gl_FragColor = vec4(color.rgb * mix(0.3, 1.0, day), 1.0);
+    vec3 n = normalize(vNormal);
+    vec3 color = texture2D(map, vUv).rgb;
+    color = mix(color, focus, 0.12 * smoothstep(reach - 0.001, reach + 0.001, dot(n, below)));
+    color *= mix(night, vec3(1.0), smoothstep(-0.16, 0.22, dot(n, sun)));
+    float face = dot(n, normalize(cameraPosition - n));
+    color *= mix(mix(vec3(1.0), night, 0.6), vec3(1.0), smoothstep(0.0, 0.75, face));
+    gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
   }
 `;
 const HALO_VERTEX = `
-  varying vec3 vNormal;
+  varying vec2 vPlace;
   void main() {
-    vNormal = normalize(normalMatrix * normal);
+    vPlace = position.xy;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
+/** A glow around the Earth, stronger on the side of the Sun. */
 const HALO_FRAGMENT = `
   uniform vec3 color;
-  varying vec3 vNormal;
+  uniform vec3 sun;
+  varying vec2 vPlace;
   void main() {
-    float strength = pow(clamp(-vNormal.z * 1.6, 0.0, 1.0), 2.5);
-    gl_FragColor = vec4(color, strength * 0.55);
+    float radius = length(vPlace);
+    float day = smoothstep(-0.55, 0.75, dot(vPlace / max(radius, 0.001), sun.xy));
+    float strength = exp(-max(radius - 1.0, 0.0) * 17.0) * (0.16 + 0.36 * day);
+    gl_FragColor = vec4(color, strength);
     #include <colorspace_fragment>
   }
 `;
@@ -96,15 +115,20 @@ export interface GlobeContent {
 
 interface SatelliteModel {
   readonly satellite: Satellite;
-  readonly dot: Sprite;
-  readonly label: Sprite;
+  /** Where it is, or `null` where its orbit does not say. */
+  at: Vector3 | null;
   readonly path: LineLoop<BufferGeometry, LineBasicMaterial>;
   /** The mission time the path was computed for. */
   pathTime: number;
 }
 
+/** Something of the fleet and where it is on the screen. */
+interface Placed {
+  readonly at: ScreenPoint;
+}
+
 /**
- * The globe, drawn with WebGL. The frame turns with the Earth, so stations stand still and the
+ * The Earth and the orbits, drawn with WebGL. {@link GlobeMarks} draws the rest over it. The frame turns with the Earth, so stations stand still and the
  * orbits, which do not turn, sweep over them. The constructor throws if WebGL is not available.
  */
 export class GlobeScene {
@@ -113,16 +137,12 @@ export class GlobeScene {
   private readonly camera = new PerspectiveCamera(40, 1, 0.05, 50);
   private readonly controls: OrbitControls;
   private readonly earth: Mesh<SphereGeometry, ShaderMaterial>;
-  private readonly halo: Mesh<SphereGeometry, ShaderMaterial>;
+  private readonly halo: Mesh<PlaneGeometry, ShaderMaterial>;
   /** Holds what does not turn with the Earth. */
   private readonly orbits = new Group();
-  private readonly surface = new Group();
-  /** Names are drawn over the Earth, so each is shown only while its mark is in view. */
-  private labels: { readonly label: Sprite; readonly mark: Sprite }[] = [];
-  private readonly coverage = new Line2(new LineGeometry(), new LineMaterial({ linewidth: 1.5 }));
   private readonly focusedPath = new Line2(
     new LineGeometry(),
-    new LineMaterial({ linewidth: 2.5 }),
+    new LineMaterial({ linewidth: 2.2 }),
   );
   private models: SatelliteModel[] = [];
   private content: GlobeContent = { satellites: [], stations: [], focused: null };
@@ -136,31 +156,37 @@ export class GlobeScene {
   private lastTime = Number.NaN;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true });
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    this.renderer.setClearColor(0, 0);
     this.earth = new Mesh(
       new SphereGeometry(1, 96, 64),
       new ShaderMaterial({
         vertexShader: EARTH_VERTEX,
         fragmentShader: EARTH_FRAGMENT,
-        uniforms: { map: { value: null }, sun: { value: new ThreeVector(1, 0, 0) } },
+        uniforms: {
+          map: { value: null },
+          sun: { value: new ThreeVector(1, 0, 0) },
+          night: { value: new Color() },
+          focus: { value: new Color() },
+          below: { value: new ThreeVector(1, 0, 0) },
+          reach: { value: NOWHERE },
+        },
       }),
     );
     // Three.js spheres have their poles on y; here z points north.
     this.earth.rotation.x = Math.PI / 2;
     this.halo = new Mesh(
-      new SphereGeometry(1.09, 64, 48),
+      new PlaneGeometry(2 * AIR, 2 * AIR),
       new ShaderMaterial({
         vertexShader: HALO_VERTEX,
         fragmentShader: HALO_FRAGMENT,
-        uniforms: { color: { value: new Color() } },
-        side: BackSide,
+        uniforms: { color: { value: new Color() }, sun: { value: new ThreeVector(1, 0, 0) } },
         transparent: true,
         depthWrite: false,
       }),
     );
     this.orbits.add(this.focusedPath);
-    this.surface.add(this.coverage);
-    this.scene.add(this.earth, this.halo, this.orbits, this.surface);
+    this.scene.add(this.earth, this.halo, this.orbits);
 
     this.camera.up.set(0, 0, 1);
     this.lookFrom(0.35, 0.45, DISTANCE.start);
@@ -200,42 +226,61 @@ export class GlobeScene {
     if (recolour) this.paint(palette);
     if (rebuild) this.build(palette);
     if (!refocus) return;
-    this.markFocus(palette);
+    this.markFocus();
     this.dirty = true;
   }
 
-  /** Draws the scene at mission time `time`, unless nothing has visibly changed. */
-  render(time: number): void {
+  /**
+   * Draws the scene at mission time `time`, unless nothing has visibly changed. Returns whether it
+   * did.
+   */
+  render(time: number): boolean {
     this.advanceTurn();
     const { fov, position } = this.camera;
     const step = visibleStep(this.canvas.clientHeight, fov, position.length());
-    if (!this.dirty && Math.abs(time - this.lastTime) < step) return;
+    if (!this.dirty && Math.abs(time - this.lastTime) < step) return false;
     this.dirty = false;
     this.lastTime = time;
     const sun = directionOf(subsolarPoint(time));
-    (this.earth.material.uniforms['sun']?.value as ThreeVector).set(sun.x, sun.y, sun.z);
+    vector(this.earth, 'sun').set(sun.x, sun.y, sun.z);
     this.orbits.rotation.z = -earthRotation(time);
     for (const model of this.models) this.place(model, time);
     this.placeCoverage(time);
-    for (const { label, mark } of this.labels) {
-      label.visible = mark.visible && !hiddenByEarth(this.camera.position, mark.position);
-    }
+    this.placeHalo(sun);
     this.renderer.render(this.scene, this.camera);
+    return true;
+  }
+
+  /** The satellites as last drawn. */
+  satellites(): (Placed & { readonly satellite: Satellite })[] {
+    return this.models.flatMap(({ satellite, at }) =>
+      at ? [{ satellite, at: this.project(at) }] : [],
+    );
+  }
+
+  /** The ground stations as last drawn. */
+  stations(): (Placed & { readonly station: GroundStation })[] {
+    return this.content.stations.map((station) => ({
+      station,
+      at: this.project(directionOf(station, 1.002)),
+    }));
+  }
+
+  /** Where a point in globe units is on the canvas. */
+  project(point: Vector3): ScreenPoint {
+    const p = new ThreeVector(point.x, point.y, point.z).project(this.camera);
+    return {
+      x: ((p.x + 1) / 2) * this.canvas.clientWidth,
+      y: ((1 - p.y) / 2) * this.canvas.clientHeight,
+      hidden: hiddenByEarth(this.camera.position, point),
+    };
   }
 
   /** The satellite drawn at a point of the canvas, in CSS pixels, if there is one. */
   satelliteAt(x: number, y: number): Satellite | null {
-    const { clientWidth, clientHeight } = this.canvas;
-    const targets = this.models
-      .filter((m) => m.dot.visible && !hiddenByEarth(this.camera.position, m.dot.position))
-      .map((m) => {
-        const p = m.dot.position.clone().project(this.camera);
-        return {
-          value: m.satellite,
-          x: ((p.x + 1) / 2) * clientWidth,
-          y: ((1 - p.y) / 2) * clientHeight,
-        };
-      });
+    const targets = this.satellites()
+      .filter(({ at }) => !at.hidden)
+      .map(({ satellite, at }) => ({ value: satellite, x: at.x, y: at.y }));
     return nearestTarget(targets, x, y);
   }
 
@@ -273,7 +318,7 @@ export class GlobeScene {
   dispose(): void {
     this.controls.dispose();
     this.clear();
-    for (const mesh of [this.earth, this.halo, this.coverage, this.focusedPath]) {
+    for (const mesh of [this.earth, this.halo, this.focusedPath]) {
       mesh.geometry.dispose();
       mesh.material.dispose();
     }
@@ -281,9 +326,14 @@ export class GlobeScene {
     this.renderer.dispose();
   }
 
-  private focusPosition(time: number): ThreeVector | null {
+  /** The state of the satellite in focus at `time`. */
+  focusState(time: number): OrbitState | null {
     const { focused } = this.content;
-    const state = focused ? orbitOf(focused).stateAt(time) : null;
+    return focused ? orbitOf(focused).stateAt(time) : null;
+  }
+
+  private focusPosition(time: number): ThreeVector | null {
+    const state = this.focusState(time);
     if (!state) return null;
     const { x, y, z } = toGlobe(state.fixed);
     return new ThreeVector(x, y, z);
@@ -319,92 +369,53 @@ export class GlobeScene {
     image.width = Math.min(TEXTURE_WIDTH, this.renderer.capabilities.maxTextureSize);
     image.height = image.width / 2;
     const context = image.getContext('2d');
-    if (context) paintBaseMap(context, image.width, image.height, palette);
+    if (context) paintBaseMap(context, image.width, image.height, palette, 15);
     const texture = new CanvasTexture(image);
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     const map = this.earth.material.uniforms['map'];
     (map?.value as CanvasTexture | null)?.dispose();
     if (map) map.value = texture;
-    (this.halo.material.uniforms['color']?.value as Color).set(palette.satellite);
-    this.renderer.setClearColor(palette.space);
+    color(this.halo, 'color').set(palette.air);
+    color(this.earth, 'night').set(palette.night);
+    color(this.earth, 'focus').set(palette.focus);
+    this.focusedPath.material.color.set(palette.focus);
   }
 
   private clear(): void {
-    for (const group of [this.orbits, this.surface]) {
-      for (const child of [...group.children]) {
-        if (child === this.focusedPath || child === this.coverage) continue;
-        group.remove(child);
-        if (child instanceof Sprite) disposeSprite(child as Sprite);
-        else if (child instanceof LineLoop) {
-          (child.geometry as BufferGeometry).dispose();
-          (child.material as LineBasicMaterial).dispose();
-        }
-      }
+    for (const { path } of this.models) {
+      this.orbits.remove(path);
+      path.geometry.dispose();
+      path.material.dispose();
     }
     this.models = [];
-    this.labels = [];
   }
 
   private build(palette: MapPalette): void {
     this.clear();
-    const { satellites, stations } = this.content;
-    for (const station of stations) {
-      const at = directionOf(station, 1.004);
-      const mark = this.dot(palette.station, palette.space, 7, true);
-      const label = this.label(station.name, palette.station, palette.space, 11);
-      for (const sprite of [mark, label]) {
-        sprite.position.set(at.x, at.y, at.z);
-        this.surface.add(sprite);
-      }
-      this.labels.push({ label, mark });
-    }
-    this.models = satellites.map((satellite) => {
+    this.models = this.content.satellites.map((satellite) => {
       const path = new LineLoop(
         new BufferGeometry(),
-        new LineBasicMaterial({ color: palette.satellite, transparent: true, opacity: 0.45 }),
+        new LineBasicMaterial({ color: palette.focus, transparent: true, opacity: 0.4 }),
       );
-      const dot = this.dot(palette.satellite, palette.space, 11, false);
-      const label = this.label(satellite.name, palette.text, palette.space, 12);
       this.orbits.add(path);
-      this.surface.add(dot, label);
-      return { satellite, dot, label, path, pathTime: Number.NaN };
+      return { satellite, at: null, path, pathTime: Number.NaN };
     });
   }
 
-  private markFocus(palette: MapPalette): void {
-    const stations = this.labels.slice(0, this.content.stations.length);
+  private markFocus(): void {
     for (const model of this.models) {
-      const focused = model.satellite === this.content.focused;
-      this.surface.remove(model.dot, model.label);
-      disposeSprite(model.dot);
-      disposeSprite(model.label);
-      const dot = this.dot(
-        focused ? palette.focus : palette.satellite,
-        palette.space,
-        focused ? 15 : 11,
-        false,
-      );
-      const label = this.label(model.satellite.name, palette.text, palette.space, 12, focused);
-      Object.assign(model, { dot, label, pathTime: Number.NaN });
-      model.path.visible = !focused;
-      this.surface.add(dot, label);
+      model.path.visible = model.satellite !== this.content.focused;
+      model.pathTime = Number.NaN;
     }
-    this.labels = [...stations, ...this.models.map(({ label, dot }) => ({ label, mark: dot }))];
-    for (const line of [this.coverage, this.focusedPath]) {
-      line.material.color.set(palette.focus);
-      line.visible = this.content.focused !== null;
-    }
+    this.focusedPath.visible = this.content.focused !== null;
   }
 
   private place(model: SatelliteModel, time: number): void {
     const orbit = orbitOf(model.satellite);
     const state = orbit.stateAt(time);
-    model.dot.visible = state !== null;
+    model.at = state && toGlobe(state.fixed);
     if (!state) return;
-    const at = toGlobe(state.fixed);
-    model.dot.position.set(at.x, at.y, at.z);
-    model.label.position.copy(model.dot.position);
     const period = orbit.period * MINUTE;
     if (Math.abs(time - model.pathTime) < period) return;
     // One revolution seen from outside; it barely changes, so it is computed once in a while.
@@ -418,95 +429,35 @@ export class GlobeScene {
   }
 
   private placeCoverage(time: number): void {
-    const { focused } = this.content;
-    const state = focused ? orbitOf(focused).stateAt(time) : null;
+    const state = this.focusState(time);
+    const reach = this.earth.material.uniforms['reach'];
+    if (!reach) return;
+    reach.value = NOWHERE;
     if (!state) return;
-    const ring = circleAround(state, coverageAngle(state.altitude, 5));
-    setLine(
-      this.coverage,
-      ring.map((p) => directionOf(p, 1.003)),
-      false,
-    );
+    const { x, y, z } = directionOf(state);
+    vector(this.earth, 'below').set(x, y, z);
+    const angle = coverageAngle(state.altitude, COVERAGE_ELEVATION);
+    reach.value = Math.cos((angle * Math.PI) / 180);
   }
 
-  /** A round (or square) mark that keeps its size on the screen, in CSS pixels. */
-  private dot(color: string, outline: string, size: number, square: boolean): Sprite {
-    return this.sprite(size + 4, size + 4, (context) => {
-      context.beginPath();
-      if (square) context.rect(2, 2, size, size);
-      else context.arc(size / 2 + 2, size / 2 + 2, size / 2, 0, 2 * Math.PI);
-      context.fillStyle = color;
-      context.fill();
-      context.lineWidth = 1.5;
-      context.strokeStyle = outline;
-      context.stroke();
-    });
-  }
-
-  private label(text: string, color: string, outline: string, size: number, bold = false): Sprite {
-    const font = `${bold ? '600 ' : ''}${String(size)}px system-ui, sans-serif`;
-    const measure = this.canvas.ownerDocument.createElement('canvas').getContext('2d');
-    if (measure) measure.font = font;
-    const width = Math.ceil(measure?.measureText(text).width ?? text.length * size) + 8;
-    const height = size + 8;
-    const sprite = this.sprite(width, height, (context) => {
-      context.font = font;
-      context.textBaseline = 'middle';
-      context.lineJoin = 'round';
-      context.lineWidth = 3;
-      context.strokeStyle = outline;
-      context.strokeText(text, 4, height / 2);
-      context.fillStyle = color;
-      context.fillText(text, 4, height / 2);
-    });
-    // To the right of the mark.
-    sprite.center.set(-8 / width, 0.5);
-    sprite.material.depthTest = false;
-    sprite.renderOrder = bold ? 2 : 1;
-    return sprite;
-  }
-
-  private sprite(
-    width: number,
-    height: number,
-    paint: (context: CanvasRenderingContext2D) => void,
-  ): Sprite {
-    const image = this.canvas.ownerDocument.createElement('canvas');
-    image.width = width * 2;
-    image.height = height * 2;
-    const context = image.getContext('2d');
-    if (context) {
-      context.scale(2, 2);
-      paint(context);
-    }
-    const map = new CanvasTexture(image);
-    map.colorSpace = SRGBColorSpace;
-    const sprite = new Sprite(
-      new SpriteMaterial({ map, sizeAttenuation: false, transparent: true, depthWrite: false }),
-    );
-    // Without attenuation a sprite of scale 1 at distance 1 spans 1 / (2 tan(fov / 2)) of the
-    // height, so the scale for a size in pixels depends on the canvas.
-    sprite.onBeforeRender = () => {
-      const unit =
-        (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / Math.max(1, this.canvas.clientHeight);
-      if (sprite.scale.y !== height * unit) {
-        sprite.scale.set(width * unit, height * unit, 1);
-        sprite.updateMatrixWorld(true);
-      }
-    };
-    return sprite;
+  /** Turns the glow to the camera and makes it as large as the Earth looks from there. */
+  private placeHalo(sun: Vector3): void {
+    const distance = this.camera.position.length();
+    this.halo.quaternion.copy(this.camera.quaternion);
+    this.halo.scale.setScalar(distance / Math.sqrt(distance * distance - 1));
+    vector(this.halo, 'sun')
+      .set(sun.x, sun.y, sun.z)
+      .applyQuaternion(this.camera.quaternion.clone().invert());
   }
 }
 
-function setLine(line: Line2, points: readonly Vector3[], close = true): void {
+type Shaded = Mesh<BufferGeometry, ShaderMaterial>;
+const vector = (mesh: Shaded, name: string) => mesh.material.uniforms[name]?.value as ThreeVector;
+const color = (mesh: Shaded, name: string) => mesh.material.uniforms[name]?.value as Color;
+
+function setLine(line: Line2, points: readonly Vector3[]): void {
   const first = points[0];
-  const all = close && first ? [...points, first] : points;
   line.geometry.dispose();
   line.geometry = new LineGeometry();
-  line.geometry.setPositions(all.flatMap((p) => [p.x, p.y, p.z]));
-}
-
-function disposeSprite(sprite: Sprite): void {
-  sprite.material.map?.dispose();
-  sprite.material.dispose();
+  if (first) line.geometry.setPositions([...points, first].flatMap((p) => [p.x, p.y, p.z]));
 }

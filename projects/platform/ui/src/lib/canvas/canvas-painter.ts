@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 
-/** Paints a canvas of `width` × `height` CSS pixels. Reads signals to repaint when they change. */
+/** Paints an empty canvas of `width` × `height` CSS pixels. Reads signals to repaint when they change. */
 export type Painter = (
   context: CanvasRenderingContext2D,
   width: number,
@@ -53,7 +53,9 @@ export class CanvasPainter {
         this.canvas.width = w;
         this.canvas.height = h;
       }
-      context.setTransform(scale, 0, 0, scale, 0, 0);
+      // The rounded size, not `scale`: the painter must reach the last row and column of pixels.
+      context.setTransform(w / width, 0, 0, h / height, 0, 0);
+      context.clearRect(0, 0, width, height);
       paint(context, width, height, this.canvas);
     });
   }

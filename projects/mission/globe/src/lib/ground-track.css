@@ -29,6 +29,20 @@
   inline-size: min(100cqw, 200cqh);
   aspect-ratio: 2;
   overflow: hidden;
+  touch-action: none;
+}
+.map.zoomed {
+  cursor: grab;
+}
+.map.zoomed:active {
+  cursor: grabbing;
+}
+.map:focus-visible {
+  outline: 2px solid var(--mp-color-focus);
+  outline-offset: -2px;
+}
+.tools {
+  display: flex;
 }
 canvas {
   display: block;
@@ -55,8 +69,14 @@ canvas {
 .station::before {
   content: '';
   position: absolute;
-  inset: -3px;
-  background: var(--mp-color-text-muted);
+  inset: -5px;
+  background: radial-gradient(
+    circle,
+    var(--mp-color-flow-radio) 2px,
+    var(--mp-color-surface) 2.8px
+  );
+  border: 1.5px solid var(--mp-color-flow-radio);
+  border-radius: 50%;
 }
 .station .name {
   color: var(--mp-color-text-muted);
@@ -74,9 +94,9 @@ canvas {
 .satellite::before {
   content: '';
   position: absolute;
-  inset: 7px;
-  background: var(--mp-color-accent);
-  border: 1.5px solid var(--mp-color-background);
+  inset: 6px;
+  background: var(--mp-color-surface);
+  border: 2.5px solid var(--mp-color-accent);
   border-radius: 50%;
 }
 .satellite .name {
@@ -93,8 +113,10 @@ canvas {
   z-index: 1;
 }
 .satellite.focused::before {
-  inset: 5px;
-  background: var(--mp-color-warning);
+  inset: 4px;
+  background: var(--mp-color-accent);
+  border-color: var(--mp-color-surface);
+  box-shadow: 0 0 0 1.5px var(--mp-color-accent);
 }
 .satellite.focused .name {
   font-weight: 600;

@@ -1,5 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { CanvasPainter, Painter } from '@meridian/ui';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { CanvasPainter, IconButton, Painter } from '@meridian/ui';
 import { formatDegrees, Satellite } from '@mc/model';
 import {
   circleAround,
@@ -9,14 +9,15 @@ import {
   OrbitState,
   subsolarPoint,
 } from '@mc/orbit';
+import { COVERAGE_ELEVATION } from './globe-marks';
 import { paintBaseMap, paintNight, paintPath } from './map-painter';
+import { bringIn, inWindow, MapWindow, WHOLE_MAP } from './map-window';
+import { MapZoom } from './map-zoom';
 import { MissionScene } from './mission-scene';
 import { MapPalette, paletteOf } from './palette';
 import { SatellitePicker } from './satellite-picker';
 
 const MINUTE = 60_000;
-/** The elevation above which a satellite counts as visible in its coverage circle. */
-const COVERAGE_ELEVATION = 5;
 
 interface Marker {
   readonly satellite: Satellite;
@@ -28,27 +29,63 @@ interface Marker {
 }
 
 const percent = (value: number) => `${value.toFixed(2)}%`;
-const place = ({ latitude, longitude }: GeoPoint) => ({
-  left: percent(((longitude + 180) / 360) * 100),
-  top: percent(((90 - latitude) / 180) * 100),
-  flip: longitude > 135,
-});
+const onMap = ({ latitude, longitude }: GeoPoint) =>
+  [(longitude + 180) / 360, (90 - latitude) / 180] as const;
+
+/** Where a place is in the window, or `null` outside it. */
+function place(window: MapWindow, point: GeoPoint) {
+  const { left, top } = inWindow(window, ...onMap(point));
+  if (left < 0 || left > 1 || top < 0 || top > 1) return null;
+  return { left: percent(left * 100), top: percent(top * 100), flip: left > 0.875 };
+}
 
 /**
  * The Ground Track: a flat map with the point below each satellite, and for the one in focus its
- * path over the last and the next revolution and the area that can see it. It needs no WebGL.
+ * path over the last and the next revolution and the area that can see it. It needs no WebGL. The
+ * wheel, + and - zoom; dragging and the arrow keys move the map.
  */
 @Component({
   selector: 'mc-ground-track',
-  imports: [CanvasPainter, SatellitePicker],
+  imports: [CanvasPainter, IconButton, MapZoom, SatellitePicker],
   providers: [MissionScene],
   template: `
     <div class="bar">
       <mc-satellite-picker />
+      <span class="tools">
+        <button
+          mpIconButton
+          type="button"
+          icon="mc-zoom-in"
+          label="Zoom in"
+          (click)="map.zoomIn()"
+        ></button>
+        <button
+          mpIconButton
+          type="button"
+          icon="mc-zoom-out"
+          label="Zoom out"
+          (click)="map.zoomOut()"
+        ></button>
+        <button
+          mpIconButton
+          type="button"
+          icon="mc-map"
+          label="Show the whole map"
+          (click)="map.reset()"
+        ></button>
+      </span>
       <span class="figures">{{ figures() }}</span>
     </div>
     <div class="area">
-      <div class="map">
+      <div
+        class="map"
+        [(mcMapZoom)]="window"
+        #map="mcMapZoom"
+        [class.zoomed]="window().zoom > 1"
+        tabindex="0"
+        role="group"
+        aria-label="Map. Plus and minus zoom, arrow keys move it, 0 shows all of it."
+      >
         <canvas [mpPainter]="painter()" role="img" [attr.aria-label]="summary()"></canvas>
         @for (station of stations(); track station.id) {
           <span
@@ -82,6 +119,7 @@ const place = ({ latitude, longitude }: GeoPoint) => ({
 })
 export class GroundTrack {
   protected readonly scene = inject(MissionScene);
+  protected readonly window = signal(WHOLE_MAP);
   private base: { readonly key: string; readonly image: HTMLCanvasElement } | null = null;
 
   /** Mission time in whole seconds; nothing here needs to move faster. */
@@ -97,15 +135,17 @@ export class GroundTrack {
   );
 
   protected readonly markers = computed<readonly Marker[]>(() =>
-    this.states().map(({ satellite, state }) => ({
-      satellite,
-      ...place(state),
-      label: satellite.name,
-    })),
+    this.states().flatMap(({ satellite, state }) => {
+      const at = place(this.window(), state);
+      return at ? [{ satellite, ...at, label: satellite.name }] : [];
+    }),
   );
 
   protected readonly stations = computed(() =>
-    this.scene.stations().map((s) => ({ id: s.id, name: s.name, ...place(s) })),
+    this.scene.stations().flatMap((s) => {
+      const at = place(this.window(), s);
+      return at ? [{ id: s.id, name: s.name, ...at }] : [];
+    }),
   );
 
   private readonly focusedState = computed<OrbitState | null>(() => {
@@ -148,10 +188,13 @@ export class GroundTrack {
   protected readonly painter = computed<Painter>(() => {
     const [showing, second] = [this.scene.showing(), this.second()];
     const [track, state] = [this.track(), this.focusedState()];
-    return (context, width, height, canvas) => {
+    const window = this.window();
+    return (context, viewWidth, viewHeight, canvas) => {
       if (!showing) return;
       const palette = paletteOf(canvas);
-      context.drawImage(this.baseMap(canvas, palette), 0, 0, width, height);
+      context.drawImage(this.baseMap(canvas, palette, window), 0, 0, viewWidth, viewHeight);
+      const [width, height] = [viewWidth * window.zoom, viewHeight * window.zoom];
+      context.translate(-window.x * width, -window.y * height);
       paintNight(context, width, height, palette, subsolarPoint(second));
       if (track) {
         const style = { color: palette.focus, width: 1.5 };
@@ -166,16 +209,35 @@ export class GroundTrack {
     };
   });
 
-  /** The sea and the land, painted once for each size and theme. */
-  private baseMap(canvas: HTMLCanvasElement, palette: MapPalette): HTMLCanvasElement {
+  constructor() {
+    // A satellite that was just chosen is shown, wherever the map is.
+    effect(() => {
+      if (!this.scene.focused()) return;
+      untracked(() => {
+        const state = this.focusedState();
+        if (state) this.window.update((w) => bringIn(w, ...onMap(state)));
+      });
+    });
+  }
+
+  /** The sea and the land, painted once for each size, theme and window. */
+  private baseMap(
+    canvas: HTMLCanvasElement,
+    palette: MapPalette,
+    window: MapWindow,
+  ): HTMLCanvasElement {
     const { width, height } = canvas;
-    const key = `${String(width)}x${String(height)} ${JSON.stringify(palette)}`;
+    const key = `${String(width)}x${String(height)} ${JSON.stringify([palette, window])}`;
     if (this.base?.key !== key) {
       const image = canvas.ownerDocument.createElement('canvas');
       image.width = width;
       image.height = height;
       const context = image.getContext('2d');
-      if (context) paintBaseMap(context, width, height, palette);
+      if (context) {
+        const [w, h] = [width * window.zoom, height * window.zoom];
+        context.translate(-window.x * w, -window.y * h);
+        paintBaseMap(context, w, h, palette, window.zoom > 3 ? 10 : 30);
+      }
       this.base = { key, image };
     }
     return this.base.image;
