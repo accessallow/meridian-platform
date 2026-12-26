@@ -216,6 +216,13 @@ const ADRS = [
     'R',
     'Every field in a form is one height.',
   ],
+  [
+    30,
+    'A second sample application',
+    '2026-12-26',
+    'R',
+    'Mission Control joins CRM Studio, and one build runs from any folder of a static host.',
+  ],
 ];
 // [from, to, kind]: a = amends, i = implements, r = relates to
 const EDGES = [
@@ -243,11 +250,13 @@ const EDGES = [
   [28, 21, 'a'],
   [29, 13, 'a'],
   [29, 18, 'a'],
+  [30, 2, 'a'],
+  [30, 3, 'a'],
 ];
 const VOLS = {
   G: ['Volume I', 'Ground rules', '001–006 · day one, before any code'],
   P: ['Volume II', 'The platform, phase by phase', '007–016 · one sheet per build phase'],
-  R: ['Volume III', 'Revisions', '017–029 · follow-ups after real use'],
+  R: ['Volume III', 'Revisions', '017–030 · follow-ups after real use'],
 };
 
 const pad = (n) => String(n).padStart(3, '0');
@@ -256,7 +265,7 @@ const esc = (s) =>
 
 // ---- Revision map ----
 const X0 = 40,
-  STEP = 1080 / 28,
+  STEP = 1080 / 29,
   BASE = 330;
 const x = (n) => +(X0 + (n - 1) * STEP).toFixed(1);
 const inDeg = {},

@@ -1,0 +1,6 @@
+/* Global styles for Meridian Mission Control. The design tokens come from @meridian/ui (mp-theme-styles). */
+html,
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

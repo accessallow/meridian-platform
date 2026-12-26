@@ -45,7 +45,7 @@ installed at runtime.
 - **Quality gate** – strict TypeScript, ESLint with zero warnings, an enforced module boundary
   check, Vitest unit tests with coverage thresholds, Playwright end-to-end and axe accessibility
   checks, all run by `npm run ci` and a GitHub Actions workflow.
-- **Documented decisions** – 29 Architecture Decision Records and a developer guide.
+- **Documented decisions** – 30 Architecture Decision Records and a developer guide.
 
 ## Tech Stack
 
@@ -119,7 +119,8 @@ e2e/                 Playwright tests
 docs/adr/            Architecture decisions
 docs/guide/          Developer guide, keyboard, security, tour
 docs/brain-book/     The Meridian Brain Book, an illustrated guide to building apps
-tools/               Build, CI, boundary check, plugin server
+projects/mission/    @mc/* Meridian Mission Control, a satellite operations console (in progress)
+tools/               Build, CI, boundary check, plugin server, static server
 ```
 
 ## Documentation
@@ -131,7 +132,12 @@ tools/               Build, CI, boundary check, plugin server
 - [Keyboard](docs/guide/keyboard.md)
 - [Plugin security](docs/guide/security.md)
 - [Architecture decisions](docs/adr/)
+- [The plan for Mission Control](docs/mission-control/00-plan.md)
 - [Conventions for contributors](CLAUDE.md)
+
+## Licence
+
+[MIT](LICENSE)
 
 ---
 

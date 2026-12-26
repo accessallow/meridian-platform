@@ -14,7 +14,12 @@ test('reports exactly the violations planted in the fixture workspace', async ()
   assert.deepEqual(
     found,
     [
+      `applications-apart projects/crm/model/src/lib/to-mission.ts`,
+      `applications-apart projects/mission/model/src/lib/to-crm.ts`,
+      `declared-dependencies-only projects/crm/model/src/lib/to-mission.ts`,
+      `declared-dependencies-only projects/mission/model/src/lib/to-crm.ts`,
       `declared-dependencies-only ${lib('beta', 'to-crm.ts')}`,
+      `declared-dependencies-only ${lib('beta', 'to-mission.ts')}`,
       `declared-dependencies-only ${lib('beta', 'undeclared.ts')}`,
       `declared-dependencies-only ${lib('beta', 'uses-testing.ts')}`,
       `no-circular ${lib('alpha', 'cycle-a.ts')}`,
@@ -22,6 +27,7 @@ test('reports exactly the violations planted in the fixture workspace', async ()
       `no-unresolvable ${lib('beta', 'deep-package.ts')}`,
       `package-imports-only ${lib('beta', 'relative-public-api.ts')}`,
       `platform-not-to-crm ${lib('beta', 'to-crm.ts')}`,
+      `platform-not-to-mission ${lib('beta', 'to-mission.ts')}`,
       `public-api-only ${lib('beta', 'deep-relative.ts')}`,
     ].sort(),
   );

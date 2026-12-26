@@ -1016,6 +1016,133 @@
           }
         }
       }
+    },
+    "@mc/branding": {
+      "projectType": "library",
+      "root": "projects/mission/branding",
+      "sourceRoot": "projects/mission/branding/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/branding/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/branding/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/branding/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/branding/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/branding/src/**/*.ts"]
+          }
+        }
+      }
+    },
+    "mission-control": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/mission/app",
+      "sourceRoot": "projects/mission/app/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/mission/app/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "mission-control:esbuild:production"
+            },
+            "development": {
+              "target": "mission-control:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "mission-control:serve-original:development",
+            "tsConfig": "projects/mission/app/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": ["projects/mission/app/src/**/*.ts"]
+          }
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/mission/app/src/main.ts",
+            "tsConfig": "projects/mission/app/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/mission/app/public"
+              }
+            ],
+            "styles": ["projects/mission/app/src/styles.css"],
+            "polyfills": ["es-module-shims"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "mission-control:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "mission-control:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4330
+          }
+        }
+      }
     }
   }
 }

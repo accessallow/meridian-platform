@@ -652,3 +652,57 @@
     </div>
   </div>
 </article>
+
+<!-- ============================ 030 ============================ -->
+<article class="sheet" id="adr-030">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">030</span></div>
+    <div class="tb-title"><span class="lbl">workspace · hosting</span><h3>A second sample application, built for static hosting</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-26</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-002">002</a><a class="delta" href="#adr-003">003</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>Meridian Mission Control, a satellite operations console, lives in <code>projects/mission/*</code> beside CRM Studio. Neither may import the other. Its page has a relative base, so one build runs from any folder of a static host, and its end-to-end tests run against exactly that build.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>CRM Studio teaches well, but a form-based business application does not show why anyone needs docking windows, a live context or runtime plugins. The showcase must open from a link. A host such as GitHub Pages serves it from a sub-folder with no server of ours, while every end-to-end test so far ran against a dev server at <code>/</code>.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 230" role="img" aria-label="CRM Studio and Mission Control both build on the platform libraries. Imports between the two applications, and from the platform to either, are refused.">
+          <rect x="40" y="24" width="210" height="64" class="bx"/><text x="145" y="52" text-anchor="middle" class="tm">CRM Studio</text><text x="145" y="70" text-anchor="middle" class="tms">projects/crm · @crm/*</text>
+          <rect x="390" y="24" width="210" height="64" class="bxa"/><text x="495" y="52" text-anchor="middle" class="tm">Mission Control</text><text x="495" y="70" text-anchor="middle" class="tms">projects/mission · @mc/*</text>
+          <line x1="250" x2="390" y1="56" y2="56" class="lns dash"/><text x="320" y="46" text-anchor="middle" class="td tr">REFUSED</text><text x="320" y="76" text-anchor="middle" class="tms">applications-apart</text>
+          <rect x="40" y="156" width="560" height="50" class="bxp"/><text x="320" y="186" text-anchor="middle" class="tm">Platform libraries · @meridian/*</text>
+          <line x1="145" x2="145" y1="88" y2="156" class="ln"/><line x1="495" x2="495" y1="88" y2="156" class="ln"/>
+          <text x="157" y="126" class="tms">builds on</text><text x="483" y="126" text-anchor="end" class="tms">builds on</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 30.1</b> Two applications on one platform. Something both need belongs in a platform library, and each new rule has a planted violation in the boundary self-test.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="c">&lt;!-- one build, any folder --&gt;</span>
+&lt;<span class="k">base</span> href=<span class="s">"./"</span> /&gt;
+<span class="c">// the catalogue, beside the page</span>
+catalogs: [<span class="s">'plugins/catalog.json'</span>]</pre>
+      <dl class="specs">
+        <div><dt>The test host</dt><dd><code>tools/static-server.mjs</code> serves the production build at <code>/some/path/</code> and answers 404 for everything else.</dd></div>
+        <div><dt>The tests fail on</dt><dd>Any failed request, and any request outside that folder.</dd></div>
+        <div><dt>Never stale</dt><dd>Playwright rebuilds before it runs.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>What the tests check is what gets deployed: a path that assumes <code>/</code> fails in CI.</li>
+        <li>No <code>--base-href</code> for each host.</li>
+        <li>CRM Studio stays small, and the Brain Book's listings do not move.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>The address must end in a slash. Static hosts redirect to it.</li>
+        <li>No path-based routing. The platform has no router.</li>
+        <li>Development-only tools are absent from these tests; CRM Studio's tests cover them.</li>
+        <li>CI tests and builds two more projects, plus one more production build.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

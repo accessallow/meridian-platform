@@ -36,6 +36,21 @@ const RULES = [
     to: { path: '^projects/crm/' },
   },
   {
+    name: 'platform-not-to-mission',
+    comment: 'Platform code must never depend on application (Mission Control) code.',
+    severity: 'error',
+    from: { path: '^projects/platform/' },
+    to: { path: '^projects/mission/' },
+  },
+  {
+    name: 'applications-apart',
+    comment:
+      'CRM Studio and Mission Control are separate applications. Share code through a platform library, not between them.',
+    severity: 'error',
+    from: { path: '^projects/(crm|mission)/' },
+    to: { path: '^projects/(crm|mission)/', pathNot: '^projects/$1/' },
+  },
+  {
     name: 'no-testing-in-production',
     comment: '@meridian/testing is a test harness; only spec files may import it.',
     severity: 'error',

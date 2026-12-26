@@ -1,7 +1,8 @@
 # CLAUDE.md: working on Meridian Platform
 
 Meridian Platform is a NetBeans-Platform-style modular application framework for Angular. Meridian CRM
-Studio is the sample app built on it.
+Studio is the sample app built on it. Meridian Mission Control, a satellite operations console, is the
+showcase app (in progress: `docs/mission-control/`).
 
 - **Specification:** `docs/spec/02-claude-code-prompt.md` is authoritative. Background is in
   `docs/spec/01-netbeans-platform-analysis.md`.
@@ -25,6 +26,8 @@ Studio is the sample app built on it.
 | `npm run boundaries`                | Module boundary check (ADR 003)                                                                                                            |
 | `npm run boundaries:selftest`       | Proves every boundary rule still fires                                                                                                     |
 | `npm run build`                     | Packages all libraries in dependency order, then builds the app. Pass names to build only some: `npm run build -- @meridian/core`.         |
+| `npm run start:mission`             | The Mission Control dev server (port 4330)                                                                                                 |
+| `npm run site:mission`              | Mission Control's production build at `http://localhost:4331/demo/`, as a static host serves it (`-- --build` rebuilds)                    |
 | `npm run e2e`                       | Playwright against the dev server on port 4310 (first run `npm run e2e:install`)                                                           |
 | `npm run ci`                        | **The quality gate.** Everything above, in order.                                                                                          |
 
@@ -36,7 +39,9 @@ projects/crm/app/           @crm/studio       host app (Angular project "crm-stu
 projects/crm/<name>/        @crm/<name>       CRM modules: model, data-memory, data-rest, explorer, editor,
                                               navigator, actions, branding (ADR 015)
 projects/crm/plugin-reports/ @crm/plugin-reports the crm.reports remote plugin (Angular project plugin-reports)
-e2e/                        Playwright tests
+projects/mission/<name>/    @mc/<name>        Mission Control (ADR 030): branding, app (@mc/studio, Angular project
+                                              mission-control)
+e2e/                        Playwright tests (e2e/mission: against its production build)
 tools/                      workspace scripts (.mjs, node:test self-tests)
 docs/adr/  docs/guide/  docs/spec/
 ```
@@ -51,7 +56,7 @@ import (ADR 003).
     `src/public-api.ts`. No deep imports and no relative paths into another project.
   - The imported package must be declared in your `package.json`. Use `peerDependencies` for libraries
     and `devDependencies` for spec-only use.
-  - Platform code never imports CRM code.
+  - Platform code never imports CRM or Mission Control code, and those two never import each other.
   - Only spec files import `@meridian/testing`.
   - No import cycles.
 - **Angular (ADR 006).**
@@ -61,7 +66,8 @@ import (ADR 003).
   - Signals for state, with `input()`, `output()` and `model()` rather than decorators.
   - `inject()` rather than constructor injection.
   - `@if`, `@for` and `@switch` control flow.
-  - Selector prefixes: `mp` for platform code, `crm` for CRM code.
+  - Selector prefixes: `mp` for platform code, `crm` for CRM code, `mc` for
+    Mission Control.
 - **TypeScript.**
   - Strict, with `noUncheckedIndexedAccess`.
   - No `any` unless the disable comment says why:

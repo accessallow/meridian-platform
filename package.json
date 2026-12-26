@@ -2,18 +2,20 @@
   "name": "meridian",
   "version": "0.1.0",
   "private": true,
-  "description": "Meridian Platform: a NetBeans-Platform-style modular application framework for Angular, plus the Meridian CRM Studio sample.",
+  "description": "Meridian Platform: a NetBeans-Platform-style modular application framework for Angular, with two sample applications: Meridian CRM Studio and Meridian Mission Control.",
   "packageManager": "npm@10.8.2",
   "engines": {
     "node": ">=24.0.0"
   },
   "workspaces": [
     "projects/platform/*",
-    "projects/crm/*"
+    "projects/crm/*",
+    "projects/mission/*"
   ],
   "scripts": {
     "ng": "ng",
     "start": "node tools/start.mjs",
+    "start:mission": "ng serve mission-control --port 4330",
     "build": "node tools/build.mjs",
     "test": "ng test --no-watch",
     "test:coverage": "ng test --no-watch --coverage",
@@ -33,7 +35,8 @@
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
     "ci": "node tools/ci.mjs",
-    "plugins": "node tools/plugin-server.mjs"
+    "plugins": "node tools/plugin-server.mjs",
+    "site:mission": "node tools/static-server.mjs --project mission-control --base /demo/ --port 4331"
   },
   "dependencies": {
     "@angular/cdk": "~22.2.0",

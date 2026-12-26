@@ -3,6 +3,7 @@
   "private": true,
   "workspaces": [
     "projects/platform/*",
-    "projects/crm/*"
+    "projects/crm/*",
+    "projects/mission/*"
   ]
 }

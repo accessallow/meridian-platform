@@ -80,7 +80,7 @@ export default defineConfig(
           ],
           patterns: [
             {
-              group: ['@meridian/*/**', '@crm/*/**'],
+              group: ['@meridian/*/**', '@crm/*/**', '@mc/*/**'],
               message: 'Import a project only through its package name (its public-api.ts).',
             },
           ],
@@ -120,6 +120,22 @@ export default defineConfig(
       '@angular-eslint/directive-selector': [
         'error',
         { type: 'attribute', prefix: 'crm', style: 'camelCase' },
+      ],
+    },
+  },
+  {
+    files: ['projects/mission/**/*.ts'],
+    rules: {
+      '@angular-eslint/component-selector': [
+        'error',
+        [
+          { type: 'element', prefix: 'mc', style: 'kebab-case' },
+          { type: 'attribute', prefix: 'mc', style: 'camelCase' },
+        ],
+      ],
+      '@angular-eslint/directive-selector': [
+        'error',
+        { type: 'attribute', prefix: 'mc', style: 'camelCase' },
       ],
     },
   },

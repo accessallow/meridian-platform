@@ -597,6 +597,12 @@ Phase checklist for Meridian Platform. The specification is `docs/spec/02-claude
 - [x] "Three wires": how CRM modules talk through Lookup, the Layer and the global context
 - [x] The six boot steps, and a "where does my code go?" table
 
+## Mission Control (branch `feat/mission-control`)
+
+The showcase application, a satellite operations console in `projects/mission/*`. The plan is
+`docs/mission-control/00-plan.md`; its phases (M0–M6) and checklists are in
+`docs/mission-control/progress.md`.
+
 ## Suggested next steps
 
 - A real pop-out window, once overlays, observers and key bindings work per window (ADR 026).

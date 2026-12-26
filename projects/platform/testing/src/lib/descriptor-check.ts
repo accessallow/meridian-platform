@@ -9,7 +9,7 @@ export interface PackageManifest {
 }
 
 /** npm scopes of workspace packages that are Meridian modules. */
-export const MODULE_SCOPES: readonly string[] = ['@meridian/', '@crm/'];
+export const MODULE_SCOPES: readonly string[] = ['@meridian/', '@crm/', '@mc/'];
 
 /**
  * The module id of a workspace package: `@meridian/core` is `meridian.core`, and hyphens become

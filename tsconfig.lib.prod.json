@@ -3,6 +3,7 @@
   "compilerOptions": {
     "declarationMap": false,
     "paths": {
+      "@mc/branding": ["./dist/mission/branding"],
       "@crm/model": ["./dist/crm/model"],
       "@crm/data-memory": ["./dist/crm/data-memory"],
       "@crm/data-rest": ["./dist/crm/data-rest"],

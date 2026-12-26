@@ -34,6 +34,17 @@ describe('descriptorMismatches', () => {
     }).not.toThrow();
   });
 
+  it('checks the packages of every application scope', () => {
+    const descriptor = defineModule({ id: 'mc.studio', displayName: 'Studio', version: '1.0.0' });
+    const dependencies = { '@crm/model': '^1.0.0', '@mc/branding': '^1.0.0', '@other/x': '^1.0.0' };
+    expect(
+      descriptorMismatches(descriptor, { name: '@mc/studio', version: '1.0.0', dependencies }),
+    ).toEqual([
+      'package.json depends on "crm.model" ^1.0.0, the descriptor does not',
+      'package.json depends on "mc.branding" ^1.0.0, the descriptor does not',
+    ]);
+  });
+
   it('reports every difference', () => {
     const descriptor = defineModule({
       id: 'meridian.gadgets',
