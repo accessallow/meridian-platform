@@ -19,7 +19,9 @@ Then copy `projects/crm/plugin-reports/federation.config.mjs`. What matters:
 export default withNativeFederation({
   name: 'acme-my-plugin',
   exposes: { './plugin': './projects/acme/my-plugin/src/plugin.ts' },
-  shared: shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
+  shared: fromPackageJson({ singleton: true, strictVersion: true, requiredVersion: 'auto' })
+    .patch(['@angular/*'], { includeSecondaries: { keepAll: true } })
+    .get(),
   sharedMappings: mappingsFromWorkspace({ singleton: true })
     .filter(['@meridian/*', '@crm/*'])
     .get(),
@@ -28,7 +30,8 @@ export default withNativeFederation({
 ```
 
 Everything is a **shared singleton**: the plugin runs on the host's Angular and the host's
-`@meridian/*` instances, so it sees the same Lookup, registry and services.
+`@meridian/*` instances, so it sees the same Lookup, registry and services. Share the same way in the
+host and the plugin: `keepAll` shares the Angular entry points that only one of them uses.
 
 ## 2. Export the module descriptor
 
@@ -70,8 +73,12 @@ Keep contributions lazy so installing is cheap.
 
 - `remoteEntry` must be on the catalogue's origin.
 - `integrity` is the SRI hash of the built `remoteEntry.json`. Compute it in your release
-  pipeline; `tools/plugin-server.mjs` shows how.
+  pipeline; `tools/plugins.mjs` shows how.
 - `id`, `version` and `dependencies` must match the descriptor.
+- A static host needs no server of yours: put the plugin's files and the catalogue beside the
+  application, as `npm run build` does for Mission Control and `projects/mission/plugin-debris` (ADR 037).
+- Files published anew at the same address are taken at the next start, once the catalogue lists their
+  hash. Give a new version its own address if users should decide when to update.
 
 ## 4. Allow the catalogue in the application
 

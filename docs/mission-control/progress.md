@@ -20,8 +20,8 @@ committed.
 
 - The plugin catalogue is empty until M5. Loading a remote plugin from a static host is not proven
   yet, only reading the catalogue.
-- The federation build warns that it shares only the Angular entry points the host imports, so a
-  plugin that needs another would load its own Angular. To settle in M5.
+- The federation build warned that it shared only the Angular entry points the host imports. Settled
+  in M5: every entry point is shared.
 - Nothing is deployed. GitHub Pages is set up in M6.
 - CRM Studio's "starts in under 2 seconds" test failed twice while other e2e tests ran beside it
   (2.0 and 2.8 s), and passed every time on its own. The performance tests now run by themselves,
@@ -97,6 +97,24 @@ committed.
 
 **Known limitations**
 
-- The offer to install a plugin joins the end of the story in M5.
 - Temperature is the only measurement with a choice of units.
 - The frame rate was measured by hand. CI has no graphics card to measure it on.
+
+## M5: Plugins
+
+- [x] Debris Watch, a remote plugin: a menu, a view of the close approaches of the next six hours, an
+      entry in every satellite's context menu, and alarms (ADR 037)
+- [x] `AlarmSource`: any module can raise alarms, and the alarm log treats them like its own
+- [x] The build puts the plugin and a catalogue with integrity hashes beside the application
+- [x] The platform: an installed plugin that was published anew is taken from its catalogue; every
+      Angular entry point is shared
+- [x] The Guide's story ends with installing the plugin
+- [x] e2e: installing it from the static build, its alarm, a reload and disabling it; no second Angular
+      is downloaded; axe in both themes
+
+**Known limitations**
+
+- The dev server has no plugins. `npm run site:mission` has.
+- Debris is not drawn on the globe or the map.
+- The fleet report, the optional second plugin of the plan, was not built.
+- Orbits are taken as exact. Real screening works with uncertainties.

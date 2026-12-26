@@ -1,6 +1,6 @@
 import {
   mappingsFromWorkspace,
-  shareAll,
+  fromPackageJson,
   withNativeFederation,
 } from '@angular-architects/native-federation/config';
 
@@ -12,7 +12,10 @@ import {
 export default withNativeFederation({
   name: 'crm-studio',
 
-  shared: shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
+  // Every Angular entry point, so that a plugin may use one that the host does not (ADR 037).
+  shared: fromPackageJson({ singleton: true, strictVersion: true, requiredVersion: 'auto' })
+    .patch(['@angular/*'], { includeSecondaries: { keepAll: true } })
+    .get(),
 
   sharedMappings: mappingsFromWorkspace({ singleton: true })
     .filter(['@meridian/*', '@crm/*'])

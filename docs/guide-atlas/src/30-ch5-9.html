@@ -265,14 +265,16 @@ npx ng g @angular-architects/native-federation:init --project my-plugin --port 4
 export default withNativeFederation({
   name: 'acme-my-plugin',
   exposes: { './plugin': './projects/acme/my-plugin/src/plugin.ts' },
-  shared: shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
+  shared: fromPackageJson({ singleton: true, strictVersion: true, requiredVersion: 'auto' })
+    .patch(['@angular/*'], { includeSecondaries: { keepAll: true } })
+    .get(),
   sharedMappings: mappingsFromWorkspace({ singleton: true })
     .filter(['@meridian/*', '@crm/*'])
     .get(),
   features: { ignoreUnusedDeps: true, integrityHashes: true },
 });
 -->
-        <p>Everything is a <b>shared singleton</b>: the plugin runs on the host's Angular and the host's <code>@meridian/*</code> instances, so it sees the same Lookup, registry and services.</p>
+        <p>Everything is a <b>shared singleton</b>: the plugin runs on the host's Angular and the host's <code>@meridian/*</code> instances, so it sees the same Lookup, registry and services. Share the same way in the host and the plugin: <code>keepAll</code> shares the Angular entry points that only one of them uses.</p>
       </div></li>
       <li><div><h4>Export the module descriptor</h4>
 <!--CODE ts src/plugin.ts
@@ -308,8 +310,10 @@ export const plugin = defineModule({
 -->
           <ul>
             <li><code>remoteEntry</code> must be on the catalogue's origin.</li>
-            <li><code>integrity</code> is the SRI hash of the built <code>remoteEntry.json</code>. Compute it in your release pipeline; <code>tools/plugin-server.mjs</code> shows how.</li>
+            <li><code>integrity</code> is the SRI hash of the built <code>remoteEntry.json</code>. Compute it in your release pipeline; <code>tools/plugins.mjs</code> shows how.</li>
             <li><code>id</code>, <code>version</code> and <code>dependencies</code> must match the descriptor.</li>
+            <li>A static host needs no server of yours: put the plugin's files and the catalogue beside the application, as <code>npm run build</code> does for Mission Control and <code>projects/mission/plugin-debris</code>.</li>
+            <li>Files published anew at the same address are taken at the next start, once the catalogue lists their hash. Give a new version its own address if users should decide when to update.</li>
           </ul>
         </div>
       </div></li>

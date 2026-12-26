@@ -1,0 +1,20 @@
+{
+  "name": "@mc/debris",
+  "version": "0.1.0",
+  "description": "Debris Watch, the mc.debris remote plugin: close approaches to the fleet. Built separately and installed at runtime.",
+  "private": true,
+  "dependencies": {
+    "@mc/model": "^0.1.0",
+    "@mc/orbit": "^0.1.0",
+    "@meridian/actions": "^0.1.0",
+    "@meridian/core": "^0.1.0",
+    "@meridian/explorer": "^0.1.0",
+    "@meridian/nodes": "^0.1.0",
+    "@meridian/windows": "^0.1.0"
+  },
+  "devDependencies": {
+    "@meridian/dialogs": "^0.1.0",
+    "@meridian/testing": "^0.1.0",
+    "@meridian/ui": "^0.1.0"
+  }
+}

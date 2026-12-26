@@ -6,7 +6,41 @@ import { Condition, TelemetryPoint } from './telemetry';
 /** How serious an alarm is. */
 export type Severity = Exclude<Condition, 'nominal'>;
 
-/** A telemetry point that left its limits: from that moment until it is dealt with. */
+/**
+ * Something that needs the operator's attention and that is not in the telemetry. The alarm log
+ * makes an alarm of it, with everything that comes with one.
+ */
+export interface AlarmReport {
+  /** Unique among the reports of every source, and the same as long as it is about the same thing. */
+  readonly id: string;
+  readonly satellite: Satellite;
+  /** What {@link value} is: its name, its unit and its limits. */
+  readonly point: TelemetryPoint;
+  readonly value: number;
+  readonly severity: Severity;
+  /** What the notification says, instead of the value and when it was seen. */
+  readonly detail?: string;
+  /** Mission time since when it is known. */
+  readonly raisedAt: number;
+  /** Mission time at which it was over, or `null`. */
+  readonly clearedAt: number | null;
+  /** The id of the action that shows what it is about. It gets the {@link Alarm} as its context. */
+  readonly action?: string;
+}
+
+/**
+ * Raises alarms beside the telemetry. Any module may contribute one, a plugin too: the alarm log
+ * follows all of them. When a source is gone, so are its alarms.
+ */
+export interface AlarmSource {
+  /** The reports of this shift, those that are over included. */
+  readonly reports: Signal<readonly AlarmReport[]>;
+}
+
+/** Lookup key of the alarm sources. */
+export const AlarmSource = capability<AlarmSource>('mc.AlarmSource');
+
+/** A value beyond its limits: from that moment until it is dealt with. */
 export interface Alarm {
   readonly id: string;
   readonly satellite: Satellite;
@@ -22,6 +56,8 @@ export interface Alarm {
   readonly acknowledged: Signal<boolean>;
   /** Until when it is set aside, or `null`. */
   readonly shelvedUntil: Signal<number | null>;
+  /** The report it comes from, or `null` for an alarm from the telemetry. */
+  readonly report: AlarmReport | null;
 }
 
 /** Lookup key of alarms: rows of the Alarms view carry them. */

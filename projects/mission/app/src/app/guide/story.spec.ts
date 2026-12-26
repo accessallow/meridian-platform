@@ -7,6 +7,7 @@ import {
   defineModule,
   GlobalContext,
   InstanceContent,
+  ModuleManager,
   service,
 } from '@meridian/core';
 import { dialogsModule } from '@meridian/dialogs';
@@ -229,7 +230,29 @@ describe('Story', () => {
     expect(perform).toHaveBeenCalledWith('mc.alarms.acknowledgeAll');
     mission.alarms.set([]);
     await fixture.whenStable();
+    expect(now()).toContain('Something new');
+    await press('Open the Plugin Manager');
+    expect(perform).toHaveBeenCalledWith('meridian.plugins.show');
+    const modules = TestBed.inject(ModuleManager);
+    modules.install(
+      defineModule({
+        id: 'mc.debris',
+        displayName: 'Debris Watch',
+        version: '0.1.0',
+        layer: registerViews({
+          id: 'mc.debris.approaches',
+          component: () => GuideView,
+          mode: 'output',
+          displayName: 'Close Approaches',
+        }),
+      }),
+    );
+    await modules.enable('mc.debris');
+    await fixture.whenStable();
     expect(story.stage()).toBe('done');
+    const open = vi.spyOn(TestBed.inject(WindowManager), 'open').mockResolvedValue(null);
+    await press('Close Approaches');
+    expect(open).toHaveBeenCalledWith('mc.debris.approaches');
     await press('Search');
     expect(perform).toHaveBeenCalledWith('meridian.shell.quickSearch');
   });
@@ -243,6 +266,21 @@ describe('Story', () => {
     await press('Start the Story');
     await fixture.whenStable();
     expect(story.stage()).toBe('recover');
+  });
+
+  it('ends without the plugin for someone who does not want it', async () => {
+    const { fixture, host, mission, press, story } = await boot();
+    mission.raise();
+    mission.heater.set(0);
+    mission.opened.set(RECOVERY);
+    selectAlarm(mission);
+    await press('Start the Story');
+    mission.alarms.set([]);
+    await fixture.whenStable();
+    expect(story.stage()).toBe('extend');
+    await press('Skip This');
+    expect(story.stage()).toBe('done');
+    expect(host.textContent).not.toContain('Close Approaches');
   });
 
   it('says so when a run ended early, and lets the operator run it again', async () => {

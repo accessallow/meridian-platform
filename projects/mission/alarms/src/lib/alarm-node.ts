@@ -36,7 +36,7 @@ export class AlarmNode extends Node {
     readonly alarm: Alarm,
     telemetry: Signal<TelemetrySource | null>,
   ) {
-    const { satellite, point } = alarm;
+    const { satellite, point, report } = alarm;
     const time = (at: number | null) => (at === null ? '' : formatMissionTime(at).slice(11));
     super({
       name: alarm.id,
@@ -45,10 +45,11 @@ export class AlarmNode extends Node {
       lookup: Lookups.keyed(
         [Alarm, alarm],
         [Satellite, satellite],
-        [TelemetryChannel, { satellite, point }],
+        // A chart has nothing to show of what is not in the telemetry.
+        ...(report ? [] : [[TelemetryChannel, { satellite, point }] as const]),
       ),
       actions: [{ folder: ALARM_ACTIONS_FOLDER }],
-      preferredAction: 'mc.telemetry.openChart',
+      preferredAction: report ? (report.action ?? null) : 'mc.telemetry.openChart',
       propertySets: [
         propertySet('alarm', 'Alarm', [
           property({
@@ -70,7 +71,8 @@ export class AlarmNode extends Node {
           property({
             id: 'now',
             displayName: 'Now',
-            value: () => formatValue(point, telemetry()?.value(satellite.id, point.id) ?? NaN),
+            value: () =>
+              report ? '' : formatValue(point, telemetry()?.value(satellite.id, point.id) ?? NaN),
           }),
           property({ id: 'raised', displayName: 'Raised', value: () => time(alarm.raisedAt) }),
           property({ id: 'cleared', displayName: 'Cleared', value: () => time(alarm.clearedAt()) }),

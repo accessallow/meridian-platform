@@ -1208,13 +1208,15 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit â
 <div class="code"><div class="code-bar"><span>federation.config.mjs</span><button class="copy" type="button" aria-label="Copy federation.config.mjs">Copy</button></div><pre class="pre"><span class="k">export</span> <span class="k">default</span> <span class="m">withNativeFederation</span>({
   name: <span class="s">'acme-my-plugin'</span>,
   exposes: { <span class="s">'./plugin'</span>: <span class="s">'./projects/acme/my-plugin/src/plugin.ts'</span> },
-  shared: <span class="m">shareAll</span>({ singleton: <span class="k">true</span>, strictVersion: <span class="k">true</span>, requiredVersion: <span class="s">'auto'</span> }),
+  shared: <span class="m">fromPackageJson</span>({ singleton: <span class="k">true</span>, strictVersion: <span class="k">true</span>, requiredVersion: <span class="s">'auto'</span> })
+    .<span class="m">patch</span>([<span class="s">'@angular/*'</span>], { includeSecondaries: { keepAll: <span class="k">true</span> } })
+    .<span class="m">get</span>(),
   sharedMappings: <span class="m">mappingsFromWorkspace</span>({ singleton: <span class="k">true</span> })
     .<span class="m">filter</span>([<span class="s">'@meridian/*'</span>, <span class="s">'@crm/*'</span>])
     .<span class="m">get</span>(),
   features: { ignoreUnusedDeps: <span class="k">true</span>, integrityHashes: <span class="k">true</span> },
 });</pre></div>
-        <p>Everything is a <b>shared singleton</b>: the plugin runs on the host's Angular and the host's <code>@meridian/*</code> instances, so it sees the same Lookup, registry and services.</p>
+        <p>Everything is a <b>shared singleton</b>: the plugin runs on the host's Angular and the host's <code>@meridian/*</code> instances, so it sees the same Lookup, registry and services. Share the same way in the host and the plugin: <code>keepAll</code> shares the Angular entry points that only one of them uses.</p>
       </div></li>
       <li><div><h4>Export the module descriptor</h4>
 <div class="code"><div class="code-bar"><span>src/plugin.ts</span><button class="copy" type="button" aria-label="Copy src/plugin.ts">Copy</button></div><pre class="pre"><span class="k">export</span> <span class="k">const</span> plugin = <span class="m">defineModule</span>({
@@ -1246,8 +1248,10 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit â
 }</pre></div>
           <ul>
             <li><code>remoteEntry</code> must be on the catalogue's origin.</li>
-            <li><code>integrity</code> is the SRI hash of the built <code>remoteEntry.json</code>. Compute it in your release pipeline; <code>tools/plugin-server.mjs</code> shows how.</li>
+            <li><code>integrity</code> is the SRI hash of the built <code>remoteEntry.json</code>. Compute it in your release pipeline; <code>tools/plugins.mjs</code> shows how.</li>
             <li><code>id</code>, <code>version</code> and <code>dependencies</code> must match the descriptor.</li>
+            <li>A static host needs no server of yours: put the plugin's files and the catalogue beside the application, as <code>npm run build</code> does for Mission Control and <code>projects/mission/plugin-debris</code>.</li>
+            <li>Files published anew at the same address are taken at the next start, once the catalogue lists their hash. Give a new version its own address if users should decide when to update.</li>
           </ul>
         </div>
       </div></li>
@@ -1661,7 +1665,7 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit â
     <dl class="specs">
       <div><dt>Only allow-listed catalogues are trusted</dt><dd><code>bootstrapMeridian({ catalogs: ['https://plugins.example.com/catalog.json'] })</code>. <code>PluginService</code> reads only these URLs. Installed plugins whose catalogue is later removed are not loaded at the next startup. A catalogue is an endorsement: whoever controls it can run code in the application.</dd></div>
       <div><dt>Code comes from the catalogue's origin</dt><dd><code>readCatalogue</code> skips entries whose <code>remoteEntry</code> is elsewhere, so a compromised CDN outside that origin cannot substitute code.</dd></div>
-      <div><dt>Every entry carries an integrity hash</dt><dd>A subresource-integrity value of <code>remoteEntry.json</code>. The loader fetches the entry, computes its digest with Web Crypto, and refuses the plugin if it differs.</dd></div>
+      <div><dt>Every entry carries an integrity hash</dt><dd>A subresource-integrity value of <code>remoteEntry.json</code>. The loader fetches the entry, computes its digest with Web Crypto, and refuses the plugin if it differs. When an installed plugin no longer fits its stored hash, its catalogue is read again: another hash there means the plugin was published anew, and the present files are checked against that.</dd></div>
       <div><dt>The loaded module must be the one listed</dt><dd>The exported descriptor must have the catalogue entry's id and version, or loading fails.</dd></div>
       <div><dt>The user consents</dt><dd>Installing shows what will be installed and enabled, and each plugin's licence, which the user must accept.</dd></div>
     </dl>
@@ -1679,7 +1683,7 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit â
         <ul class="checklist" id="deploy-checklist">
           <li><input type="checkbox" id="dc1"><label for="dc1">Serve the application, the catalogues and the plugins over <b>HTTPS</b> only.</label></li>
           <li><input type="checkbox" id="dc2"><label for="dc2">Allow-list catalogues on origins you control. Keep the list in the application build, not in user-editable settings.</label></li>
-          <li><input type="checkbox" id="dc3"><label for="dc3">Generate integrity hashes from the files you publish, in the release pipeline. <code>tools/plugin-server.mjs</code> shows how: SHA-384 of each <code>remoteEntry.json</code>.</label></li>
+          <li><input type="checkbox" id="dc3"><label for="dc3">Generate integrity hashes from the files you publish, in the release pipeline. <code>tools/plugins.mjs</code> shows how: SHA-384 of each <code>remoteEntry.json</code>.</label></li>
           <li><input type="checkbox" id="dc4"><label for="dc4">Set a <b>Content Security Policy</b> (example alongside).</label></li>
           <li><input type="checkbox" id="dc5"><label for="dc5">Serve plugin files with <code>Cache-Control</code> that matches your release process. A changed file with a cached, outdated catalogue fails the integrity check: safe, but it blocks the plugin.</label></li>
           <li><input type="checkbox" id="dc6"><label for="dc6">Review every plugin version before adding it to a catalogue, and keep the catalogue under change control.</label></li>

@@ -19,9 +19,14 @@ const TITLES: Readonly<Record<Exclude<Stage, 'ready' | 'done'>, string>> = {
   investigate: 'Find out why',
   act: 'Repair it',
   recover: 'Back to normal',
+  extend: 'Something new',
 };
 type Told = keyof typeof TITLES;
 const TOLD = STAGES.filter((stage): stage is Told => stage in TITLES);
+
+/** What the plugin adds, and where to get it. */
+const APPROACHES = 'mc.debris.approaches';
+const PLUGINS_ACTION = 'meridian.plugins.show';
 
 /** The Guide: a story of three minutes through the console, or a way to start it. */
 @Component({
@@ -162,6 +167,8 @@ export class GuideView {
         return this.story.healthy()
           ? 'All values are good again. Acknowledge the alarms to close them.'
           : 'The heater is off. Time runs fast again while the battery charges in sunlight.';
+      case 'extend':
+        return 'You repaired it. One more thing: the console can learn something new while it runs. Install Debris Watch in the Plugin Manager. A menu, a view and new alarms appear, without a reload.';
       default:
         return '';
     }
@@ -237,8 +244,22 @@ export class GuideView {
               leave,
             ]
           : [leave];
+      case 'extend':
+        return [
+          { ...this.action('Open the Plugin Manager', 'plus', PLUGINS_ACTION), primary: true },
+          {
+            label: 'Skip This',
+            icon: 'check',
+            run: () => {
+              story.finish();
+            },
+          },
+        ];
       case 'done':
         return [
+          ...(this.windows.views().has(APPROACHES)
+            ? [this.view('Close Approaches', 'mc-approach', APPROACHES)]
+            : []),
           this.windows.role() === 'planning'
             ? this.layout('Overview Layout', 'mc-globe', 'default')
             : this.layout('Planning Layout', 'mc-pass', 'planning'),

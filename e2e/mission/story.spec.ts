@@ -45,8 +45,23 @@ test('the Guide leads from a quiet shift to a repaired satellite', async ({ page
   await decision.getByRole('button', { name: 'Go', exact: true }).click({ timeout: 90_000 });
   await expect(step(page)).toContainText('Back to normal', { timeout: 30_000 });
   await press(page, 'Acknowledge the Alarms');
-  await expect(guide(page)).toContainText('Well done');
+  await expect(step(page)).toContainText('Something new');
   await expect(page.locator('mc-alarm-badge')).toHaveText('No open alarms');
+
+  // The last step installs a plugin into the running console.
+  await press(page, 'Open the Plugin Manager');
+  await page
+    .locator('mp-plugin-manager')
+    .getByRole('row', { name: /Debris Watch/ })
+    .getByRole('button', { name: 'Install' })
+    .click();
+  const wizard = page.getByRole('dialog', { name: 'Install Debris Watch' });
+  await wizard.getByRole('button', { name: 'Next' }).click();
+  await wizard.getByRole('checkbox', { name: /I accept/ }).check();
+  await wizard.getByRole('button', { name: 'Finish' }).click();
+  await expect(guide(page)).toContainText('Well done');
+  await press(page, 'Close Approaches');
+  await expect(page.locator('mc-approaches-view')).toContainText('Heron 1 · Fragment');
 
   // Another layout for another kind of work: the map gets the large place.
   await press(page, 'Planning Layout');
@@ -54,7 +69,7 @@ test('the Guide leads from a quiet shift to a repaired satellite', async ({ page
   await front(page, 'Passes');
   await expect(guide(page)).toContainText('Well done');
   await press(page, 'Overview Layout');
-  await expect(page.getByRole('heading', { name: 'Battery recovery' })).toBeVisible();
+  await front(page, 'Plugins');
 });
 
 test('Quick Search goes to satellites, stations, telemetry and procedures', async ({ page }) => {

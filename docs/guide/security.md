@@ -29,6 +29,9 @@ substitute code.
   plugin if it differs.
 - The hash is checked before any of the plugin's code is imported, at install and at every
   startup.
+- When an installed plugin no longer fits its stored hash, its catalogue is read again. If that lists
+  another hash, the present files are checked against it and loaded (ADR 037). If not, the plugin is
+  refused.
 - The remote entry lists the plugin's chunks. Native Federation's `integrityHashes` feature adds
   hashes for them, so the chain of trust runs from the catalogue to each file.
 
@@ -54,7 +57,7 @@ licence, which the user must accept.
 2. Allow-list catalogues on origins you control. Keep the list in the application build, not in
    user-editable settings.
 3. Generate catalogue integrity hashes from the files you publish, in the release pipeline.
-   `tools/plugin-server.mjs` shows how: SHA-384 of each `remoteEntry.json`.
+   `tools/plugins.mjs` shows how: SHA-384 of each `remoteEntry.json`.
 4. Set a **Content Security Policy**. For example:
 
    ```text

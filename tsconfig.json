@@ -218,6 +218,12 @@
       "path": "./projects/mission/branding/tsconfig.spec.json"
     },
     {
+      "path": "./projects/mission/plugin-debris/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/mission/plugin-debris/tsconfig.spec.json"
+    },
+    {
       "path": "./projects/mission/app/tsconfig.app.json"
     },
     {

@@ -11,6 +11,7 @@ import {
   compareVersions,
   I18nService,
   LogService,
+  ModuleDescriptor,
   ModuleManager,
   parseVersion,
   PLUGIN_CATALOGS,
@@ -267,6 +268,9 @@ export class PluginService {
   /**
    * Loads the installed plugins again and lets the module system enable them (or keep them
    * disabled, as the user chose). The plugins module runs it at startup.
+   *
+   * When the files of a plugin were published anew, the hash from the day of the installation no
+   * longer fits. Its catalogue is asked for the present entry, which is as trusted as the first.
    */
   async restore(): Promise<void> {
     const stored = await this.storage.get(NAMESPACE, INSTALLED_KEY);
@@ -275,9 +279,12 @@ export class PluginService {
     this.installedEntries.set(allowed);
     const descriptors = [];
     const failures = new Map<string, string>();
+    const replaced = new Map<string, PluginEntry>();
     for (const record of allowed) {
       try {
-        descriptors.push(await this.loader.load(record));
+        const { descriptor, entry } = await this.loadInstalled(record);
+        descriptors.push(descriptor);
+        if (entry !== record) replaced.set(entry.id, entry);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         failures.set(record.id, message);
@@ -285,9 +292,27 @@ export class PluginService {
       }
     }
     this.failures.set(failures);
+    if (replaced.size) await this.remember(allowed.map((r) => replaced.get(r.id) ?? r));
     if (descriptors.length) {
       this.modules.install(...descriptors);
       await this.modules.refresh();
+    }
+  }
+
+  /** Loads an installed plugin as it was installed, or else as its catalogue lists it now. */
+  private async loadInstalled(
+    record: InstalledPlugin,
+  ): Promise<{ readonly descriptor: ModuleDescriptor; readonly entry: InstalledPlugin }> {
+    try {
+      return { descriptor: await this.loader.load(record), entry: record };
+    } catch (error) {
+      if (!untracked(this.entries).length) await this.refresh();
+      const entry = untracked(this.entries).find(
+        (e) => e.id === record.id && e.catalogue === record.catalogue,
+      );
+      if (!entry || entry.integrity === record.integrity) throw error;
+      this.logger.info(`${record.id} was published anew; loading ${entry.version}.`);
+      return { descriptor: await this.loader.load(entry), entry };
     }
   }
 

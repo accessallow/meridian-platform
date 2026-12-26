@@ -71,12 +71,16 @@ function entry(id: string, version: string, extra: Partial<PluginEntry> = {}) {
 class FakeLoader implements PluginLoader {
   readonly loaded: string[] = [];
   readonly failing = new Set<string>();
+  /** Integrity hashes that no longer fit the files. */
+  readonly stale = new Set<string>();
   readonly modules = new Map<string, ModuleDescriptor>();
 
   load(plugin: PluginEntry): Promise<ModuleDescriptor> {
     this.loaded.push(`${plugin.id}@${plugin.version}`);
     const module = this.modules.get(`${plugin.id}@${plugin.version}`);
-    if (this.failing.has(plugin.id) || !module) return Promise.reject(new Error(`No ${plugin.id}`));
+    if (this.failing.has(plugin.id) || this.stale.has(plugin.integrity) || !module) {
+      return Promise.reject(new Error(`No ${plugin.id}`));
+    }
     return Promise.resolve(module);
   }
 }
@@ -224,7 +228,7 @@ describe('PluginService', () => {
   let catalogue: { plugins: unknown[] };
   let storage: StorageService;
 
-  async function boot(fetchFails = false) {
+  async function boot(fetchFails = false, refresh = true) {
     TestBed.resetTestingModule();
     const test = await createTestPlatform({
       storage,
@@ -252,7 +256,7 @@ describe('PluginService', () => {
       ],
     });
     const service = test.inject(PluginService);
-    await service.refresh();
+    if (refresh) await service.refresh();
     return { test, service, modules: test.inject(ModuleManager) };
   }
 
@@ -347,6 +351,25 @@ describe('PluginService', () => {
     expect(
       second.test.log.records().some((r) => r.message.includes('Could not load the plugin a.lib')),
     ).toBe(true);
+  });
+
+  it('takes a plugin that was published anew from its catalogue', async () => {
+    const { service } = await boot();
+    await service.install('a.lib');
+    // The same version, built again: the files at the old address have another hash now.
+    catalogue = { plugins: [entry('a.lib', '1.0.0', { integrity: 'sha384-BBBB' })] };
+    loader.stale.add('sha384-AAAA');
+    const second = await boot(false, false);
+    await second.service.restore();
+    expect(second.service.loadFailures().size).toBe(0);
+    expect(second.modules.isEnabled('a.lib')).toBe(true);
+    expect(second.service.installed().map((p) => p.integrity)).toEqual(['sha384-BBBB']);
+    // The new hash is remembered, so the next start needs no catalogue.
+    loader.loaded.length = 0;
+    const third = await boot(true);
+    await third.service.restore();
+    expect(third.modules.isEnabled('a.lib')).toBe(true);
+    expect(loader.loaded).toEqual(['a.lib@1.0.0']);
   });
 
   it('fails an install whose activation fails', async () => {

@@ -1063,3 +1063,75 @@ verify thermal.heater = <span class="s">Off</span> within <span class="k">1 min<
     </div>
   </div>
 </article>
+
+<!-- ============================ 037 ============================ -->
+<article class="sheet" id="adr-037">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">037</span></div>
+    <div class="tb-title"><span class="lbl">mission control · plugins</span><h3>Plugins beside a static build</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-27</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-014">014</a></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-004">004</a><a class="delta" href="#adr-030">030</a><a class="delta" href="#adr-033">033</a><a class="delta" href="#adr-036">036</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The build puts the plugin and its catalogue beside the application, as plain files. A plugin that was published anew is taken from its catalogue again. Any module may raise alarms, a plugin too.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>Installing a plugin into a running application is the least common thing this platform does, so the public demonstration must have it. A static host has no server to compute a catalogue. Each deployment also replaces the plugin's files, while visitors keep the integrity hash of the day they installed it.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 250" role="img" aria-label="The deployed folder holds the application, plugins/catalog.json and plugins/debris. The Plugin Manager reads the catalogue, checks the hash of the plugin's remoteEntry.json and loads it. The plugin uses the console's Angular and platform, and gives it a menu, a view and an AlarmSource. The alarm log follows the AlarmSource as it follows the telemetry.">
+          <rect x="10" y="14" width="196" height="222" class="bx"/><text x="24" y="36" class="tm">one folder of files</text>
+          <rect x="24" y="50" width="168" height="46" class="bx"/><text x="108" y="70" text-anchor="middle" class="tm">index.html</text><text x="108" y="88" text-anchor="middle" class="tms">the console</text>
+          <rect x="24" y="108" width="168" height="46" class="bx"/><text x="108" y="128" text-anchor="middle" class="tm">plugins/catalog.json</text><text x="108" y="146" text-anchor="middle" class="tms">relative address, hash</text>
+          <rect x="24" y="176" width="168" height="46" class="bx"/><text x="108" y="196" text-anchor="middle" class="tm">plugins/debris/</text><text x="108" y="214" text-anchor="middle" class="tms">remoteEntry.json</text>
+          <line x1="108" x2="108" y1="154" y2="174" class="lns dash"/>
+          <rect x="268" y="108" width="150" height="54" class="bxa"/><text x="343" y="132" text-anchor="middle" class="tm">Plugin Manager</text><text x="343" y="150" text-anchor="middle" class="tms">checks the hash</text>
+          <line x1="192" x2="266" y1="131" y2="131" class="ln"/><line x1="192" x2="266" y1="196" y2="156" class="ln"/>
+          <rect x="480" y="20" width="150" height="50" class="bx"/><text x="555" y="42" text-anchor="middle" class="tm">Debris menu, view</text><text x="555" y="60" text-anchor="middle" class="tms">without a reload</text>
+          <rect x="480" y="108" width="150" height="54" class="bx"/><text x="555" y="132" text-anchor="middle" class="tm">AlarmSource</text><text x="555" y="150" text-anchor="middle" class="tms">close approaches</text>
+          <rect x="480" y="186" width="150" height="50" class="bxa"/><text x="555" y="208" text-anchor="middle" class="tm">AlarmLog</text><text x="555" y="226" text-anchor="middle" class="tms">telemetry and sources</text>
+          <line x1="418" x2="478" y1="126" y2="50" class="ln"/><line x1="418" x2="478" y1="135" y2="135" class="ln"/><line x1="555" x2="555" y1="162" y2="184" class="lns dash"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 37.1</b> Everything on the left is served as it is. The hash in the catalogue is of the file beside it.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="c">// in the plugin's descriptor</span>
+services: [service({
+  id: <span class="s">'mc.debris.alarms'</span>,
+  token: AlarmSource,
+  useFactory: ({ injector }) =&gt;
+    injector.get(ApproachWatch),
+})]
+
+<span class="c">// what the alarm log follows</span>
+interface AlarmSource {
+  reports: Signal&lt;readonly AlarmReport[]&gt;
+}</pre>
+      <dl class="specs">
+        <div><dt>The plugin</dt><dd><code>projects/mission/plugin-debris</code>, a remote that shares <code>@mc/model</code> and <code>@mc/orbit</code> as well as Angular and the platform.</dd></div>
+        <div><dt>The build</dt><dd><code>tools/build.mjs</code> copies the plugin beside the console and writes the catalogue. <code>tools/plugins.mjs</code> lists the plugins of both applications.</dd></div>
+        <div><dt>Published anew</dt><dd>When a stored entry no longer loads and its catalogue lists another hash, <code>restore()</code> takes the present entry and remembers it. The allow-list and the hash check still hold.</dd></div>
+        <div><dt>One Angular</dt><dd>Every Angular entry point is shared, so a plugin may use one that the host does not.</dd></div>
+        <div><dt>Alarm reports</dt><dd>A satellite, a value with its unit and limits, since when and until when. When a source is gone, so are its alarms.</dd></div>
+        <div><dt>Debris Watch</dt><dd>Looks six hours ahead, half an hour at a time. Below 1 km is an alarm, below 5 km a warning, up to 25 km is listed. The objects are invented.</dd></div>
+        <div><dt>The story</dt><dd>Installing it is the last step of the Guide, and can be skipped.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>The demonstration is a folder of files, its plugin included.</li>
+        <li>An end-to-end test installs it from those files and checks that no second Angular or platform is downloaded.</li>
+        <li>A plugin's alarms are acknowledged, shelved and counted like any other.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>Unused copies of the shared libraries lie in the plugin's folder.</li>
+        <li><code>ng build</code> alone and the dev server have an empty catalogue.</li>
+        <li>A new version at the same address is installed at the next start without asking.</li>
+        <li>Real screening works with uncertainties, which invented orbits do not have.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

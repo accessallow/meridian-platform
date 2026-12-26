@@ -41,4 +41,11 @@ export {
   type PassActivity,
 } from './lib/passes';
 export { Procedures, type ProcedureProgress, type RunOutcome } from './lib/procedures';
-export { Alarm, ALARM_ACTIONS_FOLDER, AlarmLog, type Severity } from './lib/alarms';
+export {
+  Alarm,
+  ALARM_ACTIONS_FOLDER,
+  AlarmLog,
+  AlarmSource,
+  type AlarmReport,
+  type Severity,
+} from './lib/alarms';

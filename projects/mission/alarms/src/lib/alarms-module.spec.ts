@@ -19,6 +19,8 @@ import { provideMeridianWindows, WindowManager, windowsModule, Workspace } from 
 import {
   Alarm,
   AlarmLog,
+  AlarmReport,
+  AlarmSource,
   Fleet,
   missionModelModule,
   Satellite,
@@ -301,5 +303,71 @@ describe('alarmsModule', () => {
     await until(() => {
       expect(TestBed.inject(GlobalContext).lookup.lookup(Alarm)).toBe(newest());
     });
+  });
+
+  it('follows the reports of another module, and forgets them when it is gone', async () => {
+    const { log, newest, notes, telemetry } = await boot();
+    telemetry.send('one', 50, 50, 50);
+    const report: AlarmReport = {
+      id: 'debris/1',
+      satellite: { id: 'two', name: 'Sat two' } as Satellite,
+      point: { id: 'miss', name: 'Approach', subsystem: 'Orbit', unit: 'km', decimals: 1 },
+      value: 3,
+      severity: 'warning',
+      raisedAt: START + 5000,
+      clearedAt: null,
+      action: 'test.show',
+    };
+    const reports = signal<readonly AlarmReport[]>([report]);
+    const modules = TestBed.inject(ModuleManager);
+    modules.install(
+      defineModule({
+        id: 'test.source',
+        displayName: 'Source',
+        version: '1.0.0',
+        services: [service({ id: 'test.source', token: AlarmSource, useValue: { reports } })],
+      }),
+    );
+    await modules.enable('test.source');
+    TestBed.tick();
+    expect(log.all()).toHaveLength(2);
+    expect(newest().report).toBe(report);
+    expect(log.condition('two')).toBe('warning');
+    expect(notes()[0]?.title).toBe('Sat two: Approach warning');
+
+    log.acknowledge(newest());
+    reports.set([{ ...report, severity: 'alarm', value: 0.5, detail: 'At seven' }]);
+    TestBed.tick();
+    expect([newest().severity(), newest().value(), newest().acknowledged()]).toEqual([
+      'alarm',
+      0.5,
+      false,
+    ]);
+    expect([notes()[0]?.title, notes()[0]?.detail]).toEqual([
+      'Sat two: Approach alarm',
+      'At seven',
+    ]);
+
+    const { rows, until } = await render();
+    await until(() => {
+      expect(rows()[0]).toEqual([
+        'Sat two · Approach',
+        'Alarm',
+        'Active, new',
+        '0.5 km',
+        '',
+        '06:00:05',
+      ]);
+    });
+
+    reports.set([{ ...report, severity: 'alarm', value: 0.5, clearedAt: START + 9000 }]);
+    TestBed.tick();
+    expect(log.condition('two')).toBe('nominal');
+    expect(newest().clearedAt()).toBe(START + 9000);
+    expect(notes()).toHaveLength(3);
+
+    await modules.disable('test.source');
+    TestBed.tick();
+    expect(log.all().map((a) => a.satellite.id)).toEqual(['one']);
   });
 });

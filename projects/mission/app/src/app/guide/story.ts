@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { DefaultLookup, GlobalContext, lookupSignal } from '@meridian/core';
+import { DefaultLookup, GlobalContext, lookupSignal, ModuleManager } from '@meridian/core';
 import { WindowManager } from '@meridian/windows';
 import {
   Alarm,
@@ -24,6 +24,7 @@ export const STAGES = [
   'investigate',
   'act',
   'recover',
+  'extend',
   'done',
 ] as const;
 
@@ -36,6 +37,9 @@ const CHARGE = 'power.charge';
 const HEATER = 'thermal.heater';
 /** The procedure that repairs it. */
 export const RECOVERY = `${PROCEDURES_FOLDER}/Battery recovery.procedure`;
+
+/** The module id of the plugin that the last step installs. */
+const PLUGIN = 'mc.debris';
 
 /** A contact further away than this passes at the highest speed. */
 const FAR = 10 * 60_000;
@@ -56,6 +60,7 @@ export class Story {
   private readonly procedures = lookupSignal(Procedures, this.lookup);
   private readonly selected = lookupSignal(Alarm, inject(GlobalContext).lookup);
   private readonly windows = inject(WindowManager);
+  private readonly modules = inject(ModuleManager);
   private readonly current = signal<Stage>('ready');
 
   /** Where the story is. */
@@ -112,6 +117,8 @@ export class Story {
         return !this.alarms()
           ?.open()
           .some((a) => a.satellite.id === SATELLITE);
+      case 'extend':
+        return this.modules.isEnabled(PLUGIN);
     }
   });
 
@@ -158,6 +165,11 @@ export class Story {
   start(): void {
     this.clock()?.setPaused(false);
     this.current.set('watch');
+  }
+
+  /** Ends the story without its last step. */
+  finish(): void {
+    this.current.set('done');
   }
 
   /** Leaves the story where it is. The mission goes on. */

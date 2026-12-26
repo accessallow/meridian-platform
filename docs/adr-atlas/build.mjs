@@ -265,6 +265,13 @@ const ADRS = [
     'R',
     'A guide that watches the mission instead of scripting it, and layouts for each kind of work.',
   ],
+  [
+    37,
+    'Plugins beside a static build',
+    '2026-12-27',
+    'R',
+    'A plugin installs from plain files beside the application, and any module may raise alarms.',
+  ],
 ];
 // [from, to, kind]: a = amends, i = implements, r = relates to
 const EDGES = [
@@ -315,11 +322,16 @@ const EDGES = [
   [36, 31, 'r'],
   [36, 33, 'r'],
   [36, 35, 'r'],
+  [37, 14, 'a'],
+  [37, 4, 'r'],
+  [37, 30, 'r'],
+  [37, 33, 'r'],
+  [37, 36, 'r'],
 ];
 const VOLS = {
   G: ['Volume I', 'Ground rules', '001–006 · day one, before any code'],
   P: ['Volume II', 'The platform, phase by phase', '007–016 · one sheet per build phase'],
-  R: ['Volume III', 'Revisions', '017–036 · follow-ups after real use'],
+  R: ['Volume III', 'Revisions', '017–037 · follow-ups after real use'],
 };
 
 const pad = (n) => String(n).padStart(3, '0');
@@ -328,7 +340,7 @@ const esc = (s) =>
 
 // ---- Revision map ----
 const X0 = 40,
-  STEP = 1080 / 35,
+  STEP = 1080 / 36,
   BASE = 330;
 const x = (n) => +(X0 + (n - 1) * STEP).toFixed(1);
 const inDeg = {},

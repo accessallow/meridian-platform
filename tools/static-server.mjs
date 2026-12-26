@@ -50,8 +50,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const dir = join(rootDir, 'dist', project, 'browser');
 
   if (args.includes('--build') || !existsSync(join(dir, 'index.html'))) {
-    const ng = join(rootDir, 'node_modules/@angular/cli/bin/ng.js');
-    const { status } = spawnSync(process.execPath, [ng, 'build', project], {
+    const build = join(rootDir, 'tools/build.mjs');
+    const { status } = spawnSync(process.execPath, [build, project], {
       cwd: rootDir,
       stdio: 'inherit',
     });

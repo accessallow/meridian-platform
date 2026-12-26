@@ -35,6 +35,8 @@ export interface OrbitState extends GeoPoint {
   readonly fixed: Vector3;
   /** Position in the frame that does not turn (TEME), in kilometres. */
   readonly inertial: Vector3;
+  /** Velocity in the same frame, in kilometres per second. */
+  readonly velocity: Vector3;
   /** Whether the Sun reaches it, or the Earth is in the way. */
   readonly sunlit: boolean;
 }
@@ -133,6 +135,7 @@ export class Orbit {
       speed: Math.hypot(velocity.x, velocity.y, velocity.z),
       fixed: eciToEcf(position, rotation),
       inertial: position,
+      velocity,
       sunlit: !inShadow(position, sunDirection(time)),
     };
   }

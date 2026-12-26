@@ -173,7 +173,7 @@
     <dl class="specs">
       <div><dt>Only allow-listed catalogues are trusted</dt><dd><code>bootstrapMeridian({ catalogs: ['https://plugins.example.com/catalog.json'] })</code>. <code>PluginService</code> reads only these URLs. Installed plugins whose catalogue is later removed are not loaded at the next startup. A catalogue is an endorsement: whoever controls it can run code in the application.</dd></div>
       <div><dt>Code comes from the catalogue's origin</dt><dd><code>readCatalogue</code> skips entries whose <code>remoteEntry</code> is elsewhere, so a compromised CDN outside that origin cannot substitute code.</dd></div>
-      <div><dt>Every entry carries an integrity hash</dt><dd>A subresource-integrity value of <code>remoteEntry.json</code>. The loader fetches the entry, computes its digest with Web Crypto, and refuses the plugin if it differs.</dd></div>
+      <div><dt>Every entry carries an integrity hash</dt><dd>A subresource-integrity value of <code>remoteEntry.json</code>. The loader fetches the entry, computes its digest with Web Crypto, and refuses the plugin if it differs. When an installed plugin no longer fits its stored hash, its catalogue is read again: another hash there means the plugin was published anew, and the present files are checked against that.</dd></div>
       <div><dt>The loaded module must be the one listed</dt><dd>The exported descriptor must have the catalogue entry's id and version, or loading fails.</dd></div>
       <div><dt>The user consents</dt><dd>Installing shows what will be installed and enabled, and each plugin's licence, which the user must accept.</dd></div>
     </dl>
@@ -191,7 +191,7 @@
         <ul class="checklist" id="deploy-checklist">
           <li><input type="checkbox" id="dc1"><label for="dc1">Serve the application, the catalogues and the plugins over <b>HTTPS</b> only.</label></li>
           <li><input type="checkbox" id="dc2"><label for="dc2">Allow-list catalogues on origins you control. Keep the list in the application build, not in user-editable settings.</label></li>
-          <li><input type="checkbox" id="dc3"><label for="dc3">Generate integrity hashes from the files you publish, in the release pipeline. <code>tools/plugin-server.mjs</code> shows how: SHA-384 of each <code>remoteEntry.json</code>.</label></li>
+          <li><input type="checkbox" id="dc3"><label for="dc3">Generate integrity hashes from the files you publish, in the release pipeline. <code>tools/plugins.mjs</code> shows how: SHA-384 of each <code>remoteEntry.json</code>.</label></li>
           <li><input type="checkbox" id="dc4"><label for="dc4">Set a <b>Content Security Policy</b> (example alongside).</label></li>
           <li><input type="checkbox" id="dc5"><label for="dc5">Serve plugin files with <code>Cache-Control</code> that matches your release process. A changed file with a cached, outdated catalogue fails the integrity check: safe, but it blocks the plugin.</label></li>
           <li><input type="checkbox" id="dc6"><label for="dc6">Review every plugin version before adding it to a catalogue, and keep the catalogue under change control.</label></li>

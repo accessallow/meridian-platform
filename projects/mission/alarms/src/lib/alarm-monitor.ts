@@ -4,6 +4,8 @@ import { NotificationService } from '@meridian/notifications';
 import {
   Alarm,
   AlarmLog,
+  AlarmReport,
+  AlarmSource,
   Condition,
   conditionName,
   conditionOf,
@@ -35,8 +37,9 @@ class RaisedAlarm implements Alarm {
     readonly raisedAt: number,
     severity: Severity,
     value: number,
+    readonly report: AlarmReport | null = null,
   ) {
-    this.id = `${satellite.id}/${point.id}/${String(raisedAt)}`;
+    this.id = report?.id ?? `${satellite.id}/${point.id}/${String(raisedAt)}`;
     this.severity = signal(severity);
     this.value = signal(value);
   }
@@ -51,12 +54,14 @@ interface Channel {
 /**
  * The alarm log. It looks at every sample of every point that has limits, however many arrive at
  * a time, so an alarm carries the mission time of the sample and not of the moment it was seen.
+ * Other modules raise alarms through an {@link AlarmSource}.
  */
 @Injectable()
 export class AlarmMonitor implements AlarmLog {
   private readonly lookup = inject(DefaultLookup);
   private readonly telemetry = lookupSignal(TelemetrySource, this.lookup);
   private readonly fleet = lookupSignal(Fleet, this.lookup);
+  private readonly sources = this.lookup.result(AlarmSource).instances;
   private readonly notifications = inject(NotificationService);
   private readonly requests = inject(AlarmRequests);
   private readonly channels = new Map<string, Channel>();
@@ -79,6 +84,12 @@ export class AlarmMonitor implements AlarmLog {
       if (!telemetry || now === undefined) return;
       untracked(() => {
         this.check(telemetry, satellites, now);
+      });
+    });
+    effect(() => {
+      const reports = this.sources().flatMap((source) => source.reports());
+      untracked(() => {
+        this.follow(reports);
       });
     });
   }
@@ -129,6 +140,35 @@ export class AlarmMonitor implements AlarmLog {
     }
   }
 
+  /** Brings the alarms of the sources in line with what they report now. */
+  private follow(reports: readonly AlarmReport[]): void {
+    const reported = new Set(reports.map((r) => r.id));
+    if (this.alarms().some((a) => a.report && !reported.has(a.id))) {
+      this.alarms.update((alarms) => alarms.filter((a) => !a.report || reported.has(a.id)));
+    }
+    for (const report of reports) {
+      const { id, satellite, point, severity, value, raisedAt, clearedAt } = report;
+      let alarm = this.alarms().find((a) => a.id === id);
+      const before = alarm?.severity();
+      if (!alarm) {
+        alarm = new RaisedAlarm(satellite, point, raisedAt, severity, value, report);
+        this.add(alarm);
+      }
+      alarm.severity.set(severity);
+      alarm.value.set(value);
+      alarm.clearedAt.set(clearedAt);
+      if (clearedAt === null && before !== 'alarm' && before !== severity) {
+        alarm.acknowledged.set(false);
+        this.notify(alarm, { severity, value, at: raisedAt }, report.detail);
+      }
+    }
+  }
+
+  /** Newest first; an alarm of a source may be older than the newest. */
+  private add(alarm: RaisedAlarm): void {
+    this.alarms.update((alarms) => [alarm, ...alarms].sort((a, b) => b.raisedAt - a.raisedAt));
+  }
+
   private channel(key: string): Channel {
     let channel = this.channels.get(key);
     if (!channel) {
@@ -151,13 +191,21 @@ export class AlarmMonitor implements AlarmLog {
     } else {
       const { severity, at, value } = event;
       channel.alarm = new RaisedAlarm(satellite, point, at, severity, value);
-      this.alarms.update((alarms) => [...(channel.alarm ? [channel.alarm] : []), ...alarms]);
+      this.add(channel.alarm);
     }
-    const alarm = channel.alarm;
+    this.notify(channel.alarm, event);
+  }
+
+  private notify(
+    alarm: RaisedAlarm,
+    event: { readonly severity: Severity; readonly at: number; readonly value: number },
+    detail?: string,
+  ): void {
+    const { satellite, point } = alarm;
     if ((alarm.shelvedUntil() ?? 0) > event.at) return;
     this.notifications.notify({
       title: `${satellite.name}: ${point.name} ${conditionName(event.severity).toLowerCase()}`,
-      detail: `${formatValue(point, event.value)} at ${formatMissionTime(event.at)} UTC`,
+      detail: detail ?? `${formatValue(point, event.value)} at ${formatMissionTime(event.at)} UTC`,
       category: event.severity === 'alarm' ? 'error' : 'warning',
       actions: [
         {

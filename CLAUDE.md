@@ -42,6 +42,7 @@ projects/crm/plugin-reports/ @crm/plugin-reports the crm.reports remote plugin (
 projects/mission/<name>/    @mc/<name>        Mission Control (ADR 030): model, orbit (plain functions), simulation,
                                               fleet, globe, telemetry, alarms, passes, procedures, branding, app
                                               (@mc/studio, Angular project mission-control)
+projects/mission/plugin-debris/ @mc/debris    the mc.debris remote plugin (Angular project plugin-debris)
 e2e/                        Playwright tests (e2e/mission: against its production build)
 tools/                      workspace scripts (.mjs, node:test self-tests)
 docs/adr/  docs/guide/  docs/spec/
@@ -413,7 +414,7 @@ layer: mergeLayers(
 - Read the repository with `lookupSignal(CustomerRepository)`, never by injecting a class, so
   views follow when another module supersedes it.
 
-## Mission Control (ADR 030–036)
+## Mission Control (ADR 030–037)
 
 - Its modules depend only on platform libraries, `@mc/model` and `@mc/orbit`, and meet through
   capabilities, Lookup and registry folders such as `Mission/Satellite/Actions`.
@@ -433,6 +434,10 @@ layer: mergeLayers(
   used: they are live, so do not copy a `TelemetryPoint`.
 - The Guide (`projects/mission/app/src/app/guide/`) follows the state of the mission. When a change
   moves the fault, its alarm or its procedure, play `e2e/mission/story.spec.ts`.
+- `AlarmLog` follows every `AlarmSource`: a module that finds something other than telemetry wrong
+  contributes one. Its report ids must stay the same while it is about the same thing.
+- Plugins are in `tools/plugins.mjs` and built with the console: use `npm run build -- mission-control`
+  or `npm run site:mission -- --build`. `ng build` alone, and the dev server, have no plugins (ADR 037).
 - Show a condition with its icon shape and its word, never with colour alone.
 
 ## Testing rules (ADR 005)
