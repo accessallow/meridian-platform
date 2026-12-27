@@ -42,6 +42,11 @@ open, and two collided with how the Angular CDK works.
 - **Clicking an open submenu's item keeps it open.** The CDK opens submenus on hover and toggles them
   on click, so a click right after hovering closed the submenu. `ActionMenu` reopens it, as desktop
   menus do.
+- **A diagonal move reaches a submenu.** On the way from an item to its submenu the pointer crosses
+  other items, and the CDK closed the submenu at the first of them. `SubmenuAim` keeps it open while
+  the pointer heads for it, and lets go when it turns away or rests for 250 ms. The CDK's own menu aim
+  was not enough: it loses the open submenu when items have elements in them, as ours do, and a slow
+  move outlasts its fixed delay.
 - Folder submenus with no items are not shown.
 
 ### Key bindings

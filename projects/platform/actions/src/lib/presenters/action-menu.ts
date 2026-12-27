@@ -12,6 +12,7 @@ import {
   SubmenuMenuItem,
 } from './menu-model';
 import { MnemonicLabelText, parseMnemonic } from './mnemonic';
+import { SubmenuAim } from './submenu-aim';
 
 /**
  * A menu panel built on the CDK menu (keyboard navigation, typeahead, submenus, ARIA roles): the
@@ -28,9 +29,10 @@ import { MnemonicLabelText, parseMnemonic } from './mnemonic';
     Icon,
     MnemonicLabelText,
     NgTemplateOutlet,
+    SubmenuAim,
   ],
   template: `
-    <div cdkMenu class="mp-menu" [attr.aria-label]="label() || null">
+    <div cdkMenu mpSubmenuAim class="mp-menu" [attr.aria-label]="label() || null">
       @for (item of resolved(); track item.id) {
         @if (item.kind === 'separator') {
           <div class="mp-menu-separator" role="separator"></div>
