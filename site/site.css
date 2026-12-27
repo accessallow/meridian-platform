@@ -377,6 +377,7 @@ h2 + .sub {
   list-style: none;
 }
 .layer li {
+  overflow-wrap: anywhere;
   padding: 0.6rem 0.75rem;
   background: var(--card);
   border: 1px solid var(--line);

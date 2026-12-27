@@ -47,10 +47,19 @@ for (const theme of ['light', 'dark'] as const) {
       expect(
         violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
       ).toEqual([]);
-      const wider = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(wider, `at ${String(width)} pixels`).toBeLessThanOrEqual(0);
+      const wider = () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+      expect(await wider(), `at ${String(width)} pixels`).toBeLessThanOrEqual(0);
+      // The page takes the font of the system, and some are much wider than others.
+      const font = await page.addStyleTag({
+        content: 'body { font-family: monospace !important }',
+      });
+      expect(await wider(), `at ${String(width)} pixels, wide font`).toBeLessThanOrEqual(0);
+      await font.evaluate((style) => {
+        (style as HTMLStyleElement).remove();
+      });
     }
   });
 }
