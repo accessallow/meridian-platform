@@ -28,6 +28,7 @@ showcase app (in progress: `docs/mission-control/`).
 | `npm run build`                     | Packages all libraries in dependency order, then builds the app. Pass names to build only some: `npm run build -- @meridian/core`.         |
 | `npm run start:mission`             | The Mission Control dev server (port 4330)                                                                                                 |
 | `npm run site:mission`              | Mission Control's production build at `http://localhost:4331/demo/`, as a static host serves it (`-- --build` rebuilds)                    |
+| `npm run site` / `site:serve`       | Puts the website together in `dist/site` / serves it on port 4332 (`site/`, `docs/mission-control/01-showcase.md`)                         |
 | `npm run e2e`                       | Playwright against the dev server on port 4310 (first run `npm run e2e:install`)                                                           |
 | `npm run ci`                        | **The quality gate.** Everything above, in order.                                                                                          |
 

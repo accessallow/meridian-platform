@@ -102,6 +102,7 @@ class Mission {
   };
 
   readonly begun = signal(false);
+  readonly asked: string[] = [];
   readonly exercises: Exercises = {
     all: [
       {
@@ -113,8 +114,8 @@ class Mission {
       },
     ],
     started: () => this.begun(),
-    start: () => {
-      this.begun.set(true);
+    start: (id) => {
+      this.asked.push(id);
     },
   };
   readonly upcoming = signal<readonly Pass[]>([]);
@@ -647,17 +648,26 @@ describe('the Screen of a procedure', () => {
     );
 
   it('comes with an exercise, and runs, holds and aborts the procedure', async () => {
-    const { click, mission, runner, select, shown, until } = await render({
+    const { click, host, mission, runner, select, shown, until } = await render({
       [PATH]: 'title Contact check\nscreen power\ncheck power.charge < 60\nwait contact\nnote b\n',
     });
     expect(exercises().map((e) => e.label)).toEqual(['A test: Contact check']);
     await exercises()[0]?.run();
     expect(select).toHaveBeenCalledWith(satellite);
-    expect(mission.begun()).toBe(true);
+    expect(mission.asked).toEqual(['test']);
     await until(() => {
       expect(shown('.screen')).toBe('Screen of Sat 1');
     });
-    expect(shown('.exercise')).toContain('Started.');
+    // Until it has taken effect, a run would fail at its first step.
+    const run = () =>
+      host.querySelector<HTMLButtonElement>('mc-screen-element button.run')?.disabled;
+    expect(shown('.exercise')).toContain('Starting…');
+    expect(run()).toBe(true);
+    mission.begun.set(true);
+    await until(() => {
+      expect(shown('.exercise')).toContain('Started.');
+    });
+    expect(run()).toBe(false);
     expect(shown('[role="status"]')).toBe('Sat 1: Ready to run');
     // A figure that the telemetry does not have is left out.
     expect(shown('dl')).toMatch(/Charge50 %Alarms0 open$/);

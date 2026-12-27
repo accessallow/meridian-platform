@@ -134,6 +134,33 @@
 
         <article class="scene">
           <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="media/screen-dark.jpg" />
+            <img
+              src="media/screen-light.jpg"
+              alt="The operating screen for slowing the reaction wheels: attitude, star tracker, four wheel gauges, magnetic coils and sensors, beside the steps of the procedure."
+              loading="lazy"
+            />
+          </picture>
+          <div>
+            <h3>A screen for each task</h3>
+            <p>
+              Five exercises wait in the Mission menu: a full recorder, a satellite in safe mode, a
+              weak battery, wheels near their limit, debris on a collision course. Each has its
+              procedure and its own instruments.
+            </p>
+            <p class="how">
+              <strong>In the platform:</strong> a screen is a contribution. A procedure asks for it
+              by name, and its code loads only then. A plugin can bring one along.
+              <a
+                href="https://github.com/accessallow/meridian-platform/blob/main/projects/mission/screens/src/lib/screens-module.ts"
+                >The screens module</a
+              >
+            </p>
+          </div>
+        </article>
+
+        <article class="scene">
+          <picture>
             <source media="(prefers-color-scheme: dark)" srcset="media/plugin-dark.jpg" />
             <img
               src="media/plugin-light.jpg"

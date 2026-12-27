@@ -23,7 +23,8 @@ exactly that folder.
 ## The page
 
 1. What it is, in one sentence, a button to the demo, and a short silent video of the story.
-2. The three minutes on shift, in pictures: the alarm, the procedure, the plugin.
+2. The three minutes on shift, in pictures: the alarm, the procedure, an operating screen, the
+   plugin.
 3. What the platform did for each of them, with a link to the code.
 4. What a module looks like: the real descriptor of the plugin, shortened.
 5. What is real and what is simulated.

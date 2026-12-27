@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
 import { DataObjects, DOCUMENT_VIEW_ID, RESOURCE_PROVIDER } from '@meridian/resources';
 import { WindowManager } from '@meridian/windows';
@@ -46,6 +46,9 @@ export class ExerciseDesk {
   private readonly lookup = inject(DefaultLookup);
   private readonly files = inject(DataObjects);
   private readonly storage = inject(RESOURCE_PROVIDER);
+  private readonly asked = signal<string | null>(null);
+  /** The exercise asked for last. It takes effect in the next step of the simulation. */
+  readonly latest = this.asked.asReadonly();
 
   async start(exercise: Exercise): Promise<void> {
     const satellite = this.lookup
@@ -54,6 +57,7 @@ export class ExerciseDesk {
       .find((s) => s.id === exercise.satelliteId);
     if (satellite) this.lookup.lookup(MissionFocus)?.select(satellite);
     this.lookup.lookup(Exercises)?.start(exercise.id);
+    this.asked.set(exercise.id);
     const path = `${PROCEDURES_FOLDER}/${exercise.procedure}.procedure`;
     // The workspace may be older than the exercise, or the file deleted.
     if (!(await this.storage.stat(path))) {

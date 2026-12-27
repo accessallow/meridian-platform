@@ -32,6 +32,7 @@ import {
 import { orbitModule } from '@mc/orbit';
 import { simulationModule } from '@mc/simulation';
 import packageJson from '../../package.json';
+import { fixed } from './kit/mission-data';
 import { odds } from './manoeuvre-screen';
 import { screensModule } from './screens-module';
 
@@ -288,5 +289,11 @@ describe('odds', () => {
     [1e-12, 'Below 1 in a billion'],
   ])('says %d as %s', (risk, text) => {
     expect(odds(risk)).toBe(text);
+  });
+});
+
+describe('fixed', () => {
+  it('rounds, without a minus before nothing', () => {
+    expect([fixed(-0.04, 1), fixed(-0.06, 1), fixed(1.25, 0)]).toEqual(['0.0', '-0.1', '1']);
   });
 });

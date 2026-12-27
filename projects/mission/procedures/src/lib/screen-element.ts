@@ -90,7 +90,9 @@ export class ScreenElement {
     const exercises = this.exercises();
     const title = this.data.title();
     const exercise = exercises?.all.find((e) => e.procedure === title);
-    return exercise ? { ...exercise, started: exercises?.started(exercise.id) ?? false } : null;
+    if (!exercise) return null;
+    const started = exercises?.started(exercise.id) ?? false;
+    return { ...exercise, started, starting: !started && this.desk.latest() === exercise.id };
   });
 
   private readonly time = computed(() => Math.floor((this.clock()?.time() ?? 0) / 1000) * 1000);

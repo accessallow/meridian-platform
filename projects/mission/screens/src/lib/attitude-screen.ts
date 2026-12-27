@@ -4,7 +4,7 @@ import { DataTable, Row } from './kit/data-table';
 import { GRID } from './kit/grid';
 import { ChartData, LineChart, timeTicks } from './kit/line-chart';
 import { LogPanel } from './kit/log-panel';
-import { missionData, scatter } from './kit/mission-data';
+import { fixed, missionData, scatter } from './kit/mission-data';
 import { Panel } from './kit/panel';
 import { Readings } from './kit/readings';
 import { DRAWING, Tone } from './kit/tones';
@@ -262,7 +262,7 @@ export class AttitudeScreen {
         name,
         `${angle.toFixed(3)}°`,
         `${target.toFixed(3)}°`,
-        rate.toFixed(4),
+        fixed(rate, 4),
         `${(angle - target).toFixed(3)}°`,
       ],
     })),

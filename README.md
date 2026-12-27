@@ -10,19 +10,32 @@ A modular, NetBeans-Platform-style application framework for building large, des
 ![Vitest](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-1.64-2EAD33?logo=playwright&logoColor=white)
 
+**[Website](https://accessallow.github.io/meridian-platform/)** ·
+**[Live demo: Mission Control](https://accessallow.github.io/meridian-platform/demo/)** ·
+[Developer guide](docs/guide/README.md) · [Architecture decisions](docs/adr/)
+
+[![Meridian Mission Control: a globe with six satellites, the fleet, telemetry and charts in docked windows](site/media/console-dark.jpg)](https://accessallow.github.io/meridian-platform/demo/)
+
 ## Overview
 
 Meridian brings the architecture of the Apache NetBeans Platform to the browser: strict modules,
 Lookup, a declarative contribution tree, selection as context, capability-based objects, and a
 complete application shell with docking windows, explorers, editors and runtime plugins.
 
-**Meridian CRM Studio** is the sample application built on it: customers, orders and products in
-a workbench with explorers, documents, a Navigator, wizards, an Output window, and a plugin
-installed at runtime.
+Two applications are built on it, and neither knows the other:
 
-> **Status:** all phases (0–10) are complete; see [PROGRESS.md](PROGRESS.md). For a walk
-> through every feature, follow the [guided tour](docs/guide/tour.md); to build on the platform,
-> start with the [developer guide](docs/guide/README.md).
+- **Meridian Mission Control**, the showcase: a satellite operations console. The fleet and its faults are
+  invented; the orbits are computed for real. It has a globe, telemetry, alarms, passes over ground
+  stations, and procedures that run on operating screens. A plugin installs into the running
+  console. It is a set of static files, so the
+  [demo](https://accessallow.github.io/meridian-platform/demo/) runs without a server.
+- **Meridian CRM Studio**, the sample to learn from: customers, orders and products in a workbench with
+  explorers, documents, a Navigator, wizards and an Output window. The
+  [guided tour](docs/guide/tour.md) walks through every feature.
+
+> **Status:** all phases (0–10) of the platform are complete; see [PROGRESS.md](PROGRESS.md) and
+> [Mission Control's progress](docs/mission-control/progress.md). To build on the platform, start with the
+> [developer guide](docs/guide/README.md).
 
 ## Highlights
 
@@ -41,7 +54,7 @@ installed at runtime.
   and a notification history.
 - **Options and theming** – an Options dialog, Keymap editor, themes and toolbar customisation.
 - **Runtime plugins** – a plugin catalogue, Native Federation loader and Plugin Manager; the
-  `crm.reports` plugin (a Sales Dashboard) is built and served separately and installed at runtime.
+  `crm.reports` and `mc.debris` plugins are built separately and installed at runtime.
 - **Quality gate** – strict TypeScript, ESLint with zero warnings, an enforced module boundary
   check, Vitest unit tests with coverage thresholds, Playwright end-to-end and axe accessibility
   checks, all run by `npm run ci` and a GitHub Actions workflow.
@@ -62,9 +75,13 @@ installed at runtime.
 
 ```mermaid
 flowchart TB
-    subgraph App["CRM Studio (host app)"]
+    subgraph Mission["Mission Control"]
+        MC["@mc/* modules<br/>model · orbit · simulation · fleet · globe · telemetry · alarms · passes · procedures · screens"]
+    end
+    subgraph App["CRM Studio"]
         CRM["@crm/* modules<br/>model · data-memory · data-rest · explorer · editor · navigator · actions · branding"]
     end
+    Debris["mc.debris plugin<br/>(remote, Native Federation)"] -. installed at runtime .-> Mission
     Plugin["crm.reports plugin<br/>(remote, Native Federation)"] -. installed at runtime .-> App
     subgraph Platform["@meridian/* platform libraries"]
         Shell["shell · windows · actions"]
@@ -72,6 +89,7 @@ flowchart TB
         Core["core: Lookup · modules · registry · lifecycle · storage · i18n"]
         Shell --> UI --> Core
     end
+    Mission --> Platform
     App --> Platform
 ```
 
@@ -84,17 +102,22 @@ flowchart TB
 ```bash
 npm install
 npm run e2e:install   # once: installs the Playwright Chromium browser
+npm run start:mission # Mission Control at http://localhost:4330
 npm start             # the plugin server (port 4311) and CRM Studio at http://localhost:4200
 ```
 
 `npm start` builds the remote `crm.reports` plugin on first run, serves it with its catalogue on
-port 4311, and starts the CRM Studio dev server on port 4200.
+port 4311, and starts the CRM Studio dev server on port 4200. Mission Control's plugin is part of its
+production build: `npm run site:mission -- --build` serves that at `http://localhost:4331/demo/`.
 
 ## Commands
 
 | Command                 | Description                                                     |
 | ----------------------- | --------------------------------------------------------------- |
 | `npm start`             | The plugin server and the CRM Studio dev server together        |
+| `npm run start:mission` | The Mission Control dev server (port 4330)                      |
+| `npm run site:mission`  | Mission Control's production build, with its plugin (port 4331) |
+| `npm run site:serve`    | The website with the demo in it (port 4332)                     |
 | `npm run plugins`       | Only the plugin server (`--build` rebuilds the plugins)         |
 | `npm test`              | Unit tests (Vitest) for every project                           |
 | `npm run test:coverage` | Unit tests with coverage and thresholds                         |
@@ -103,7 +126,7 @@ port 4311, and starts the CRM Studio dev server on port 4200.
 | `npm run format`        | Prettier                                                        |
 | `npm run typecheck`     | TypeScript over every project                                   |
 | `npm run boundaries`    | The module boundary check                                       |
-| `npm run build`         | Libraries in dependency order, then the host app and the plugin |
+| `npm run build`         | Libraries in dependency order, then the apps and their plugins  |
 | `npm run book`          | Builds the Meridian Brain Book                                  |
 | `npm run ci`            | The quality gate: all of the above in order                     |
 
@@ -115,13 +138,14 @@ projects/platform/   @meridian/* platform libraries: core, ui, actions, windows,
                      plugins, testing
 projects/crm/        @crm/* CRM modules: model, data-memory, data-rest, explorer, editor,
                      navigator, actions, branding; app (the host); plugin-reports (the remote)
+projects/mission/    @mc/* Mission Control modules: model, orbit, simulation, fleet, globe, telemetry,
+                     alarms, passes, procedures, screens, branding; app; plugin-debris (the remote)
+site/                The website, published to GitHub Pages with the demo in it
 e2e/                 Playwright tests
 docs/adr/            Architecture decisions
 docs/guide/          Developer guide, keyboard, security, tour
 docs/brain-book/     The Meridian Brain Book, an illustrated guide to building apps
-projects/mission/    @mc/* Meridian Mission Control, a satellite operations console (in progress);
-                     plugin-debris (its remote plugin)
-tools/               Build, CI, boundary check, plugin server, static server
+tools/               Build, CI, boundary check, plugin server, static server, website
 ```
 
 ## Documentation
@@ -133,7 +157,7 @@ tools/               Build, CI, boundary check, plugin server, static server
 - [Keyboard](docs/guide/keyboard.md)
 - [Plugin security](docs/guide/security.md)
 - [Architecture decisions](docs/adr/)
-- [The plan for Mission Control](docs/mission-control/00-plan.md)
+- [Mission Control: the plan](docs/mission-control/00-plan.md), [the showcase](docs/mission-control/01-showcase.md) and [progress](docs/mission-control/progress.md)
 - [Conventions for contributors](CLAUDE.md)
 
 ## Licence

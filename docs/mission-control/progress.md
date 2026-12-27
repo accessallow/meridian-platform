@@ -149,3 +149,17 @@ committed.
 
 - A burn changes the miss distance, but not the orbit on the globe and the map.
 - An exercise cannot be undone without a reload.
+
+## M6: Showcase
+
+- [x] The website (`site/`): the demo, the story in pictures and a video, what a module looks like
+- [x] `npm run site`, and a workflow that publishes to GitHub Pages after CI has passed on `main`
+- [x] `tools/mission/shoot.mjs` records the pictures and the video from the production build
+- [x] e2e: the website's links, no other host is asked, axe in both themes, a phone
+- [x] The README leads with the website and the demo
+- [ ] Push, and turn on GitHub Pages (the owner)
+- [ ] The public links work from a clean browser
+
+**Known limitations**
+
+- The video shows the story, but none of the operating screens.

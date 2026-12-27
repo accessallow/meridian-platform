@@ -6,7 +6,7 @@ import { DataTable, Row } from './kit/data-table';
 import { GRID } from './kit/grid';
 import { ChartData, LineChart, Point, timeTicks } from './kit/line-chart';
 import { LogPanel } from './kit/log-panel';
-import { countdown, missionData, scatter } from './kit/mission-data';
+import { countdown, fixed, missionData, scatter } from './kit/mission-data';
 import { Panel } from './kit/panel';
 import { Reading, Readings } from './kit/readings';
 import { DRAWING, Tone } from './kit/tones';
@@ -253,7 +253,7 @@ export class DownlinkScreen {
     return [
       ...radio.terms.map(({ name, value }) => ({
         id: name,
-        cells: [name, (Math.round(value * 10) / 10 + 0).toFixed(1)],
+        cells: [name, fixed(value, 1)],
       })),
       {
         id: 'margin',

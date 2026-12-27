@@ -23,7 +23,14 @@
           </button>
           <button type="button" class="abort" (click)="abort()">Abort</button>
         } @else {
-          <button type="button" class="run" [disabled]="busy()" (click)="start()">Run</button>
+          <button
+            type="button"
+            class="run"
+            [disabled]="busy() || exercise()?.starting"
+            (click)="start()"
+          >
+            Run
+          </button>
         }
         <button type="button" [attr.aria-pressed]="maximized()" (click)="maximize()">
           {{ maximized() ? 'Smaller' : 'Whole window' }}
@@ -37,6 +44,8 @@
         </p>
         @if (task.started) {
           <span>Started. Run the procedure when you are ready.</span>
+        } @else if (task.starting) {
+          <span>Starting…</span>
         } @else {
           <button type="button" (click)="startExercise()">Start the exercise</button>
         }

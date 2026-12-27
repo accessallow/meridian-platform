@@ -1,6 +1,6 @@
 /* global document, addEventListener -- the overlay runs in the page */
 // Records the pictures and the video of the website (docs/mission-control/01-showcase.md):
-//   node tools/mission/shoot.mjs [--base http://localhost:4331/demo/] [--stills] [--video]
+//   node tools/mission/shoot.mjs [--base http://localhost:4331/demo/] [--stills] [--screen] [--video]
 // It plays the story in a running production build (`npm run site:mission`) and writes site/media/.
 // The mission starts at a fixed time, so the same code gives the same pictures.
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ const args = process.argv.slice(2);
 const base = args.includes('--base')
   ? (args[args.indexOf('--base') + 1] ?? '')
   : 'http://localhost:4331/demo/';
-const all = !args.includes('--stills') && !args.includes('--video');
+const all = !['--stills', '--screen', '--video'].some((part) => args.includes(part));
 const media = fileURLToPath(new URL('../../site/media/', import.meta.url));
 const VIEWPORT = { width: 1440, height: 900 };
 const FRAMES = 25;
@@ -87,6 +87,35 @@ async function stills() {
     await shoot('plugin', 'mc-approaches-view');
     await page.close();
   }
+  await browser.close();
+}
+
+/** An operating screen in the middle of its procedure. */
+async function screen(/** @type {'light' | 'dark'} */ colorScheme) {
+  const browser = await chromium.launch({ channel: 'chromium' });
+  const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1.5, colorScheme });
+  await page.goto(base);
+  await page.locator('mc-alarm-badge').waitFor(PATIENT);
+  await page.addStyleTag({ content: '.balloons { display: none !important }' });
+  for (const name of [/^Mission$/, /^Exercises/, /Wheel desaturation/]) {
+    await page.getByRole('menuitem', { name }).click(PATIENT);
+  }
+  const element = page.locator('mc-screen-element');
+  await element.getByRole('button', { name: 'Whole window' }).click(PATIENT);
+  const faster = page.locator('[data-action="mc.simulation.faster"]').first();
+  await faster.click();
+  await element.getByRole('button', { name: 'Run', exact: true }).click(PATIENT);
+  await page.getByRole('button', { name: 'Go', exact: true }).click(PATIENT);
+  await element.getByText('Slowing the wheels', { exact: true }).waitFor(PATIENT);
+  await page.waitForTimeout(12_000);
+  await page.mouse.move(0, 0);
+  const box = await element.boundingBox();
+  await page.screenshot({
+    path: join(media, `screen-${colorScheme}.jpg`),
+    type: 'jpeg',
+    quality: 78,
+    ...(box ? { clip: box } : {}),
+  });
   await browser.close();
 }
 
@@ -241,4 +270,5 @@ function encode(/** @type {readonly Buffer[]} */ frames) {
 }
 
 if (all || args.includes('--stills')) await stills();
+if (all || args.includes('--screen')) await Promise.all([screen('light'), screen('dark')]);
 if (all || args.includes('--video')) await video();

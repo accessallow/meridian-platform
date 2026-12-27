@@ -121,3 +121,9 @@ export function scatter(seed: number, index: number): number {
   const x = Math.sin(seed * 127.1 + index * 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
+
+/** A number with so many decimals, and no minus before a nothing. */
+export function fixed(value: number, decimals: number): string {
+  const text = value.toFixed(decimals);
+  return Number(text) === 0 ? text.replace('-', '') : text;
+}
