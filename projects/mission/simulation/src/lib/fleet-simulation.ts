@@ -1,5 +1,7 @@
-import { CommandReply, GroundStation, Satellite, TelemetrySamples } from '@mc/model';
-import { elevationOf, orbitOf } from '@mc/orbit';
+import { CommandReply, Exercise, GroundStation, Satellite, TelemetrySamples } from '@mc/model';
+import { lookAt, orbitOf } from '@mc/orbit';
+import { CraftSystems } from './craft-systems';
+import { EXERCISES } from './exercises';
 import { SATELLITES, STATIONS } from './fleet-data';
 import { SampleRing } from './sample-ring';
 import { MISSION_START } from './simulation-clock';
@@ -39,6 +41,11 @@ const DESIGNS: Readonly<Record<string, SpacecraftDesign>> = {
     payloadPower: 140,
     heaterPower: 360,
     recordingRate: 0.8,
+    shedding: [
+      { loads: 'Second transmitter', saves: 12, below: 55 },
+      { loads: 'Spare gyro and wheel 4', saves: 19, below: 50 },
+      { loads: 'Heaters of the optics', saves: 25, below: 45 },
+    ],
   },
 };
 
@@ -64,6 +71,7 @@ export const HEATER_FAULT: Fault = {
 interface Craft {
   readonly satellite: Satellite;
   readonly spacecraft: Spacecraft;
+  readonly systems: CraftSystems;
   readonly ring: SampleRing;
   surroundings: FleetSurroundings;
 }
@@ -71,6 +79,8 @@ interface Craft {
 /** With the ground station that the satellite is in contact with. */
 interface FleetSurroundings extends Surroundings {
   readonly station: GroundStation | null;
+  readonly range: number | null;
+  readonly rangeRate: number;
 }
 
 /** A command on its way: it takes effect at the next step. */
@@ -90,19 +100,30 @@ export class FleetSimulation {
   private time = MISSION_START - PROLOGUE_MS;
   private steps = 0;
   private pending: PendingCommand[] = [];
+  private readonly exercises = new Set<string>();
+  private readonly begun = new Set<string>();
 
   constructor(private readonly faults: readonly Fault[] = [HEATER_FAULT]) {
     const ids = TELEMETRY_POINTS.map((p) => p.id);
     this.crafts = new Map(
-      SATELLITES.map((satellite, i) => [
-        satellite.id,
-        {
+      SATELLITES.map((satellite, i) => {
+        const spacecraft = new Spacecraft(designOf(satellite), i + 1);
+        const craft: Craft = {
           satellite,
-          spacecraft: new Spacecraft(designOf(satellite), i + 1),
+          spacecraft,
+          systems: new CraftSystems(satellite, spacecraft, i + 1, MISSION_START),
           ring: new SampleRing(ids, KEPT, STEP_MS),
-          surroundings: { sunlit: true, contact: null, latitude: 0, station: null },
-        },
-      ]),
+          surroundings: {
+            sunlit: true,
+            contact: null,
+            latitude: 0,
+            station: null,
+            range: null,
+            rangeRate: 0,
+          },
+        };
+        return [satellite.id, craft];
+      }),
     );
     this.advanceTo(MISSION_START);
   }
@@ -133,6 +154,20 @@ export class FleetSimulation {
     );
   }
 
+  /** The satellite in detail. */
+  systems(satelliteId: string): CraftSystems | undefined {
+    return this.crafts.get(satelliteId)?.systems;
+  }
+
+  /** Brings a situation about at the next step. Again if it has been before. */
+  begin(exercise: Exercise): void {
+    this.exercises.add(exercise.id);
+  }
+
+  hasBegun(exerciseId: string): boolean {
+    return this.begun.has(exerciseId);
+  }
+
   /** The ground station in contact with a satellite now. */
   contact(satelliteId: string): GroundStation | null {
     return this.crafts.get(satelliteId)?.surroundings.station ?? null;
@@ -157,7 +192,9 @@ export class FleetSimulation {
       );
       return;
     }
-    answer({ ...craft.spacecraft.execute(commandId), at: this.time, station });
+    const reply =
+      craft.systems.execute(commandId, this.time) ?? craft.spacecraft.execute(commandId);
+    answer({ ...reply, at: this.time, station });
   }
 
   private step(): void {
@@ -167,6 +204,12 @@ export class FleetSimulation {
       const craft = this.crafts.get(fault.satelliteId);
       if (craft && fault.at > from && fault.at <= this.time) fault.apply(craft.spacecraft);
     }
+    for (const { id, satelliteId, apply } of EXERCISES) {
+      const craft = this.crafts.get(satelliteId);
+      if (!craft || !this.exercises.delete(id)) continue;
+      apply(craft.systems, this.time);
+      this.begun.add(id);
+    }
     const commands = this.pending;
     this.pending = [];
     for (const command of commands) this.carryOut(command);
@@ -175,7 +218,8 @@ export class FleetSimulation {
         craft.surroundings = surroundingsOf(craft.satellite, this.time, craft.surroundings);
       }
       craft.spacecraft.step(STEP_MS / 1000, craft.surroundings);
-      craft.ring.push(this.time, craft.spacecraft.values());
+      craft.systems.step(STEP_MS / 1000, { ...craft.surroundings, time: this.time });
+      craft.ring.push(this.time, { ...craft.spacecraft.values(), ...craft.systems.values() });
     }
     this.steps++;
   }
@@ -194,13 +238,16 @@ function surroundingsOf(
 ): FleetSurroundings {
   const state = orbitOf(satellite).stateAt(time);
   if (!state) return previous;
-  const best = STATIONS.map((station) => ({ station, elevation: elevationOf(state, station) }))
+  const best = STATIONS.map((station) => ({ station, ...lookAt(station, state) }))
     .filter((s) => s.elevation >= s.station.minElevation)
     .sort((a, b) => b.elevation - a.elevation)[0];
+  const later = best ? orbitOf(satellite).stateAt(time + 1000) : null;
   return {
     sunlit: state.sunlit,
     latitude: state.latitude,
     contact: best?.elevation ?? null,
     station: best?.station ?? null,
+    range: best?.range ?? null,
+    rangeRate: best && later ? lookAt(best.station, later).range - best.range : 0,
   };
 }

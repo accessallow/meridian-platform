@@ -212,7 +212,10 @@ describe('simulationModule', () => {
       expect(formatValue(point('power.charge'), 20)).toBe('20.0 %');
       const fixture = TestBed.createComponent(ClockWidget);
       await fixture.whenStable();
-      expect((fixture.nativeElement as HTMLElement).textContent).toContain('2027-015 06:00:00');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+        // The clock ran until the test had stopped it.
+        `2027-015 ${new Date(clock.time()).toISOString().slice(11, 19)}`,
+      );
     });
 
     it('changes limits, but not to something that makes no sense', async () => {

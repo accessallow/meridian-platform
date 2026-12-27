@@ -1239,6 +1239,42 @@
         }
       }
     },
+    "@mc/screens": {
+      "projectType": "library",
+      "root": "projects/mission/screens",
+      "sourceRoot": "projects/mission/screens/src",
+      "prefix": "mc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/mission/screens/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/mission/screens/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/mission/screens/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/mission/screens/tsconfig.spec.json",
+            "coverageInclude": ["projects/mission/screens/src/**/*.ts"],
+            "coverageThresholds": {
+              "statements": 90,
+              "branches": 70,
+              "functions": 90,
+              "lines": 90
+            }
+          }
+        }
+      }
+    },
     "@mc/alarms": {
       "projectType": "library",
       "root": "projects/mission/alarms",

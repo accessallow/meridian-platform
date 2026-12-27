@@ -7,6 +7,7 @@
       "@mc/passes": ["./dist/mission/passes"],
       "@mc/alarms": ["./dist/mission/alarms"],
       "@mc/telemetry": ["./dist/mission/telemetry"],
+      "@mc/screens": ["./dist/mission/screens"],
       "@mc/globe": ["./dist/mission/globe"],
       "@mc/fleet": ["./dist/mission/fleet"],
       "@mc/simulation": ["./dist/mission/simulation"],

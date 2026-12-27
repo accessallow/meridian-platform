@@ -42,6 +42,8 @@ export interface Step {
 /** A procedure as read from its text. */
 export interface Procedure {
   readonly title: string | null;
+  /** The operating screen it is watched on, by its id. */
+  readonly screen: string | null;
   readonly steps: readonly Step[];
   /** Lines that are no step, with what is wrong. */
   readonly problems: readonly { readonly line: number; readonly problem: string }[];
@@ -51,6 +53,8 @@ export interface Procedure {
 export interface Terms {
   readonly points: readonly TelemetryPoint[];
   readonly commands: readonly Command[];
+  /** The ids of the operating screens. */
+  readonly screens?: readonly string[];
 }
 
 type Understood = StepAction | string;
@@ -67,12 +71,13 @@ export const EXAMPLES: Readonly<Record<StepKind, string>> = {
 
 /**
  * Reads a procedure. Each line is one step: a word that says what to do, and what follows it.
- * Empty lines and lines that begin with `#` are comments.
+ * Empty lines and lines that begin with `#` are comments. `title` and `screen` are about the whole.
  */
 export function parseProcedure(text: string, terms: Terms): Procedure {
   const steps: Step[] = [];
   const problems: { line: number; problem: string }[] = [];
   let title: string | null = null;
+  let screen: string | null = null;
   text.split('\n').forEach((raw, line) => {
     const content = raw.trim();
     if (content === '' || content.startsWith('#')) return;
@@ -80,6 +85,15 @@ export function parseProcedure(text: string, terms: Terms): Procedure {
     const kind = STEP_KINDS.find((k) => k === word.toLowerCase());
     if (word.toLowerCase() === 'title') {
       title = argument || null;
+    } else if (word.toLowerCase() === 'screen') {
+      screen = argument;
+      const known = terms.screens ?? [];
+      if (!known.includes(argument)) {
+        problems.push({
+          line,
+          problem: `There is no screen “${argument}”. Known: ${known.join(', ') || 'none'}.`,
+        });
+      }
     } else if (kind) {
       const understood = understand(kind, argument, terms);
       const failed = typeof understood === 'string';
@@ -97,7 +111,7 @@ export function parseProcedure(text: string, terms: Terms): Procedure {
       });
     }
   });
-  return { title, steps, problems };
+  return { title, screen, steps, problems };
 }
 
 function understand(kind: StepKind, argument: string, terms: Terms): Understood {
@@ -183,7 +197,9 @@ function compared({ point, operator, value }: Comparison): string {
 
 function lasting(milliseconds: number): string {
   const seconds = milliseconds / 1000;
-  return seconds < 60 ? `${String(seconds)} s` : `${String(seconds / 60)} min`;
+  return seconds < 60 || seconds % 30 !== 0
+    ? `${String(seconds)} s`
+    : `${String(seconds / 60)} min`;
 }
 
 /** What a step does, as a sentence for the operator. */

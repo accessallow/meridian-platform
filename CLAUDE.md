@@ -40,7 +40,8 @@ projects/crm/<name>/        @crm/<name>       CRM modules: model, data-memory, d
                                               navigator, actions, branding (ADR 015)
 projects/crm/plugin-reports/ @crm/plugin-reports the crm.reports remote plugin (Angular project plugin-reports)
 projects/mission/<name>/    @mc/<name>        Mission Control (ADR 030): model, orbit (plain functions), simulation,
-                                              fleet, globe, telemetry, alarms, passes, procedures, branding, app
+                                              fleet, globe, telemetry, alarms, passes, procedures, screens,
+                                              branding, app
                                               (@mc/studio, Angular project mission-control)
 projects/mission/plugin-debris/ @mc/debris    the mc.debris remote plugin (Angular project plugin-debris)
 e2e/                        Playwright tests (e2e/mission: against its production build)
@@ -415,7 +416,7 @@ layer: mergeLayers(
 - Read the repository with `lookupSignal(CustomerRepository)`, never by injecting a class, so
   views follow when another module supersedes it.
 
-## Mission Control (ADR 030–039)
+## Mission Control (ADR 030–040)
 
 - Its modules depend only on platform libraries, `@mc/model` and `@mc/orbit`, and meet through
   capabilities, Lookup and registry folders such as `Mission/Satellite/Actions`.
@@ -433,6 +434,11 @@ layer: mergeLayers(
   kind of step belongs in `procedure.ts` (parser), the runner, the highlighter and ADR 035.
 - The Flow view draws the satellite from `plant.ts`: describe equipment there, as data. What moves in it
   must be what happens (ADR 038).
+- An operating screen is a component with `satellite = input.required<Satellite>()`, registered with
+  `registerScreens` from `@mc/model`. A procedure asks for it with the line `screen <id>`. Build it from
+  the kit in `@mc/screens`, and read telemetry and `SatelliteSystems`, never the simulation (ADR 040).
+- A new command or detail of the satellites belongs in one of the systems behind `CraftSystems`. A new
+  situation to practise is an entry in `EXERCISES`: the shift stays quiet until the operator starts it.
 - On the globe, what is in space belongs in `GlobeScene` (WebGL), and marks and names in `GlobeMarks`
   (a flat canvas above it). Colours are `color-map-*` and `color-flow-*` tokens in `@mc/branding` (ADR 039).
   The part of the Ground Track on show is a `MapWindow`.

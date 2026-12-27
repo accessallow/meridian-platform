@@ -7,6 +7,7 @@ import { missionModelModule } from '@mc/model';
 import { orbitModule } from '@mc/orbit';
 import { passesModule } from '@mc/passes';
 import { proceduresModule, SAMPLE_PROCEDURES } from '@mc/procedures';
+import { screensModule } from '@mc/screens';
 import { simulationModule } from '@mc/simulation';
 import { telemetryModule } from '@mc/telemetry';
 import { indexedDbStorage, StorageService } from '@meridian/core';
@@ -65,6 +66,7 @@ export function missionOptions(
       alarmsModule,
       passesModule,
       proceduresModule,
+      screensModule,
       missionBrandingModule,
       missionModule,
     ],

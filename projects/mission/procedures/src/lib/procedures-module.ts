@@ -10,11 +10,16 @@ import {
   ResourceObject,
 } from '@meridian/resources';
 import { registerViews } from '@meridian/windows';
-import { Procedures } from '@mc/model';
+import { CommandLog, Procedures } from '@mc/model';
 import { MissionLog } from './mission-log';
 import { PROCEDURE_EXTENSION, PROCEDURE_MIME_TYPE } from './procedure';
-import { runProcedureAction, sendCommandAction, stopProcedureAction } from './procedure-actions';
-import { FLOW_ELEMENT, ProcedureDesk } from './procedure-desk';
+import {
+  exercisesAction,
+  runProcedureAction,
+  sendCommandAction,
+  stopProcedureAction,
+} from './procedure-actions';
+import { ExerciseDesk, FLOW_ELEMENT, ProcedureDesk, SCREEN_ELEMENT } from './procedure-desk';
 import { ProcedureRunner } from './procedure-runner';
 import { PROCEDURES_FOLDER } from './samples';
 
@@ -40,8 +45,15 @@ export const proceduresModule = defineModule({
     'meridian.windows': '^0.1.0',
     'mc.model': '^0.1.0',
   },
-  providers: [MissionLog, ProcedureRunner],
-  services: [service({ id: 'mc.procedures.desk', token: Procedures, useClass: ProcedureDesk })],
+  providers: [ExerciseDesk, MissionLog, ProcedureRunner],
+  services: [
+    service({ id: 'mc.procedures.desk', token: Procedures, useClass: ProcedureDesk }),
+    service({
+      id: 'mc.procedures.log',
+      token: CommandLog,
+      useFactory: (context) => context.injector.get(MissionLog),
+    }),
+  ],
   layer: mergeLayers(
     {
       QuickSearch: [
@@ -90,6 +102,13 @@ export const proceduresModule = defineModule({
         position: 110,
         component: () => import('./flow-element').then((m) => m.FlowElement),
       },
+      {
+        id: SCREEN_ELEMENT,
+        mimeType: PROCEDURE_MIME_TYPE,
+        displayName: 'Screen',
+        position: 120,
+        component: () => import('./screen-element').then((m) => m.ScreenElement),
+      },
     ),
     registerHighlighters({
       mimeType: PROCEDURE_MIME_TYPE,
@@ -120,6 +139,6 @@ export const proceduresModule = defineModule({
       openAtStartup: true,
       menuPosition: 105,
     }),
-    registerActions(runProcedureAction, stopProcedureAction, sendCommandAction),
+    registerActions(runProcedureAction, stopProcedureAction, exercisesAction, sendCommandAction),
   ),
 });

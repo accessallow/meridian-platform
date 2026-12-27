@@ -48,6 +48,11 @@ export interface ProcedureRun extends ProcedureProgress {
   readonly waiting: Signal<string | null>;
   /** How long the running step waits, at most or at least, if that is known. */
   readonly period: Signal<Period | null>;
+  /** Mission time at which it started and ended. */
+  readonly started: number;
+  readonly ended: Signal<number | null>;
+  /** The operator wants it to wait before the next step. */
+  readonly held: Signal<boolean>;
 }
 
 /** A step that did not come out as the procedure wants: it stops the run. */
@@ -69,6 +74,7 @@ export class ProcedureRunner {
   private readonly dialogs = inject(DialogDisplayer);
   private readonly notifications = inject(NotificationService);
   private readonly latest = signal<ProcedureRun | null>(null);
+  private readonly holding = signal(false);
   private stopping: (() => void) | null = null;
 
   /** The run under way, or the last one. */
@@ -83,6 +89,13 @@ export class ProcedureRunner {
   /** Whether a procedure is running. Reactive. */
   running(): boolean {
     return this.latest()?.outcome() === 'running';
+  }
+
+  /** Lets the run wait before its next step, or go on. */
+  hold(on: boolean): void {
+    if (!untracked(() => this.running()) || untracked(this.holding) === on) return;
+    this.holding.set(on);
+    this.log.write(on ? 'Hold' : 'Go on', 'plain', undefined, 'operator');
   }
 
   /** Stops the run under way before its next step. */
@@ -108,7 +121,21 @@ export class ProcedureRunner {
       equal: (a, b) => a?.from === b?.from && a?.until === b?.until,
     });
     const deciding = signal(false);
-    this.latest.set({ file, satellite, steps, states, outcome, waiting, period, deciding });
+    const ended = signal<number | null>(null);
+    this.holding.set(false);
+    this.latest.set({
+      file,
+      satellite,
+      steps,
+      states,
+      outcome,
+      waiting,
+      period,
+      deciding,
+      started: this.now(),
+      ended,
+      held: this.holding.asReadonly(),
+    });
     let began = 0;
     const wait = (text: string, until: number | null) => {
       waiting.set(text);
@@ -125,11 +152,16 @@ export class ProcedureRunner {
     try {
       for (const [index, step] of steps.entries()) {
         at = index;
+        mark(index, 'running');
+        if (untracked(this.holding)) {
+          waiting.set('On hold');
+          await this.until(() => !this.holding(), handle.signal);
+          waiting.set(null);
+        }
         began = this.now();
         handle.signal.throwIfAborted();
         const text = describeStep(step);
         handle.progress(text, index);
-        mark(index, 'running');
         this.log.write(`${String(index + 1)}. ${text}`);
         if (step.action?.kind === 'confirm') {
           deciding.set(true);
@@ -158,6 +190,8 @@ export class ProcedureRunner {
       if (!stopped) this.tell(`${title} ended at step ${String(at + 1)}`, reason, 'error');
     } finally {
       this.stopping = null;
+      this.holding.set(false);
+      ended.set(this.now());
       handle.finish();
     }
     return untracked(outcome) as 'done' | 'failed' | 'stopped';
@@ -231,7 +265,7 @@ export class ProcedureRunner {
       }),
     );
     if (answer !== 'go') throw new StepFailure('No-go');
-    this.log.write('Go', 'good');
+    this.log.write('Go', 'good', undefined, 'operator');
   }
 
   /** Reactive. */

@@ -1258,3 +1258,67 @@ placeLabels(
     </div>
   </div>
 </article>
+
+<!-- ============================ 040 ============================ -->
+<article class="sheet" id="adr-040">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">040</span></div>
+    <div class="tb-title"><span class="lbl">mission control · procedures</span><h3>Operating screens</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-27</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-035">035</a></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-031">031</a><a class="delta" href="#adr-033">033</a><a class="delta" href="#adr-038">038</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>A procedure names its operating screen in a line of its text. Screens are contributions in a registry folder. The simulation knows files, wheels and thrusters now, and an exercise brings about the situation that a procedure is for.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The Flow view shows any procedure, so it cannot show much about one. Each task needs its own instruments, and one shift with one fault gave no reason to look at them.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 230" role="img" aria-label="The line screen downlink in a procedure leads through the registry folder Mission/Screens to a component. The Screen element shows it beside the steps. The component reads TelemetrySource and SatelliteSystems, which the simulation provides. An exercise changes the simulation and opens the procedure.">
+          <rect x="10" y="20" width="150" height="50" class="bx"/><text x="85" y="42" text-anchor="middle" class="tm">procedure text</text><text x="85" y="60" text-anchor="middle" class="tms">screen downlink</text>
+          <rect x="235" y="20" width="160" height="50" class="bx"/><text x="315" y="42" text-anchor="middle" class="tm">Mission/Screens</text><text x="315" y="60" text-anchor="middle" class="tms">registry folder</text>
+          <rect x="470" y="20" width="160" height="50" class="bxa"/><text x="550" y="42" text-anchor="middle" class="tm">Screen element</text><text x="550" y="60" text-anchor="middle" class="tms">steps + screen</text>
+          <rect x="10" y="160" width="150" height="50" class="bx"/><text x="85" y="182" text-anchor="middle" class="tm">Exercise</text><text x="85" y="200" text-anchor="middle" class="tms">from the menu</text>
+          <rect x="235" y="160" width="160" height="50" class="bx"/><text x="315" y="182" text-anchor="middle" class="tm">CraftSystems</text><text x="315" y="200" text-anchor="middle" class="tms">fixed 2 s steps</text>
+          <rect x="470" y="160" width="160" height="50" class="bx"/><text x="550" y="182" text-anchor="middle" class="tm">SatelliteSystems</text><text x="550" y="200" text-anchor="middle" class="tms">and TelemetrySource</text>
+          <line x1="160" x2="233" y1="45" y2="45" class="ln"/><line x1="395" x2="468" y1="45" y2="45" class="ln"/><line x1="160" x2="233" y1="185" y2="185" class="ln"/><line x1="395" x2="468" y1="185" y2="185" class="ln"/><line x1="550" x2="550" y1="158" y2="72" class="ln"/><line x1="85" x2="85" y1="158" y2="72" class="lns dash"/><text x="95" y="120" class="tms">opens</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 40.1</b> The screen never sees the simulation, only the two capabilities.</figcaption>
+    </figure>
+    <div class="two">
+      <pre class="pre"><span class="c">// a module, or a plugin, adds a screen</span>
+layer: registerScreens({
+  id: <span class="s">'downlink'</span>,
+  displayName: <span class="s">'Downlink'</span>,
+  figures: [<span class="s">'downlink.margin'</span>],
+  component: () => import(<span class="s">'./downlink-screen'</span>)
+    .then((m) => m.DownlinkScreen),
+})</pre>
+      <dl class="specs">
+        <div><dt>The line</dt><dd><code>screen downlink</code> is about the whole procedure, as <code>title</code> is. An unknown name keeps it from running.</dd></div>
+        <div><dt>The frame</dt><dd>Steps, figures and buttons belong to the procedure. The screen fills the rest and gets the satellite as its only input.</dd></div>
+        <div><dt>Five screens</dt><dd><code>@mc/screens</code>: downlink, recovery, power, attitude and manoeuvre, made from one small kit.</dd></div>
+        <div><dt>Refusals</dt><dd>Wheels are not slowed without coils. Safe mode is not left without heaters.</dd></div>
+        <div><dt>Hold</dt><dd>The running step ends, and the next one waits. Nothing is sent meanwhile.</dd></div>
+        <div><dt>Exercises</dt><dd>The shift stays quiet until the operator picks one. It takes effect in the next step.</dd></div>
+      </dl>
+    </div>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>Each task has the instruments it needs.</li>
+        <li>A plugin can bring a screen and the procedure for it.</li>
+        <li>What a procedure compares is still telemetry, with charts, limits and alarms.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>A burn changes the miss distance, but not the orbit on the map.</li>
+        <li>An exercise cannot be undone without a reload.</li>
+        <li>Constellation and spectrum are drawn from the link budget. They are not received signals.</li>
+        <li>The screens want a wide window. In a narrow one the panels stand below each other.</li>
+        <li>Send Command offers every command for every satellite.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

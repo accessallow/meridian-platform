@@ -3,8 +3,10 @@ import {
   arcBetween,
   circleAround,
   coverageAngle,
+  driftAfterBurn,
   elevationOf,
   inShadow,
+  lookAt,
   Orbit,
   pointAt,
   subsolarPoint,
@@ -206,5 +208,40 @@ describe('elevationOf', () => {
       // The circle takes the Earth for a sphere, the elevation for an ellipsoid.
       expect(Math.abs(elevationOf(state, edge) - elevation)).toBeLessThan(0.5);
     }
+  });
+});
+
+describe('lookAt', () => {
+  const state = new Orbit(VERIFICATION.elements).stateAt(Date.parse(VERIFICATION.elements.epoch));
+  if (!state) throw new Error('no state');
+
+  it('gives the height as the range right below, and the way there from around it', () => {
+    const { latitude, longitude, altitude } = state;
+    expect(lookAt({ latitude, longitude }, state).range).toBeCloseTo(altitude, 0);
+    for (const bearing of [0, 90, 180, 270]) {
+      const { azimuth, range } = lookAt(pointAt(state, bearing, 3), state);
+      const back = (bearing + 180) % 360;
+      expect(Math.abs(((azimuth - back + 540) % 360) - 180)).toBeLessThan(3);
+      expect(range).toBeGreaterThan(altitude);
+    }
+  });
+});
+
+describe('driftAfterBurn', () => {
+  const motion = (2 * Math.PI) / 5760;
+
+  it('comes back to the same height after one revolution, but behind', () => {
+    const { along, radial } = driftAfterBurn(0.12, motion, 5760);
+    expect(radial).toBeCloseTo(0);
+    // Three times the way that the added speed alone would make, the other way.
+    expect(along).toBeCloseTo((-3 * 0.12 * 5760) / 1000);
+  });
+
+  it('is highest half a revolution later, and turns round with the burn', () => {
+    const up = driftAfterBurn(0.12, motion, 2880);
+    const down = driftAfterBurn(-0.12, motion, 2880);
+    expect(up.radial).toBeCloseTo((4 * 0.12) / motion / 1000);
+    expect(down.radial).toBeCloseTo(-up.radial);
+    expect(driftAfterBurn(0.12, motion, 0)).toEqual({ along: 0, radial: 0 });
   });
 });

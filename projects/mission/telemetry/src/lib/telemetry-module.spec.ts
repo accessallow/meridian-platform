@@ -99,7 +99,7 @@ describe('telemetryModule', () => {
   it('lists every value of the satellite in focus, by subsystem', async () => {
     const { find, focus, host, until } = await boot();
     expect(find('mc-values-view caption').textContent).toContain('Kestrel 1');
-    expect(host.querySelectorAll('mc-values-view tbody')).toHaveLength(6);
+    expect(host.querySelectorAll('mc-values-view tbody')).toHaveLength(7);
     expect(find('[data-point="power.charge"] .value').textContent).toBe('100.0 %');
     expect(find('[data-point="power.charge"] .state').textContent.trim()).toBe('Nominal');
     focus('heron-1');
@@ -117,7 +117,9 @@ describe('telemetryModule', () => {
     choose(show, 'Attitude');
     choose(time, '100');
     await until(() => {
-      expect(chartNames(host)).toEqual(['Pointing error', 'Wheel speed']);
+      expect(chartNames(host).slice(0, 2)).toEqual(['Pointing error', 'Wheel speed']);
+      expect(chartNames(host)).toHaveLength(10);
+      expect(chartNames(host)).not.toContain('Battery charge');
     });
     expect(find('mc-charts-view canvas').getAttribute('aria-label')).toMatch(
       /^Pointing error, last 100 minutes: now 0\.\d+ °, between 0\.\d+ ° and 0\.\d+ °$/,

@@ -1,0 +1,267 @@
+:host {
+  --done: var(--mp-color-flow-done, var(--mp-color-accent));
+  display: block;
+  block-size: 100%;
+  container-type: inline-size;
+}
+.console {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  block-size: 100%;
+  background: var(--mp-color-background);
+}
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-3);
+  padding: var(--mp-space-2) var(--mp-space-4);
+  background: var(--mp-color-surface);
+  border-block-end: 1px solid var(--mp-color-border);
+}
+.satellite {
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  fill: none;
+  stroke: var(--mp-color-accent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.who {
+  flex: none;
+}
+h2,
+h3,
+.who p {
+  margin: 0;
+}
+h2 {
+  font-size: 1.15em;
+}
+.who p {
+  color: var(--mp-color-text-muted);
+}
+dl {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--mp-space-1) 0;
+  margin: 0;
+}
+dl > div {
+  padding-inline: var(--mp-space-4);
+  border-inline-start: 1px solid var(--mp-color-border);
+}
+dt {
+  color: var(--mp-color-text-muted);
+  font-size: var(--mp-font-size-small);
+}
+dd {
+  margin: 0;
+  font-size: 1.1em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+dd.good {
+  color: var(--done);
+}
+dd.warning {
+  color: var(--mp-color-flow-power, var(--mp-color-warning));
+}
+dd.alarm {
+  color: var(--mp-color-danger);
+}
+.buttons {
+  display: flex;
+  gap: var(--mp-space-2);
+}
+button {
+  min-block-size: 28px;
+  padding-inline: 14px;
+  color: var(--mp-color-text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--mp-color-background);
+  border: 1px solid var(--mp-color-control-border);
+  border-radius: 14px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--mp-color-hover, var(--mp-color-surface));
+}
+button:focus-visible,
+section:focus-visible {
+  outline: 2px solid var(--mp-color-focus);
+  outline-offset: -2px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.run {
+  color: var(--mp-color-surface);
+  background: var(--mp-color-accent);
+  border-color: var(--mp-color-accent);
+}
+.abort {
+  color: var(--mp-color-surface);
+  background: var(--mp-color-danger);
+  border-color: var(--mp-color-danger);
+}
+.run:hover:not(:disabled),
+.abort:hover:not(:disabled) {
+  color: var(--mp-color-surface);
+  background: color-mix(in srgb, var(--mp-color-text) 18%, var(--mp-color-accent));
+}
+.abort:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mp-color-text) 18%, var(--mp-color-danger));
+}
+.exercise {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-4);
+  padding: var(--mp-space-2) var(--mp-space-4);
+  background: color-mix(
+    in srgb,
+    var(--mp-color-flow-operator, var(--mp-color-accent)) 12%,
+    var(--mp-color-surface)
+  );
+  border-block-end: 1px solid var(--mp-color-border);
+}
+.exercise p {
+  margin: 0;
+}
+.steps {
+  grid-row: 3;
+  overflow: auto;
+  padding: var(--mp-space-3);
+  background: var(--mp-color-surface);
+  border-inline-end: 1px solid var(--mp-color-border);
+}
+h3 {
+  display: flex;
+  justify-content: space-between;
+  margin-block-end: var(--mp-space-3);
+  font-size: 1em;
+}
+h3 span {
+  color: var(--mp-color-text-muted);
+  font-weight: 400;
+}
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+ol li {
+  --now: var(--mp-color-accent);
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: var(--mp-space-3);
+  padding: 4px 4px 8px;
+  border-radius: 8px;
+  scroll-margin-block: 24px;
+}
+li.failed {
+  --now: var(--mp-color-danger);
+}
+li.running,
+li.failed {
+  background: color-mix(in srgb, var(--now) 14%, transparent);
+}
+li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 26px -4px;
+  inset-inline-start: 14px;
+  inline-size: 2px;
+  background: var(--mp-color-border);
+}
+li.done:not(:last-child)::before {
+  background: var(--done);
+}
+.disc {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 22px;
+  block-size: 22px;
+  color: var(--mp-color-text-muted);
+  background: var(--mp-color-background);
+  border: 1.5px solid var(--mp-color-control-border);
+  border-radius: 50%;
+}
+.disc svg {
+  inline-size: 13px;
+  block-size: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.done .disc {
+  color: var(--mp-color-surface);
+  background: var(--done);
+  border-color: var(--done);
+}
+.running .disc,
+.failed .disc {
+  color: var(--mp-color-surface);
+  background: var(--now);
+  border-color: var(--now);
+}
+.what {
+  line-height: 1.35;
+}
+.todo .what {
+  color: var(--mp-color-text-muted);
+}
+.what strong,
+.what small {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.screen {
+  grid-row: 3;
+  overflow: auto;
+  padding: var(--mp-space-3);
+}
+.none {
+  padding: var(--mp-space-4);
+}
+/* In a narrow editor the steps stand above the screen, and both scroll together. */
+@container (max-width: 760px) {
+  .console {
+    display: block;
+    overflow: auto;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  /* The figures get a row of their own. */
+  dl {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .buttons {
+    margin-inline-start: auto;
+  }
+  .steps {
+    max-block-size: 220px;
+    border-block-end: 1px solid var(--mp-color-border);
+  }
+}

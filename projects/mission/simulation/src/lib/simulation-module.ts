@@ -1,10 +1,19 @@
 import { registerActions, submenu } from '@meridian/actions';
 import { defineModule, mergeLayers, msg, service } from '@meridian/core';
 import { registerOptionsCategories, registerOptionsPanels } from '@meridian/options';
-import { CommandLink, Fleet, MissionClock, TelemetrySource } from '@mc/model';
+import {
+  CommandLink,
+  Exercises,
+  Fleet,
+  MissionClock,
+  SatelliteSystems,
+  TelemetrySource,
+} from '@mc/model';
 import { fasterAction, pauseAction, speedAction } from './clock-actions';
 import { SimulatedFleet } from './fleet-data';
+import { SimulatedExercises } from './simulated-exercises';
 import { SimulatedLink } from './simulated-link';
+import { SimulatedSystems } from './simulated-systems';
 import { SimulatedTelemetry } from './simulated-telemetry';
 import { SimulationClock } from './simulation-clock';
 import { SimulationSettings } from './simulation-settings';
@@ -38,6 +47,8 @@ export const simulationModule = defineModule({
       useFactory: (context) => context.injector.get(SimulatedTelemetry),
     }),
     service({ id: 'mc.simulation.link', token: CommandLink, useClass: SimulatedLink }),
+    service({ id: 'mc.simulation.systems', token: SatelliteSystems, useClass: SimulatedSystems }),
+    service({ id: 'mc.simulation.exercises', token: Exercises, useClass: SimulatedExercises }),
   ],
   layer: mergeLayers(
     {

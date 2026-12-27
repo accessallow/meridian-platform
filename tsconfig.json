@@ -20,6 +20,7 @@
       "@mc/passes": ["./projects/mission/passes/src/public-api.ts"],
       "@mc/alarms": ["./projects/mission/alarms/src/public-api.ts"],
       "@mc/telemetry": ["./projects/mission/telemetry/src/public-api.ts"],
+      "@mc/screens": ["./projects/mission/screens/src/public-api.ts"],
       "@mc/globe": ["./projects/mission/globe/src/public-api.ts"],
       "@mc/fleet": ["./projects/mission/fleet/src/public-api.ts"],
       "@mc/simulation": ["./projects/mission/simulation/src/public-api.ts"],
@@ -264,6 +265,12 @@
     },
     {
       "path": "./projects/mission/telemetry/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/mission/screens/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/mission/screens/tsconfig.spec.json"
     },
     {
       "path": "./projects/mission/alarms/tsconfig.lib.json"

@@ -133,3 +133,19 @@ committed.
 
 - The Flow view knows the simulated satellites' telemetry points by id.
 - The Ground Track has no alarm badges, and its names can still cover each other.
+
+## Between M5 and M6: operating screens
+
+- [x] Five procedures with a screen each: image downlink, safe mode recovery, eclipse preparation, wheel
+      desaturation and debris avoidance (ADR 040)
+- [x] `@mc/screens`, `registerScreens` and the line `screen <id>` in a procedure
+- [x] The simulation in detail: recorder and radio, wheels and coils, battery cells and forecast, units and
+      their order, thrusters and burns
+- [x] Mission › Exercises brings a situation about; until then the shift stays quiet
+- [x] Hold, Go on and Abort beside the steps
+- [x] e2e: an exercise worked through on its screen; axe in both themes for all five
+
+**Known limitations**
+
+- A burn changes the miss distance, but not the orbit on the globe and the map.
+- An exercise cannot be undone without a reload.

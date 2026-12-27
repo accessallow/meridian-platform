@@ -3,11 +3,18 @@ import { defineAction } from '@meridian/actions';
 import { DefaultLookup } from '@meridian/core';
 import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
 import { loaderFolder } from '@meridian/resources';
-import { Command, CommandLink, MissionFocus, Satellite, SATELLITE_ACTIONS_FOLDER } from '@mc/model';
+import {
+  Command,
+  CommandLink,
+  Exercises,
+  MissionFocus,
+  Satellite,
+  SATELLITE_ACTIONS_FOLDER,
+} from '@mc/model';
 import { MissionLog } from './mission-log';
 import { PROCEDURE_MIME_TYPE } from './procedure';
 import { ProcedureDocument } from './procedure-key';
-import { openAndRun } from './procedure-desk';
+import { ExerciseDesk, openAndRun } from './procedure-desk';
 import { ProcedureRunner } from './procedure-runner';
 
 /** Run Procedure: the steps of the open or selected procedure, on the satellite in focus. */
@@ -47,6 +54,25 @@ export const stopProcedureAction = defineAction({
   perform: () => {
     inject(ProcedureRunner).stop();
   },
+});
+
+/** Exercises: a situation that one of the procedures deals with. */
+export const exercisesAction = defineAction({
+  id: 'mc.exercises',
+  category: 'Mission',
+  displayName: '&Exercises',
+  description: 'Brings a situation about, and opens the procedure for it',
+  references: [{ path: 'Menu/Mission', position: 220 }],
+  enabledWhen: () => !inject(ProcedureRunner).running(),
+  menuItems: () => {
+    const desk = inject(ExerciseDesk);
+    return (inject(DefaultLookup).lookup(Exercises)?.all ?? []).map((exercise) => ({
+      id: exercise.id,
+      label: `${exercise.name}: ${exercise.procedure}`,
+      run: () => desk.start(exercise),
+    }));
+  },
+  perform: () => undefined,
 });
 
 /** Send Command: a single command, by hand. The critical ones ask first. */

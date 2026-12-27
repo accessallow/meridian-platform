@@ -69,6 +69,24 @@ describe('parseProcedure', () => {
     expect(step && describeStep(step)).toBe(step?.argument);
   });
 
+  it('reads the screen it asks for, and says when there is none of that name', () => {
+    const read = (text: string) =>
+      parseProcedure(text, { points, commands, screens: ['downlink', 'power'] });
+    expect(read('title T\nscreen power\nnote a')).toMatchObject({ screen: 'power', problems: [] });
+    expect(read('note a').screen).toBeNull();
+    expect(read('note a\nscreen radar').problems).toEqual([
+      { line: 1, problem: 'There is no screen “radar”. Known: downlink, power.' },
+    ]);
+    expect(parse('screen power').problems[0]?.problem).toContain('Known: none.');
+  });
+
+  it('writes a time in minutes only where that is short', () => {
+    expect(parse('wait 70 s', 'wait 120 s').steps.map(describeStep)).toEqual([
+      'Wait for 70 s',
+      'Wait for 2 min',
+    ]);
+  });
+
   it('reports lines that are no step', () => {
     expect(parse('launch now').problems).toEqual([
       {

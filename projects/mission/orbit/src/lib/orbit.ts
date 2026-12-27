@@ -209,14 +209,23 @@ export function terminatorLatitude(sun: GeoPoint, longitude: number): number {
   return Math.atan(-Math.cos(hourAngle) / Math.tan(declination)) * DEGREES;
 }
 
+/** The direction and the distance in which a satellite is seen from a place. */
+export interface Look {
+  /** Degrees from north, clockwise, 0 to 360. */
+  readonly azimuth: number;
+  /** Degrees above the horizon. Negative is below. */
+  readonly elevation: number;
+  /** In kilometres. */
+  readonly range: number;
+}
+
 /**
- * How high a satellite stands above the horizon of a place on the ellipsoid, in degrees. Negative
- * is below. `altitude` is in kilometres.
+ * Where a satellite is seen from a place on the ellipsoid. `altitude` is in kilometres.
  */
-export function elevationOf(
-  satellite: OrbitState,
+export function lookAt(
   place: GeoPoint & { readonly altitude?: number },
-): number {
+  satellite: Pick<OrbitState, 'fixed'>,
+): Look {
   const [lat, lon] = [place.latitude / DEGREES, place.longitude / DEGREES];
   const altitude = place.altitude ?? 0;
   const up = {
@@ -229,5 +238,37 @@ export function elevationOf(
   const x = fixed.x - (curve + altitude) * up.x;
   const y = fixed.y - (curve + altitude) * up.y;
   const z = fixed.z - (curve * (1 - FLATNESS) + altitude) * up.z;
-  return Math.asin((x * up.x + y * up.y + z * up.z) / Math.hypot(x, y, z)) * DEGREES;
+  const range = Math.hypot(x, y, z);
+  const east = -Math.sin(lon) * x + Math.cos(lon) * y;
+  const north = -Math.sin(lat) * (Math.cos(lon) * x + Math.sin(lon) * y) + Math.cos(lat) * z;
+  return {
+    azimuth: (Math.atan2(east, north) * DEGREES + 360) % 360,
+    elevation: Math.asin((x * up.x + y * up.y + z * up.z) / range) * DEGREES,
+    range,
+  };
+}
+
+/** How high a satellite stands above the horizon of a place, in degrees. Negative is below. */
+export function elevationOf(
+  satellite: OrbitState,
+  place: GeoPoint & { readonly altitude?: number },
+): number {
+  return lookAt(place, satellite).elevation;
+}
+
+/**
+ * How far a burn along the track moves a satellite within `seconds`, in kilometres from where it
+ * would have been: the Clohessy-Wiltshire equations for a circular orbit. `speed` is in metres
+ * per second and `motion` in radians per second.
+ */
+export function driftAfterBurn(
+  speed: number,
+  motion: number,
+  seconds: number,
+): { readonly along: number; readonly radial: number } {
+  const angle = motion * seconds;
+  return {
+    along: ((speed / motion) * (4 * Math.sin(angle) - 3 * angle)) / 1000,
+    radial: ((2 * speed) / motion) * ((1 - Math.cos(angle)) / 1000),
+  };
 }

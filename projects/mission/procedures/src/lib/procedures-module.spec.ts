@@ -1,4 +1,4 @@
-import { runInInjectionContext, signal } from '@angular/core';
+import { Component, input, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   ActionService,
@@ -25,6 +25,8 @@ import { provideMeridianWindows, WindowManager, windowsModule, Workspace } from 
 import {
   CommandLink,
   CommandReply,
+  Exercises,
+  Fleet,
   GroundStation,
   MissionClock,
   MissionFocus,
@@ -32,13 +34,14 @@ import {
   Pass,
   PassPlan,
   Procedures,
+  registerScreens,
   Satellite,
   TelemetryPoint,
   TelemetrySource,
 } from '@mc/model';
 import packageJson from '../../package.json';
 import { COMMAND_LOG } from './mission-log';
-import { sendCommandAction } from './procedure-actions';
+import { exercisesAction, sendCommandAction } from './procedure-actions';
 import { ProcedureFile } from './procedure-file';
 import { ProcedureRunner } from './procedure-runner';
 import { proceduresModule } from './procedures-module';
@@ -54,6 +57,11 @@ const station = { id: 'south', name: 'South' } as unknown as GroundStation;
 const points: TelemetryPoint[] = [
   { id: 'power.charge', name: 'Charge', subsystem: 'Power', unit: '%', decimals: 0 },
 ];
+
+@Component({ selector: 'mc-test-screen', template: `Screen of {{ satellite().name }}` })
+class TestScreen {
+  readonly satellite = input.required<Satellite>();
+}
 
 /** A satellite that a test moves by hand. */
 class Mission {
@@ -93,6 +101,22 @@ class Mission {
     },
   };
 
+  readonly begun = signal(false);
+  readonly exercises: Exercises = {
+    all: [
+      {
+        id: 'test',
+        name: 'A test',
+        description: 'Something happens.',
+        satelliteId: 'one',
+        procedure: 'Contact check',
+      },
+    ],
+    started: () => this.begun(),
+    start: () => {
+      this.begun.set(true);
+    },
+  };
   readonly upcoming = signal<readonly Pass[]>([]);
   readonly plan = { upcoming: this.upcoming } as unknown as PassPlan;
 
@@ -104,7 +128,13 @@ class Mission {
 
 async function boot(files: Record<string, string> = SAMPLE_PROCEDURES) {
   const mission = new Mission();
-  const focus = { satellite: signal(satellite), node: signal(null) } as unknown as MissionFocus;
+  const select = vi.fn();
+  const focus = {
+    satellite: signal(satellite),
+    node: signal(null),
+    select,
+  } as unknown as MissionFocus;
+  const fleet = { satellites: signal([satellite]) } as unknown as Fleet;
   await createTestPlatform({
     modules: [
       coreModule,
@@ -129,7 +159,17 @@ async function boot(files: Record<string, string> = SAMPLE_PROCEDURES) {
           service({ id: 'test.link', token: CommandLink, useValue: mission.link }),
           service({ id: 'test.plan', token: PassPlan, useValue: mission.plan }),
           service({ id: 'test.focus', token: MissionFocus, useValue: focus }),
+          service({ id: 'test.fleet', token: Fleet, useValue: fleet }),
+          service({ id: 'test.exercises', token: Exercises, useValue: mission.exercises }),
         ],
+        layer: registerScreens(
+          ...['downlink', 'recovery', 'power', 'attitude', 'manoeuvre'].map((id) => ({
+            id,
+            displayName: `The ${id} screen`,
+            figures: ['power.charge', 'no.such'],
+            component: () => Promise.resolve(TestScreen),
+          })),
+        ),
       }),
       proceduresModule,
     ],
@@ -154,7 +194,7 @@ async function boot(files: Record<string, string> = SAMPLE_PROCEDURES) {
       .getIO(COMMAND_LOG)
       .lines()
       .map((l) => l.text);
-  return { fileAt, log, mission, runner };
+  return { fileAt, log, mission, runner, select };
 }
 
 /** Boots with one procedure, made of `lines`, and starts it. */
@@ -316,6 +356,42 @@ describe('ProcedureRunner', () => {
     await TestBed.inject(ActionService).perform('mc.procedure.stop');
     expect(await ended).toBe('stopped');
     expect(log().at(-1)).toContain('Stopped by the operator');
+  });
+
+  it('waits before the next step while it is on hold', async () => {
+    const { ended, log, mission, runner } = await run('wait 1 min', 'send system.ping');
+    mission.station.set(station);
+    await waitsFor(runner, 'Until 06:01:00');
+    runner.hold(true);
+    runner.hold(true);
+    expect(runner.run()?.held()).toBe(true);
+    mission.pass(60);
+    await waitsFor(runner, 'On hold');
+    // The step that waits is the present one.
+    expect(runner.run()?.states()).toEqual(['done', 'running']);
+    mission.pass(600);
+    expect(mission.sent).toEqual([]);
+    runner.hold(false);
+    await settle();
+    expect(await ended).toBe('done');
+    expect(mission.sent).toEqual(['system.ping']);
+    expect(runner.run()?.ended()).toBe(START + 660_000);
+    expect(log().filter((l) => /Hold|Go on/.test(l))).toEqual([
+      '06:00:00  Hold',
+      '06:11:00  Go on',
+    ]);
+    // There is nothing left to hold.
+    runner.hold(true);
+    expect(runner.run()?.held()).toBe(false);
+  });
+
+  it('can be stopped while it is on hold', async () => {
+    const { ended, runner } = await run('wait 1 min', 'send system.ping');
+    await waitsFor(runner, 'Until 06:01:00');
+    runner.hold(true);
+    runner.stop();
+    expect(await ended).toBe('stopped');
+    expect(runner.run()?.held()).toBe(false);
   });
 
   it('runs one procedure at a time, and only one without mistakes', async () => {
@@ -534,6 +610,88 @@ describe('the Flow of a procedure', () => {
     await until(() => {
       expect(shown('.status')).toBe('Ready to run on Sat 1');
     });
+  });
+});
+
+describe('the Screen of a procedure', () => {
+  const PATH = '/Procedures/Contact check.procedure';
+
+  async function render(files: Record<string, string>) {
+    const platform = await boot(files);
+    await TestBed.inject(WindowManager).restore();
+    const fixture = TestBed.createComponent(Workspace);
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    const until = (check: () => void) =>
+      vi.waitFor(async () => {
+        await fixture.whenStable();
+        check();
+      }, PATIENT);
+    const shown = (selector = '') =>
+      host.querySelector(`mc-screen-element ${selector}`)?.textContent.replace(/\s+/g, ' ').trim();
+    const click = async (label: string) => {
+      const button = [...host.querySelectorAll<HTMLButtonElement>('mc-screen-element button')].find(
+        (b) => b.textContent.trim() === label,
+      );
+      if (!button) throw new Error(`no button ${label}`);
+      button.click();
+      await fixture.whenStable();
+    };
+    return { ...platform, click, host, shown, until };
+  }
+
+  const exercises = () =>
+    runInInjectionContext(
+      TestBed.inject(ModuleManager).injectorFor({ contributors: ['mc.procedures'] }),
+      () => exercisesAction.menuItems?.([]) ?? [],
+    );
+
+  it('comes with an exercise, and runs, holds and aborts the procedure', async () => {
+    const { click, mission, runner, select, shown, until } = await render({
+      [PATH]: 'title Contact check\nscreen power\ncheck power.charge < 60\nwait contact\nnote b\n',
+    });
+    expect(exercises().map((e) => e.label)).toEqual(['A test: Contact check']);
+    await exercises()[0]?.run();
+    expect(select).toHaveBeenCalledWith(satellite);
+    expect(mission.begun()).toBe(true);
+    await until(() => {
+      expect(shown('.screen')).toBe('Screen of Sat 1');
+    });
+    expect(shown('.exercise')).toContain('Started.');
+    expect(shown('[role="status"]')).toBe('Sat 1: Ready to run');
+    // A figure that the telemetry does not have is left out.
+    expect(shown('dl')).toMatch(/Charge50 %Alarms0 open$/);
+
+    await click('Run');
+    await until(() => {
+      expect(shown('[aria-current="step"]')).toContain('Waiting for contact');
+    });
+    expect(shown('.exercise')).toBeUndefined();
+    expect(shown('h3')).toBe('Steps 2 to go');
+    await click('Hold');
+    expect(shown('[role="status"]')).toBe('Sat 1: On hold');
+    await click('Go on');
+    expect(shown('[role="status"]')).toBe('Sat 1: Running');
+    await click('Abort');
+    await until(() => {
+      expect(shown('[role="status"]')).toBe('Sat 1: Stopped');
+    });
+    expect(runner.running()).toBe(false);
+  });
+
+  it('is written again when the workspace no longer has the procedure', async () => {
+    const { fileAt } = await render({});
+    await exercises()[0]?.run();
+    expect((await fileAt(PATH)).text()).toBe(SAMPLE_PROCEDURES[PATH]);
+  });
+
+  it('says which screens there are when the procedure asks for none', async () => {
+    const { fileAt, shown, until } = await render({ '/p.procedure': 'note a\n' });
+    await (await fileAt('/p.procedure')).open({ element: 'screen' });
+    await until(() => {
+      expect(shown()).toContain('does not ask for an operating screen');
+    });
+    expect(shown('li')).toBe('screen downlink The downlink screen');
   });
 });
 

@@ -17,6 +17,51 @@ export const COMMANDS: readonly Command[] = [
     description: 'Goes back to normal work after the satellite protected itself.',
     critical: true,
   },
+  { id: 'events.read', name: 'Read event memory', description: 'Sends what the computer noted.' },
+  {
+    id: 'sensor.exclude',
+    name: 'Exclude sun sensor 2',
+    description: 'The attitude control no longer listens to the second sun sensor.',
+    critical: true,
+  },
+  { id: 'attitude.sun', name: 'Point at the Sun', description: 'Turns the array to the Sun.' },
+  { id: 'heaters.auto', name: 'Heaters automatic', description: 'Lets the thermostats work.' },
+  { id: 'wheels.on', name: 'Wheels on', description: 'Starts the reaction wheels.' },
+  { id: 'tracker.on', name: 'Star tracker on', description: 'Starts the star tracker.' },
+  { id: 'xband.on', name: 'X-band on', description: 'Starts the recorder and the fast radio.' },
+  { id: 'camera.on', name: 'Camera on', description: 'Starts the image unit and the camera.' },
+  { id: 'antenna.point', name: 'Point antenna', description: 'Follows the station in contact.' },
+  { id: 'downlink.start', name: 'Start downlink', description: 'Sends priorities 1 and 2.' },
+  { id: 'downlink.all', name: 'Send priority 3', description: 'Sends the rest of the files too.' },
+  { id: 'downlink.repeat', name: 'Repeat files', description: 'Sends damaged files again.' },
+  { id: 'downlink.stop', name: 'Stop downlink', description: 'Switches the transmitter off.' },
+  {
+    id: 'recorder.free',
+    name: 'Free recorder',
+    description: 'Deletes the files that have arrived undamaged.',
+    critical: true,
+  },
+  { id: 'battery.preheat', name: 'Preheat battery', description: 'Warms it up for the shadow.' },
+  { id: 'battery.normal', name: 'Normal battery heating', description: 'Ends the preheating.' },
+  { id: 'coils.on', name: 'Coils on', description: 'Switches the magnetic coils on.' },
+  { id: 'coils.off', name: 'Coils off', description: 'Switches the magnetic coils off.' },
+  {
+    id: 'wheels.slow',
+    name: 'Slow wheels',
+    description: 'Slows all four wheels against the magnetic field.',
+    critical: true,
+  },
+  { id: 'thrusters.heat', name: 'Heat thrusters', description: 'Heats the catalyst beds.' },
+  { id: 'thrusters.off', name: 'Thrusters off', description: 'Heaters off and valve closed.' },
+  { id: 'attitude.burn', name: 'Turn for burn', description: 'Turns the thrusters backwards.' },
+  { id: 'attitude.nominal', name: 'Turn back', description: 'Turns the payload to the Earth.' },
+  { id: 'burn.load', name: 'Load burn', description: 'Loads the recommended burn.' },
+  {
+    id: 'burn.start',
+    name: 'Arm and burn',
+    description: 'Ignites a minute later. The burn ends by itself.',
+    critical: true,
+  },
 ];
 
 /** What surrounds a satellite at one moment. */
@@ -40,12 +85,23 @@ export interface SpacecraftDesign {
   readonly heaterPower: number;
   /** Fills the storage, in per cent a minute while the payload works. */
   readonly recordingRate: number;
+  /** What it switches off by itself as the charge falls, beside safe mode. */
+  readonly shedding?: readonly Shed[];
+}
+
+/** Loads that are off below a charge, in per cent. They are part of the base power. */
+export interface Shed {
+  readonly loads: string;
+  readonly saves: number;
+  readonly below: number;
 }
 
 /** The heater switches on below, and off above, these battery temperatures. */
 const THERMOSTAT = { on: 6, off: 12 };
+/** Preheating keeps the battery at this temperature: from there it lasts through the shadow. */
+export const PREHEATED = 20;
 /** Below this charge the satellite switches its payload off to save itself. */
-const SAFE_MODE_CHARGE = 35;
+export const SAFE_MODE_CHARGE = 35;
 /** From this charge on it leaves that mode by itself, or when told to. */
 const RECOVERED_CHARGE = 50;
 const TRANSMITTER_POWER = 45;
@@ -66,24 +122,50 @@ export function noise(seed: number, step: number): number {
 export class Spacecraft {
   /** The thermostat has failed with the heater on. */
   heaterStuck = false;
-  private charge = 96;
-  private batteryTemperature = 15;
-  private payloadTemperature = 18;
-  private storage = 30;
+  /** Sends what it records by itself, in every contact. */
+  automaticDownlink = true;
+  /** Per cent of the recorder in use. */
+  storage = 30;
+  /** What is left of the battery's capacity, 0 to 1. */
+  batteryHealth = 1;
+  batteryTemperature = 15;
+  payloadTemperature = 18;
+  /** What the Sun warms the battery to, in °C. */
+  sunWarmth = 17;
+  /** In sunlight the heater warms the battery up for the shadow. */
+  preheating = false;
+  payloadAllowed = true;
+  /** Safe mode does not end by itself. */
+  held = false;
+  /** How squarely the Sun meets the array, 0 to 1. */
+  sunFactor = 1;
+  /** How far it points away from where it should, beyond the usual, in degrees. */
+  lostPointing = 0;
+  charge = 96;
+  /** The speed that the attitude asks of the first wheel. */
+  wheel = 0;
+  readonly shedding: (Shed & { off: boolean })[];
   private heater = false;
   private safe = false;
-  private payloadAllowed = true;
   private array = 0;
   private load = 0;
   private flow = 0;
-  private wheel = 0;
   private surroundings: Surroundings = { sunlit: true, contact: null, latitude: 0 };
   private count = 0;
 
   constructor(
-    private readonly design: SpacecraftDesign,
+    readonly design: SpacecraftDesign,
     private readonly seed: number,
-  ) {}
+  ) {
+    this.shedding = (design.shedding ?? []).map((shed) => ({ ...shed, off: false }));
+  }
+
+  /** One that is in the same state and goes its own way from here. */
+  copy(): Spacecraft {
+    const copy = new Spacecraft(this.design, this.seed);
+    Object.assign(copy, this, { shedding: this.shedding.map((shed) => ({ ...shed })) });
+    return copy;
+  }
 
   /** Moves on by `seconds`. */
   step(seconds: number, surroundings: Surroundings): void {
@@ -91,32 +173,38 @@ export class Spacecraft {
     this.surroundings = surroundings;
     this.count++;
     const { sunlit, contact } = surroundings;
-    if (this.charge < SAFE_MODE_CHARGE) this.safe = true;
+    if (this.charge < SAFE_MODE_CHARGE || this.held) this.safe = true;
     else if (this.charge > RECOVERED_CHARGE) this.safe = false;
     if (this.batteryTemperature < THERMOSTAT.on) this.heater = true;
     else if (this.batteryTemperature > THERMOSTAT.off) this.heater = false;
+    if (this.preheating && sunlit) this.heater = this.batteryTemperature < PREHEATED;
     if (this.heaterStuck) this.heater = true;
+    for (const shed of this.shedding) shed.off = this.charge < shed.below + (shed.off ? 5 : 0);
 
     const recording = this.recording;
-    this.load =
-      design.basePower +
-      (this.heater ? design.heaterPower : 0) +
-      (recording ? design.payloadPower : 0) +
-      (contact === null ? 0 : TRANSMITTER_POWER);
-    this.array += ((sunlit ? design.arrayPower : 0) - this.array) * Math.min(1, seconds / 20);
+    const { base, heater, payload, transmitter } = this.draws;
+    this.load = base + heater + payload + transmitter;
+    this.array +=
+      ((sunlit ? design.arrayPower * this.sunFactor : 0) - this.array) * Math.min(1, seconds / 20);
     // The charger takes less and less as the battery fills up.
     const surplus = this.array - this.load;
     this.flow = surplus > 0 ? surplus * Math.min(1, (100.5 - this.charge) / 6) : surplus;
     const energy = (this.flow * seconds) / 3600;
-    this.charge = clamp(this.charge + (energy / design.batteryCapacity) * 100, 0, 100);
+    this.charge = clamp(
+      this.charge + (energy / (design.batteryCapacity * this.batteryHealth)) * 100,
+      0,
+      100,
+    );
 
-    const surrounding = (sunlit ? 17 : -8) + (this.heater ? 44 : 0);
+    const surrounding = (sunlit ? this.sunWarmth : -8) + (this.heater ? 44 : 0);
     this.batteryTemperature += (surrounding - this.batteryTemperature) * (seconds / 2400);
     const instrument = (sunlit ? 14 : 2) + (recording ? 12 : 0);
     this.payloadTemperature += (instrument - this.payloadTemperature) * (seconds / 1500);
     const filling = recording ? design.recordingRate : 0;
     const emptying = contact === null ? 0 : 7;
-    this.storage = clamp(this.storage + ((filling - emptying) * seconds) / 60, 0, 100);
+    if (this.automaticDownlink) {
+      this.storage = clamp(this.storage + ((filling - emptying) * seconds) / 60, 0, 100);
+    }
     this.wheel += (surroundings.latitude * 38 - this.wheel) * (seconds / 300);
   }
 
@@ -154,7 +242,7 @@ export class Spacecraft {
     const jitter = (channel: number, size: number) =>
       noise(this.seed * 31 + channel, this.count) * size;
     const { contact } = this.surroundings;
-    const voltage = 25.2 + this.charge * 0.071 + this.flow * 0.0016;
+    const voltage = this.voltage;
     return {
       'power.charge': this.charge,
       'power.voltage': voltage + jitter(1, 0.03),
@@ -164,13 +252,50 @@ export class Spacecraft {
       'thermal.battery': this.batteryTemperature + jitter(5, 0.05),
       'thermal.payload': this.payloadTemperature + jitter(6, 0.05),
       'thermal.heater': this.heater ? 1 : 0,
-      'attitude.error': 0.018 + Math.abs(jitter(7, 0.012)) + (this.safe ? 0.09 : 0),
+      'attitude.error': this.pointingError,
       'attitude.wheel': this.wheel + jitter(8, 12),
       'payload.storage': this.storage,
       'payload.recording': this.recording ? 1 : 0,
       'comms.signal': contact === null ? NaN : 6 + contact * 0.19 + jitter(9, 0.4),
       'computer.load': 34 + (this.recording ? 21 : 0) + jitter(10, 3),
       'computer.safe': this.safe ? 1 : 0,
+    };
+  }
+
+  /** Steps taken so far. */
+  get steps(): number {
+    return this.count;
+  }
+  get voltage(): number {
+    return 25.2 + this.charge * 0.071 + this.flow * 0.0016;
+  }
+  /** Between where it points and where it should, in degrees. */
+  get pointingError(): number {
+    const usual = 0.018 + Math.abs(noise(this.seed * 31 + 7, this.count) * 0.012);
+    return usual + (this.safe && !this.held ? 0.09 : 0) + this.lostPointing;
+  }
+  get isSafe(): boolean {
+    return this.safe;
+  }
+  get lit(): boolean {
+    return this.surroundings.sunlit;
+  }
+  /** What the solar array gives now, in watts, and as a part of all it can. */
+  get arrayNow(): number {
+    return this.array;
+  }
+  get arrayShare(): number {
+    return this.array / this.design.arrayPower;
+  }
+  /** What draws power now, in watts. */
+  get draws(): Readonly<Record<'base' | 'heater' | 'payload' | 'transmitter', number>> {
+    const { design } = this;
+    const saved = this.shedding.reduce((sum, { off, saves }) => sum + (off ? saves : 0), 0);
+    return {
+      base: design.basePower - saved,
+      heater: this.heater ? design.heaterPower : 0,
+      payload: this.recording ? design.payloadPower : 0,
+      transmitter: this.surroundings.contact === null ? 0 : TRANSMITTER_POWER,
     };
   }
 

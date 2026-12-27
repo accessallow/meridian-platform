@@ -46,6 +46,20 @@ describe('commands to the simulated fleet', () => {
   });
 });
 
+describe('the commands on offer', () => {
+  it('are all known on board, and no other is', async () => {
+    const simulation = new FleetSimulation();
+    simulation.advanceTo(at(30));
+    for (const { id } of COMMANDS) {
+      expect((await send(simulation, id)).detail).not.toContain('Unknown command');
+    }
+    expect(await send(simulation, 'self.destruct')).toMatchObject({
+      accepted: false,
+      detail: 'Unknown command self.destruct',
+    });
+  });
+});
+
 describe('Spacecraft.execute', () => {
   const design = {
     batteryCapacity: 100,
@@ -57,15 +71,6 @@ describe('Spacecraft.execute', () => {
   };
   const sun = { sunlit: true, contact: null, latitude: 0 };
   const night = { sunlit: false, contact: null, latitude: 0 };
-
-  it('knows every command it offers, and no other', () => {
-    const craft = new Spacecraft(design, 1);
-    for (const { id } of COMMANDS) expect(craft.execute(id).accepted).toBe(true);
-    expect(craft.execute('self.destruct')).toEqual({
-      accepted: false,
-      detail: 'Unknown command self.destruct',
-    });
-  });
 
   it('switches the payload off and on', () => {
     const craft = new Spacecraft(design, 1);

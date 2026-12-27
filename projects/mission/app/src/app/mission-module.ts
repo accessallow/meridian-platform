@@ -77,6 +77,7 @@ export const missionModule = defineModule({
     'mc.orbit': '^0.1.0',
     'mc.passes': '^0.1.0',
     'mc.procedures': '^0.1.0',
+    'mc.screens': '^0.1.0',
     'mc.simulation': '^0.1.0',
     'mc.telemetry': '^0.1.0',
     'meridian.actions': '^0.1.0',

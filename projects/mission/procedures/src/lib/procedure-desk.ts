@@ -1,13 +1,22 @@
 import { inject, Injectable } from '@angular/core';
 import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
-import { DataObjects, DOCUMENT_VIEW_ID } from '@meridian/resources';
+import { DataObjects, DOCUMENT_VIEW_ID, RESOURCE_PROVIDER } from '@meridian/resources';
 import { WindowManager } from '@meridian/windows';
-import { Procedures, Satellite } from '@mc/model';
+import { DefaultLookup } from '@meridian/core';
+import { Exercise, Exercises, Fleet, MissionFocus, Procedures, Satellite } from '@mc/model';
 import { ProcedureDocument } from './procedure-key';
 import { ProcedureRunner } from './procedure-runner';
+import { PROCEDURES_FOLDER, SAMPLE_PROCEDURES } from './samples';
 
 /** The element of the editor that shows a run: the procedure and the satellite as a mimic diagram. */
 export const FLOW_ELEMENT = 'flow';
+/** The element that shows a run on the operating screen that the procedure asks for. */
+export const SCREEN_ELEMENT = 'screen';
+
+/** The element that shows a run of `file`. */
+export function runElement(file: ProcedureDocument): string {
+  return file.procedure().screen === null ? FLOW_ELEMENT : SCREEN_ELEMENT;
+}
 
 /**
  * Runs `file` on `satellite` and shows the run in its editor, or says what keeps it from running.
@@ -27,8 +36,36 @@ export async function openAndRun(
     );
     return;
   }
-  await file.open({ element: FLOW_ELEMENT });
+  await file.open({ element: runElement(file) });
   await runner.start(file, satellite);
+}
+
+/** Brings the situation of an exercise about, and opens the procedure for it on its screen. */
+@Injectable()
+export class ExerciseDesk {
+  private readonly lookup = inject(DefaultLookup);
+  private readonly files = inject(DataObjects);
+  private readonly storage = inject(RESOURCE_PROVIDER);
+
+  async start(exercise: Exercise): Promise<void> {
+    const satellite = this.lookup
+      .lookup(Fleet)
+      ?.satellites()
+      .find((s) => s.id === exercise.satelliteId);
+    if (satellite) this.lookup.lookup(MissionFocus)?.select(satellite);
+    this.lookup.lookup(Exercises)?.start(exercise.id);
+    const path = `${PROCEDURES_FOLDER}/${exercise.procedure}.procedure`;
+    // The workspace may be older than the exercise, or the file deleted.
+    if (!(await this.storage.stat(path))) {
+      if (!(await this.storage.stat(PROCEDURES_FOLDER))) {
+        await this.storage.createFolder(PROCEDURES_FOLDER);
+      }
+      await this.storage.write(path, SAMPLE_PROCEDURES[path] ?? '');
+    }
+    const file = (await this.files.findPath(path))?.lookup.lookup(ProcedureDocument);
+    await file?.load();
+    await file?.open({ element: runElement(file) });
+  }
 }
 
 /** The procedures as other modules see them: by the paths of their files. */

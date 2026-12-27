@@ -1,0 +1,95 @@
+@if (screen(); as entry) {
+  <div class="console">
+    <header>
+      <svg class="satellite" viewBox="0 0 32 32" aria-hidden="true">
+        <path [attr.d]="satelliteIcon" />
+      </svg>
+      <div class="who">
+        <h2>{{ data.title() }}</h2>
+        <p role="status">{{ satellite()?.name }}: {{ status() }}</p>
+      </div>
+      <dl>
+        @for (figure of figures(); track $index) {
+          <div>
+            <dt>{{ figure.name }}</dt>
+            <dd [class]="figure.tone">{{ figure.value }}</dd>
+          </div>
+        }
+      </dl>
+      <div class="buttons">
+        @if (running()) {
+          <button type="button" class="hold" [attr.aria-pressed]="run()?.held()" (click)="hold()">
+            {{ run()?.held() ? 'Go on' : 'Hold' }}
+          </button>
+          <button type="button" class="abort" (click)="abort()">Abort</button>
+        } @else {
+          <button type="button" class="run" [disabled]="busy()" (click)="start()">Run</button>
+        }
+        <button type="button" [attr.aria-pressed]="maximized()" (click)="maximize()">
+          {{ maximized() ? 'Smaller' : 'Whole window' }}
+        </button>
+      </div>
+    </header>
+    @if (exercise(); as task) {
+      <div class="exercise">
+        <p>
+          <strong>Exercise: {{ task.name }}.</strong> {{ task.description }}
+        </p>
+        @if (task.started) {
+          <span>Started. Run the procedure when you are ready.</span>
+        } @else {
+          <button type="button" (click)="startExercise()">Start the exercise</button>
+        }
+      </div>
+    }
+    <section class="steps" tabindex="0" aria-label="Steps of the procedure">
+      <h3>
+        Steps <span>{{ toGo() }}</span>
+      </h3>
+      <ol>
+        @for (row of rows(); track $index) {
+          <li
+            [class]="row.kind + ' ' + row.state"
+            [attr.aria-current]="row.state === 'running' ? 'step' : null"
+            [mcReveal]="row.reveal"
+          >
+            <span class="disc">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="row.icon" /></svg>
+            </span>
+            <span class="what">
+              {{ row.text }}
+              @if (row.state === 'done' || row.state === 'failed') {
+                <span class="hidden">({{ row.state }})</span>
+              }
+              @if (row.value) {
+                <strong>{{ row.value }}</strong>
+              }
+              @if (row.state === 'running' && waiting()) {
+                <small>{{ waiting() }}</small>
+              }
+            </span>
+          </li>
+        }
+      </ol>
+    </section>
+    <section class="screen" tabindex="0" [attr.aria-label]="'Operating screen'">
+      @if (satellite()) {
+        <mp-contribution-outlet [entry]="entry" [inputs]="inputs()" />
+      }
+    </section>
+  </div>
+} @else {
+  <div class="none">
+    <p>
+      This procedure does not ask for an operating screen. Add a line to its source, for example
+      <code>screen downlink</code>.
+    </p>
+    <ul>
+      @for (item of known(); track item.id) {
+        <li>
+          <code>screen {{ item.id }}</code> {{ item.name }}
+        </li>
+      }
+    </ul>
+  </div>
+}
