@@ -177,7 +177,7 @@ layout. The story in §3 is never cut.
 | CelesTrak's terms                             | It limits downloads to one per update, and the pages we read cover neither browser (CORS) access nor republishing a snapshot. The app never calls it, and we ship no snapshot until republishing is confirmed |
 | 3D cannot be tested well in CI                | Tests check the orbit maths and scene data; one e2e test checks that the globe starts                                                                                                                         |
 | CI becomes too slow or runs out of memory     | Measure after M1; if needed, split the GitHub workflow into parallel jobs. No check is dropped                                                                                                                |
-| Private work leaking into a public repository | Built from `main` only. Nothing is copied from private branches, which are never pushed                                                                                                                 |
+| Private work leaking into a public repository | Built from `main` only. Nothing is copied from private branches, which are never pushed                                                                                                                       |
 
 New design decisions become ADRs, starting with one for a second sample application and its
 boundaries. Each new ADR also gets its sheet in the Decision Atlas.
