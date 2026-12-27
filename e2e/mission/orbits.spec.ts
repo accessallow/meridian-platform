@@ -84,7 +84,9 @@ test('the ground track zooms with Ctrl and the wheel, and moves', async ({ page 
   await page.mouse.down();
   await page.mouse.move(before.x - 60, before.y + 20, { steps: 4 });
   await page.mouse.up();
-  expect((await place('Ghat Ridge')).x - after.x).toBeCloseTo(-60, 0);
+  // The map is drawn again in the next frame, so its places are asked for until they are right.
+  const x = () => expect.poll(async () => (await place('Ghat Ridge')).x);
+  await x().toBeCloseTo(after.x - 60, 0);
   // A satellite chosen elsewhere is brought into view.
   await row(page, 'Heron 2').click();
   await expect(marker(page, 'Heron 2')).toBeVisible();
@@ -93,9 +95,9 @@ test('the ground track zooms with Ctrl and the wheel, and moves', async ({ page 
   await page.keyboard.press('0');
   await expect(station('Sierra Alta').locator('.name')).toBeVisible();
   await page.keyboard.press('+');
-  expect((await place('Ghat Ridge')).x).not.toBeCloseTo(before.x, 0);
+  await x().not.toBeCloseTo(before.x, 0);
   await page.getByRole('button', { name: 'Show the whole map' }).click();
-  expect((await place('Ghat Ridge')).x).toBeCloseTo(before.x, 0);
+  await x().toBeCloseTo(before.x, 0);
 });
 
 test('the mission clock starts at a fixed time and can pause', async ({ page }) => {
