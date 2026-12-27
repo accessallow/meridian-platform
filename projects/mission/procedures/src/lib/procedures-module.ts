@@ -1,5 +1,5 @@
 import { quickSearchProvider, registerActions } from '@meridian/actions';
-import { defineModule, mergeLayers, service } from '@meridian/core';
+import { defineModule, mergeLayers, service, StartupTask } from '@meridian/core';
 import { registerTemplates, templateCategory } from '@meridian/dialogs';
 import {
   fileTemplateWizard,
@@ -21,6 +21,7 @@ import {
 } from './procedure-actions';
 import { ExerciseDesk, FLOW_ELEMENT, ProcedureDesk, SCREEN_ELEMENT } from './procedure-desk';
 import { ProcedureRunner } from './procedure-runner';
+import { SampleDelivery } from './sample-delivery';
 import { PROCEDURES_FOLDER } from './samples';
 
 /**
@@ -48,6 +49,7 @@ export const proceduresModule = defineModule({
   providers: [ExerciseDesk, MissionLog, ProcedureRunner],
   services: [
     service({ id: 'mc.procedures.desk', token: Procedures, useClass: ProcedureDesk }),
+    service({ id: 'mc.procedures.samples', token: StartupTask, useClass: SampleDelivery }),
     service({
       id: 'mc.procedures.log',
       token: CommandLog,

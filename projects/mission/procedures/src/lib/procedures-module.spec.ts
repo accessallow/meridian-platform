@@ -6,7 +6,14 @@ import {
   provideMeridianActions,
   QuickSearchService,
 } from '@meridian/actions';
-import { coreModule, DefaultLookup, defineModule, ModuleManager, service } from '@meridian/core';
+import {
+  coreModule,
+  DefaultLookup,
+  defineModule,
+  ModuleManager,
+  service,
+  StartupTask,
+} from '@meridian/core';
 import { DialogDisplayer, dialogsModule } from '@meridian/dialogs';
 import { explorerModule } from '@meridian/explorer';
 import { nodesModule } from '@meridian/nodes';
@@ -425,6 +432,43 @@ describe('the sample procedures', () => {
         if (problem) expect(problem).toMatch(/^There is no (command|telemetry point)/);
       }
     }
+  });
+});
+
+describe('a workspace that is older than some samples', () => {
+  const path = (name: string) => `/Procedures/${name}.procedure`;
+  const start = () => TestBed.inject(DefaultLookup).lookup(StartupTask)?.run();
+  const names = async () =>
+    (await TestBed.inject(RESOURCE_PROVIDER).list('/Procedures')).map((r) => r.path).sort();
+
+  it('gets the new ones at startup, and keeps what the operator changed or deleted', async () => {
+    // "Contact check" and "Save power" were deleted, and "Image downlink" is the operator's own.
+    await boot({
+      [path('Battery recovery')]: 'note mine\n',
+      [path('Image downlink')]: 'note own\n',
+    });
+    await start();
+    const storage = TestBed.inject(RESOURCE_PROVIDER);
+    expect(await names()).toEqual(
+      Object.keys(SAMPLE_PROCEDURES)
+        .filter((p) => p !== path('Contact check') && p !== path('Save power'))
+        .sort(),
+    );
+    expect(await storage.read(path('Battery recovery'))).toBe('note mine\n');
+    expect(await storage.read(path('Image downlink'))).toBe('note own\n');
+    expect(await storage.read(path('Debris avoidance'))).toBe(
+      SAMPLE_PROCEDURES[path('Debris avoidance')],
+    );
+
+    await storage.delete(path('Debris avoidance'));
+    await start();
+    expect(await names()).not.toContain(path('Debris avoidance'));
+  });
+
+  it('gets them without the folder too', async () => {
+    await boot({});
+    await start();
+    expect(await names()).toHaveLength(5);
   });
 });
 

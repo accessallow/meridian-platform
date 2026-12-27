@@ -36,6 +36,9 @@ with one fault gave no reason to look at such a screen. The owner approved five 
 - **Exercises bring a situation about.** The shift stays quiet until the operator picks one from
   Mission › Exercises. It takes effect in the next step of the simulation, selects the satellite and opens
   the procedure.
+- **New samples reach old workspaces.** The starting files are written only into an empty workspace. A
+  startup task adds the sample procedures that are newer, and records in the preferences which ones it has
+  delivered: each comes once, so what the operator deletes or changes stays that way.
 - **Hold and Abort.** A run on hold lets the running step end and waits before the next. Nothing is
   sent while it is on hold.
 
