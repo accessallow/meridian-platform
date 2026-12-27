@@ -14,7 +14,7 @@ A modular, NetBeans-Platform-style application framework for building large, des
 **[Live demo: Mission Control](https://accessallow.github.io/meridian-platform/demo/)** ·
 [Developer guide](docs/guide/README.md) · [Architecture decisions](docs/adr/)
 
-[![Meridian Mission Control: a globe with six satellites, the fleet, telemetry and charts in docked windows](site/media/console-dark.jpg)](https://accessallow.github.io/meridian-platform/demo/)
+[![Meridian Mission Control: a globe with six satellites, the fleet, telemetry and charts in docked windows](site/media/console.jpg)](https://accessallow.github.io/meridian-platform/demo/)
 
 ## Overview
 

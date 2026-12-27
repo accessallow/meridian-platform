@@ -22,13 +22,20 @@ exactly that folder.
 
 ## The page
 
-1. What it is, in one sentence, a button to the demo, and a short silent video of the story.
-2. The three minutes on shift, in pictures: the alarm, the procedure, an operating screen, the
-   plugin.
-3. What the platform did for each of them, with a link to the code.
-4. What a module looks like: the real descriptor of the plugin, shortened.
-5. What is real and what is simulated.
-6. Where to read on.
+The framework comes first, and Mission Control is what proves it.
+
+1. What Meridian is, in one sentence, a button to the demo, and a silent video of about a minute.
+2. What the platform brings, by feature, with the library that brings it.
+3. The architecture of the platform: its layers, how modules meet, how a plugin arrives.
+4. What it looks like in code: an application, a module, and how to run the repository.
+5. Mission Control in pictures: the alarm, the procedure, an operating screen, the plugin, each with
+   what the platform did for it and a link to the code.
+6. The architecture of Mission Control: its modules, and the way of a command there and back. What is
+   real and what is simulated.
+7. What every change is checked for, and where to read on.
+
+The diagrams are HTML and SVG in the page, drawn from the dependencies in the `package.json` files.
+When a library is added or moves to another layer, change them too.
 
 It has no framework, no script it could do without, no tracking, and asks no other host for
 anything. Light and dark, WCAG 2.2 AA, and readable on a phone, where the demo is not at its best.
@@ -36,7 +43,7 @@ anything. Light and dark, WCAG 2.2 AA, and readable on a phone, where the demo i
 ## Pictures and video
 
 `tools/mission/shoot.mjs` plays the story in the production build and records them into
-`site/media/`. The mission starts at a fixed time, so they can be made again after any change.
+`site/media/`. All of them show the light theme. The mission starts at a fixed time, so they can be made again after any change.
 
 ## Publishing
 
