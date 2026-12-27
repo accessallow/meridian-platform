@@ -161,8 +161,8 @@ committed.
 - [x] e2e: the website's links, no other host is asked, axe in both themes, a phone
 - [x] The README leads with the website and the demo
 - [x] A logo and a launch screen that look the part (ADR 042)
-- [ ] Push, and turn on GitHub Pages (the owner)
-- [ ] The public links work from a clean browser
+- [x] Push, and turn on GitHub Pages (the owner)
+- [x] The public links work from a clean browser
 
 **Known limitations**
 
