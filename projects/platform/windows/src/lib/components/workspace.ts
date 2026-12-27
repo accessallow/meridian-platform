@@ -147,13 +147,19 @@ const HOVER_CLOSE_MS = 500;
     .bar-left {
       grid-area: left;
       flex-direction: column;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
     }
     .bar-right {
       grid-area: right;
       flex-direction: column;
+    }
+    /* On the buttons and not on the bar, whose column would run sideways in vertical text. */
+    .bar-left .slide-button,
+    .bar-right .slide-button {
       writing-mode: vertical-rl;
+    }
+    .bar-left .slide-button,
+    .bar-left mp-icon {
+      transform: rotate(180deg);
     }
     .bar-top {
       grid-area: top;
