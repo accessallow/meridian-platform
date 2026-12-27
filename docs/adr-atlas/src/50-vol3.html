@@ -1378,3 +1378,49 @@ layer: registerScreens({
     </div>
   </div>
 </article>
+
+<!-- ============================ 042 ============================ -->
+<article class="sheet" id="adr-042">
+  <header class="tb">
+    <div class="tb-no"><span class="lbl">Sheet</span><span class="no">042</span></div>
+    <div class="tb-title"><span class="lbl">mission control · branding</span><h3>The launch screen and the logo</h3></div>
+    <dl class="tb-meta">
+      <div><dt>Issued</dt><dd>2026-12-27</dd></div>
+      <div><dt>Status</dt><dd><span class="stamp">Accepted</span></dd></div>
+      <div><dt>Amends</dt><dd><a class="delta" href="#adr-013">013</a></dd></div>
+      <div><dt>Relates to</dt><dd><a class="delta" href="#adr-030">030</a></dd></div>
+    </dl>
+  </header>
+  <div class="sheet-body">
+    <p class="call"><span class="lbl">The call</span>The logo is a fleet: three satellites on one orbit around a globe with one meridian marked. The launch screen is one small block, the logo beside the name.</p>
+    <div class="why"><span class="lbl">Why it came up</span><p>The first logo, a ball with a ring and an orange dot in a tile, looked cartoonish for an operations console. It had one set of colours for both themes.</p></div>
+    <figure class="fig">
+      <div class="fig-art scroll">
+        <svg class="dwg" viewBox="0 0 640 170" role="img" aria-label="The launch screen: the logo, beside it the name in two parts and the module that starts, and the progress below both.">
+          <rect x="120" y="10" width="400" height="150" class="bx"/>
+          <circle cx="205" cy="68" r="34" class="ln" fill="none"/><circle cx="205" cy="68" r="18" class="bxa"/>
+          <rect x="191" y="30" width="28" height="8" class="bx"/><rect x="-14" y="-4" width="28" height="8" class="bx" transform="translate(234.4 85) rotate(120)"/><rect x="-14" y="-4" width="28" height="8" class="bx" transform="translate(175.6 85) rotate(240)"/>
+          <text x="275" y="58" class="tm">Meridian</text><text x="275" y="78" class="ts">Mission Control</text><text x="275" y="104" class="tms">Starting telemetry…</text><text x="490" y="104" text-anchor="end" class="tms">62%</text>
+          <rect x="160" y="124" width="330" height="8" class="bx"/><rect x="160" y="124" width="205" height="8" class="bxa"/>
+        </svg>
+      </div>
+      <figcaption><b>Fig 42.1</b> The launch screen. The globe carries the marked meridian that gives the platform its name.</figcaption>
+    </figure>
+    <dl class="specs">
+      <div><dt>Three drawings</dt><dd>The full one for the launch screen, a simpler one for the page's icon and the website, and one of lines only for the icon set.</dd></div>
+      <div><dt>Both themes</dt><dd>One SVG with <code>@media (prefers-color-scheme: dark)</code>. In an image this follows the <code>color-scheme</code> of the page, and so the theme chosen in Options.</dd></div>
+      <div><dt><code>Branding.wordmark</code></dt><dd>The name in two parts, which the splash screen sets beside the image. Without it the splash screen is as before, so CRM Studio has not changed.</dd></div>
+    </dl>
+    <div class="ledger">
+      <div class="gain"><h4>What it buys</h4><ul>
+        <li>The first thing a visitor sees says what the application looks after.</li>
+        <li>Any application can have a launch screen like it, with no component to write.</li>
+      </ul></div>
+      <div class="cost"><h4>What it costs</h4><ul>
+        <li>The page's icon follows the operating system, since it stands outside the page.</li>
+        <li>A PNG as a splash image still has one set of colours.</li>
+        <li><code>site/logo.svg</code> is a copy of the small drawing, to be changed with it.</li>
+      </ul></div>
+    </div>
+  </div>
+</article>

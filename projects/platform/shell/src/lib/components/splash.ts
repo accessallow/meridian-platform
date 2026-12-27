@@ -6,15 +6,26 @@ import { ShellStartup } from '../startup';
 @Component({
   selector: 'mp-splash',
   template: `
-    <div class="splash">
+    <div class="splash" [class.lockup]="branding.wordmark">
       @if (branding.splashImage; as image) {
         <img class="image" [src]="image" alt="" />
       }
-      <div class="name">{{ applicationName }}</div>
-      @if (branding.tagline || branding.version) {
-        <div class="tagline">
-          {{ subtitle }}
+      @if (branding.wordmark; as wordmark) {
+        <div class="words">
+          <div class="title">{{ wordmark.title }}</div>
+          <div class="subtitle">{{ wordmark.subtitle }}</div>
+          <div class="detail">
+            <span>{{ detail() }}</span>
+            <span>{{ percent() }}%</span>
+          </div>
         </div>
+      } @else {
+        <div class="name">{{ applicationName }}</div>
+        @if (branding.tagline || branding.version) {
+          <div class="tagline">
+            {{ subtitle }}
+          </div>
+        }
       }
       <div
         class="bar"
@@ -26,7 +37,9 @@ import { ShellStartup } from '../startup';
       >
         <div class="fill" [style.inline-size.%]="percent()"></div>
       </div>
-      <div class="detail">{{ detail() }}</div>
+      @if (!branding.wordmark) {
+        <div class="detail">{{ detail() }}</div>
+      }
     </div>
   `,
   styles: `
@@ -69,6 +82,53 @@ import { ShellStartup } from '../startup';
       color: var(--mp-color-text-muted);
       font-size: var(--mp-font-size-small);
     }
+    .lockup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      inline-size: 244px;
+      text-align: start;
+    }
+    .lockup .image {
+      flex: none;
+      inline-size: 90px;
+      max-block-size: none;
+    }
+    .words {
+      flex: 1;
+      min-inline-size: 0;
+    }
+    .title {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      color: var(--mp-color-text-muted);
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .lockup .detail {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--mp-space-2);
+      min-block-size: 0;
+      margin-block-start: 6px;
+      font-size: 12px;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+    .lockup .detail span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lockup .bar {
+      flex: 0 0 100%;
+    }
   `,
 })
 export class Splash {
@@ -87,7 +147,11 @@ export class Splash {
     const progress = this.startup.progress();
     if (!progress) return 'Starting…';
     if (progress.phase === 'storage') return 'Loading settings…';
-    if (progress.phase === 'modules' && progress.moduleId) return `Starting ${progress.moduleId}…`;
+    if (progress.phase === 'modules' && progress.moduleId) {
+      // There is room beside the image for the name of a module, but not for whose it is.
+      const id = progress.moduleId;
+      return `Starting ${this.branding.wordmark ? id.slice(id.indexOf('.') + 1) : id}…`;
+    }
     return 'Starting…';
   });
 }

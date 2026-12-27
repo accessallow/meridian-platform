@@ -12,6 +12,7 @@ export const ACME_BRANDING: Branding = {
   tagline: 'Everything Acme in one place',
   favicon: LOGO_URI,               // a URL or data: URI
   splashImage: LOGO_URI,
+  wordmark: { title: 'Acme', subtitle: 'Workbench' }, // optional
   icons: { bell: { paths: ['…'] }, 'acme-logo': { paths: ['…'] } },
   tokens: {
     light: { 'color-accent': '#7b3fb3', 'color-focus': '#7b3fb3' },
@@ -27,9 +28,13 @@ bootstrapMeridian({ branding: ACME_BRANDING, … });
 | --------------------------------------- | --------------------------------------------------------- |
 | `applicationName`, `version`, `tagline` | Window title, splash screen, Help › About                 |
 | `favicon`, `splashImage`                | The page icon and the splash artwork                      |
+| `wordmark`                              | The name in two parts, beside the splash artwork          |
 | `icons`                                 | Replaces built-in or module icons by id, or adds new ones |
 | `tokens`                                | Design tokens per theme (`--mp-<name>`)                   |
 | `messages`                              | Any module's message by key, per locale                   |
+
+An SVG as the splash artwork can serve both themes: `@media (prefers-color-scheme: dark)` inside it
+follows the theme chosen in Options (ADR 042). Mission Control's `branding.ts` does this.
 
 ## Design tokens
 

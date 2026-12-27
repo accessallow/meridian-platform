@@ -366,6 +366,7 @@ export const ACME_BRANDING: Branding = {
   tagline: 'Everything Acme in one place',
   favicon: LOGO_URI,               // a URL or data: URI
   splashImage: LOGO_URI,
+  wordmark: { title: 'Acme', subtitle: 'Workbench' }, // optional
   icons: { bell: { paths: ['…'] }, 'acme-logo': { paths: ['…'] } },
   tokens: {
     light: { 'color-accent': '#7b3fb3', 'color-focus': '#7b3fb3' },
@@ -410,7 +411,7 @@ bootstrapMeridian({ branding: ACME_BRANDING, … });
           <text x="600" y="300" class="tm">splashImage</text><text x="600" y="316" class="ts">artwork while modules start</text>
         </svg>
       </div>
-      <figcaption><b>Fig 8.1</b> Where each field shows up, using the Acme example's purple accent. Override only what you need; the user's theme choice (Options › Appearance) still applies.</figcaption>
+      <figcaption><b>Fig 8.1</b> Where each field shows up, using the Acme example's purple accent. With <code>wordmark</code> the splash screen sets the name in two parts beside the artwork. An SVG with <code>@media (prefers-color-scheme: dark)</code> has colours for both themes. Override only what you need; the user's theme choice (Options › Appearance) still applies.</figcaption>
     </figure>
     <div class="two">
       <div class="prose">

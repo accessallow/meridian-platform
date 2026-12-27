@@ -300,6 +300,13 @@ const ADRS = [
     'R',
     'One procedure for each satellite at the same time, in a list, with questions that wait.',
   ],
+  [
+    42,
+    'The launch screen and the logo',
+    '2026-12-27',
+    'R',
+    'Three satellites on one orbit, in one image for both themes, beside the name in two parts.',
+  ],
 ];
 // [from, to, kind]: a = amends, i = implements, r = relates to
 const EDGES = [
@@ -371,11 +378,13 @@ const EDGES = [
   [41, 40, 'a'],
   [41, 11, 'r'],
   [41, 38, 'r'],
+  [42, 13, 'a'],
+  [42, 30, 'r'],
 ];
 const VOLS = {
   G: ['Volume I', 'Ground rules', '001–006 · day one, before any code'],
   P: ['Volume II', 'The platform, phase by phase', '007–016 · one sheet per build phase'],
-  R: ['Volume III', 'Revisions', '017–041 · follow-ups after real use'],
+  R: ['Volume III', 'Revisions', '017–042 · follow-ups after real use'],
 };
 
 const pad = (n) => String(n).padStart(3, '0');

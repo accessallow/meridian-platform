@@ -1,29 +1,80 @@
-const LOGO = [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
-  '<rect width="64" height="64" rx="12" fill="#14213d"/>',
-  '<circle cx="32" cy="32" r="11" fill="#7aa2ff"/>',
-  '<ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(-30 32 32)" fill="none" ',
-  'stroke="#fff" stroke-width="3"/><circle cx="53.5" cy="19.5" r="4.5" fill="#ffb454"/></svg>',
+/**
+ * The colours of the logo. An SVG image follows the colour scheme of the page that shows it, so one
+ * image serves both themes of the application, whatever the operating system prefers.
+ */
+const LOGO_STYLE = [
+  '<style>.i{stroke:#14213d}.q{stroke:#9aa6bd}.a{stroke:#2b56b8}.b{fill:#14213d}.p{fill:#2b56b8}',
+  '@media (prefers-color-scheme:dark){.i{stroke:#eef2fa}.q{stroke:#4d5c7d}.a{stroke:#7aa2ff}',
+  '.b{fill:#eef2fa}.p{fill:#7aa2ff}}</style>',
 ].join('');
 
-/** The logo, a planet and an orbit, as an icon of the platform's icon set. */
+/** The satellite at the top of the orbit, and the same one a third and two thirds of the way on. */
+const fleet = (satellite: string) =>
+  `<g id="s">${satellite}</g><use href="#s" transform="rotate(120 48 48)"/>` +
+  '<use href="#s" transform="rotate(240 48 48)"/>';
+
+const svg = (body: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">${LOGO_STYLE}${body}</svg>`;
+
+/** The cells of the solar panels: three by two on each side. */
+const CELLS = [-23.2, -18, -12.8, 8.2, 13.4, 18.6]
+  .flatMap((x) => [-4.5, 0.5].map((y) => `M${String(x)} ${String(y)}h4.6v4h-4.6z`))
+  .join('');
+
+/** The logo: a fleet of three on one orbit, around a globe with one meridian marked. */
+const LOGO = svg(
+  [
+    '<circle cx="48" cy="48" r="38" pathLength="360" stroke-dasharray="71 49" ',
+    'transform="rotate(-65.5 48 48)" class="i" stroke-width="1.3"/>',
+    '<g transform="rotate(23.4 48 48)"><g class="q" stroke-width=".9">',
+    '<ellipse cx="48" cy="48" rx="9.3" ry="22"/><ellipse cx="48" cy="48" rx="18" ry="22"/>',
+    '<path d="M32.4 32.4h31.2M26 48h44M32.4 63.6h31.2"/></g>',
+    '<path d="M48 26A9.3 22 0 0 1 48 70" class="a" stroke-width="3"/>',
+    '<circle cx="48" cy="48" r="22" class="i" stroke-width="1.9"/></g>',
+    fleet(
+      '<g transform="translate(48 10) scale(.66)"><path d="M-9 0H9" class="i" stroke-width="1.8"/>' +
+        `<path d="${CELLS}" class="p"/><path d="M-4.6-6.5h9.2V5h-9.2zM-4.4 9.6a5.4 5.4 0 0 1 8.8 0z" class="b"/></g>`,
+    ),
+  ].join(''),
+);
+
+/** The logo for small sizes: without the grid, and with satellites that can still be seen. */
+const SMALL_LOGO = svg(
+  '<circle cx="48" cy="50" r="17" class="b"/>' +
+    '<circle cx="48" cy="50" r="36" pathLength="360" stroke-dasharray="54 66" ' +
+    'transform="rotate(-57 48 50)" class="i" stroke-width="5"/>' +
+    '<g transform="translate(0 2)">' +
+    fleet(
+      '<path d="M28 6h13v12H28zM55 6h13v12H55z" class="p"/><path d="M42.5 3h11v18h-11z" class="b"/>',
+    ) +
+    '</g>',
+);
+
+/** The logo as an icon of the platform's icon set. */
 export const MISSION_LOGO_ICON = {
   paths: [
-    'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
-    'M3.8 16.7a9.5 3.8 -30 1 1 16.4-9.4a9.5 3.8 -30 1 1-16.4 9.4',
+    'M12 9.1a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7',
+    'M12 2.2a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8M19.8 15.7a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8M4.2 15.7a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8',
+    'M15.7 4.4a9 9 0 0 1 5.2 8.2M16.6 20.3a9 9 0 0 1-9.2 0M3.1 12.6a9 9 0 0 1 5.2-8.2',
   ],
 };
 
-/** The logo as a `data:` URI, for the favicon and the splash screen. */
-export const MISSION_LOGO_URI = `data:image/svg+xml,${encodeURIComponent(LOGO)}`;
+const uri = (image: string) => `data:image/svg+xml,${encodeURIComponent(image)}`;
+
+/** The logo as a `data:` URI, for the splash screen. */
+export const MISSION_LOGO_URI = uri(LOGO);
+
+/** The logo for small sizes as a `data:` URI, for the page's icon and the website. */
+export const MISSION_SMALL_LOGO_URI = uri(SMALL_LOGO);
 
 /** Mission Control's branding overlay: its name, version, logo, colours and a few strings. */
 export const MISSION_BRANDING = {
   applicationName: 'Meridian Mission Control',
   version: '0.1.0',
   tagline: 'A satellite operations console in the browser',
-  favicon: MISSION_LOGO_URI,
+  favicon: MISSION_SMALL_LOGO_URI,
   splashImage: MISSION_LOGO_URI,
+  wordmark: { title: 'Meridian', subtitle: 'Mission Control' },
   // Mission Control's own colours: `flow` for what goes along the lines of the Flow view and the
   // contacts on the globe, `map` for the Earth. The night is multiplied with what it covers.
   tokens: {

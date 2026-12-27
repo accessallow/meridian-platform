@@ -1,7 +1,7 @@
 import { expectDescriptorMatchesPackage } from '@meridian/testing';
 import { checkContrast, contrastRatio, DARK_TOKENS, LIGHT_TOKENS } from '@meridian/ui';
 import packageJson from '../../package.json';
-import { MISSION_BRANDING, MISSION_LOGO_URI } from './branding';
+import { MISSION_BRANDING, MISSION_LOGO_URI, MISSION_SMALL_LOGO_URI } from './branding';
 import { missionBrandingModule } from './branding-module';
 
 describe('missionBrandingModule', () => {
@@ -30,7 +30,14 @@ describe('MISSION_BRANDING', () => {
     }
   });
 
-  it('has a logo that needs no request', () => {
-    expect(MISSION_LOGO_URI).toMatch(/^data:image\/svg\+xml,/);
+  it('has a logo that needs no request, is well formed and has colours for both themes', () => {
+    for (const uri of [MISSION_LOGO_URI, MISSION_SMALL_LOGO_URI]) {
+      expect(uri).toMatch(/^data:image\/svg\+xml,/);
+      const text = decodeURIComponent(uri.slice(uri.indexOf(',') + 1));
+      const image = new DOMParser().parseFromString(text, 'image/svg+xml');
+      expect(image.querySelector('parsererror')).toBeNull();
+      expect(image.querySelectorAll('use')).toHaveLength(2);
+      expect(text).toContain('prefers-color-scheme:dark');
+    }
   });
 });

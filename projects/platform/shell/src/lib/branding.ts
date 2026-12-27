@@ -17,8 +17,16 @@ export interface Branding {
   readonly messages?: Readonly<Record<string, MessageBundle>>;
   /** Icons that replace built-in or module icons, or add new ones, by id. */
   readonly icons?: Readonly<Record<string, IconDefinition>>;
-  /** An image shown in the splash screen (a URL or `data:` URI). */
+  /**
+   * An image shown in the splash screen (a URL or `data:` URI). An SVG can have colours for both
+   * themes: `@media (prefers-color-scheme: dark)` in it follows the theme of the application.
+   */
   readonly splashImage?: string;
+  /**
+   * The name in two parts, for a splash screen with the image and the name side by side.
+   * Without it the name stands below the image.
+   */
+  readonly wordmark?: { readonly title: string; readonly subtitle: string };
   /** The page's icon (a URL or `data:` URI). */
   readonly favicon?: string;
   /** Design token overrides, for example `{ light: { 'color-accent': '#7b3fb3' } }`. */

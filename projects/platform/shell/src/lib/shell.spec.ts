@@ -572,6 +572,25 @@ describe('branding and the Phase 7 shell actions', () => {
     expect(about.textContent).toContain('Built on Meridian Platform.');
   });
 
+  it('sets the name beside the image, if the branding has it in two parts', async () => {
+    await boot({
+      branding: {
+        applicationName: 'Acme Studio',
+        version: '2.1',
+        splashImage: 'data:image/png;base64,BBBB',
+        wordmark: { title: 'Acme', subtitle: 'Studio' },
+      },
+    });
+    const splash = TestBed.createComponent(Splash);
+    await splash.whenStable();
+    const host = splash.nativeElement as HTMLElement;
+    expect(host.querySelector('.lockup img')?.getAttribute('src')).toContain('BBBB');
+    expect(host.querySelector('.title')?.textContent).toBe('Acme');
+    expect(host.querySelector('.subtitle')?.textContent).toBe('Studio');
+    expect(host.querySelector('.name')).toBeNull();
+    expect(host.querySelector('.detail')?.textContent).toMatch(/\d+%$/);
+  });
+
   it('Customize Toolbars hides, shows and reorders toolbar buttons', async () => {
     await boot();
     const toolbars = TestBed.inject(ToolbarsService);

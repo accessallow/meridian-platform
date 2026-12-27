@@ -1301,6 +1301,7 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit �
   tagline: <span class="s">'Everything Acme in one place'</span>,
   favicon: LOGO_URI,               <span class="c">// a URL or data: URI</span>
   splashImage: LOGO_URI,
+  wordmark: { title: <span class="s">'Acme'</span>, subtitle: <span class="s">'Workbench'</span> }, <span class="c">// optional</span>
   icons: { bell: { paths: [<span class="s">'…'</span>] }, <span class="s">'acme-logo'</span>: { paths: [<span class="s">'…'</span>] } },
   tokens: {
     light: { <span class="s">'color-accent'</span>: <span class="s">'#7b3fb3'</span>, <span class="s">'color-focus'</span>: <span class="s">'#7b3fb3'</span> },
@@ -1344,7 +1345,7 @@ view.undoRedo.<span class="m">set</span>(undoManager); <span class="c">// Edit �
           <text x="600" y="300" class="tm">splashImage</text><text x="600" y="316" class="ts">artwork while modules start</text>
         </svg>
       </div>
-      <figcaption><b>Fig 8.1</b> Where each field shows up, using the Acme example's purple accent. Override only what you need; the user's theme choice (Options › Appearance) still applies.</figcaption>
+      <figcaption><b>Fig 8.1</b> Where each field shows up, using the Acme example's purple accent. With <code>wordmark</code> the splash screen sets the name in two parts beside the artwork. An SVG with <code>@media (prefers-color-scheme: dark)</code> has colours for both themes. Override only what you need; the user's theme choice (Options › Appearance) still applies.</figcaption>
     </figure>
     <div class="two">
       <div class="prose">
