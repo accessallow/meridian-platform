@@ -28,6 +28,8 @@ export default defineConfig({
     {
       name: 'mission',
       testDir: './e2e/mission',
+      // Without a graphics card the globe is drawn in software, and a start can take nearly 5 seconds.
+      expect: { timeout: 15_000 },
       use: { ...devices['Desktop Chrome'], baseURL: MISSION_URL },
     },
     {
