@@ -163,10 +163,17 @@ test.describe('window system', () => {
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Shift+ArrowRight');
     await page.keyboard.press('Shift+ArrowDown');
-    const keyed = await floating.boundingBox();
-    expect(Math.round((after?.x ?? 0) - (keyed?.x ?? 0))).toBe(20);
-    expect(Math.round((keyed?.width ?? 0) - (after?.width ?? 0))).toBe(10);
-    expect(Math.round((keyed?.height ?? 0) - (after?.height ?? 0))).toBe(10);
+    // The window is drawn again in the next frame, so it is measured until it has arrived.
+    await expect
+      .poll(async () => {
+        const keyed = await floating.boundingBox();
+        return [
+          Math.round((after?.x ?? 0) - (keyed?.x ?? 0)),
+          Math.round((keyed?.width ?? 0) - (after?.width ?? 0)),
+          Math.round((keyed?.height ?? 0) - (after?.height ?? 0)),
+        ];
+      })
+      .toEqual([20, 10, 10]);
     await expect(handle).toBeFocused();
     await expect(title.locator('[aria-live]')).toHaveText(/^Size \d+ by \d+$/);
 
