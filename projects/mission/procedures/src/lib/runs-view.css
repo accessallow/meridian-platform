@@ -1,0 +1,236 @@
+:host {
+  --done: var(--mp-color-flow-done, var(--mp-color-accent));
+  --operator: var(--mp-color-flow-operator, var(--mp-color-accent));
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  container-type: inline-size;
+}
+header {
+  padding: var(--mp-space-2) var(--mp-space-3);
+  border-block-end: 1px solid var(--mp-color-border);
+}
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+header p,
+.none {
+  color: var(--mp-color-text-muted);
+}
+.none {
+  padding: var(--mp-space-3);
+}
+ul {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 46px max-content minmax(0, 1fr) max-content max-content;
+  gap: 5px var(--mp-space-4);
+  align-content: start;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--mp-space-2);
+  list-style: none;
+}
+li {
+  --now: var(--mp-color-accent);
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  padding: 5px 12px 5px 8px;
+  background: var(--mp-color-surface);
+  border: 1px solid var(--mp-color-border);
+  border-radius: 14px;
+}
+li.deciding {
+  --now: var(--operator);
+  border-color: var(--operator);
+}
+li.held {
+  --now: var(--mp-color-flow-power, var(--mp-color-warning));
+}
+li.failed {
+  --now: var(--mp-color-danger);
+}
+li.stopped {
+  --now: var(--mp-color-text-muted);
+}
+li.done {
+  --now: var(--done);
+}
+.disc {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  color: var(--now);
+  background: color-mix(in srgb, var(--now) 12%, transparent);
+  border: 1.5px solid var(--now);
+  border-radius: 50%;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.disc svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+.who {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  align-items: center;
+  gap: 2px 8px;
+  white-space: nowrap;
+}
+.title {
+  grid-column: 1 / -1;
+}
+.title,
+dt,
+small {
+  color: var(--mp-color-text-muted);
+  font-size: var(--mp-font-size-small);
+}
+.standing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 5px;
+  color: var(--now);
+  font-size: var(--mp-font-size-small);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--now);
+  border-radius: 10px;
+}
+.standing svg {
+  inline-size: 12px;
+  block-size: 12px;
+}
+.progress {
+  min-inline-size: 0;
+}
+.progress p,
+.progress small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-3);
+}
+.line b {
+  font-size: var(--mp-font-size-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.track {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+.track i {
+  flex: 1;
+  block-size: 6px;
+  background: var(--mp-color-border);
+  border-radius: 3px;
+}
+.track .done {
+  background: var(--done);
+}
+.track .running,
+.track .failed {
+  background: var(--now);
+}
+dl {
+  display: grid;
+  gap: 2px;
+}
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--mp-space-3);
+}
+dt,
+dd {
+  white-space: nowrap;
+}
+dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+dd.now {
+  color: var(--done);
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+button {
+  min-block-size: 26px;
+  padding-inline: 11px;
+  color: var(--mp-color-text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--mp-color-background);
+  border: 1px solid var(--mp-color-control-border);
+  border-radius: 13px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--mp-color-hover);
+}
+button:focus-visible {
+  outline: 2px solid var(--mp-color-focus);
+  outline-offset: 1px;
+}
+.go {
+  color: var(--mp-color-surface);
+  background: var(--operator);
+  border-color: var(--operator);
+}
+.go:hover {
+  background: color-mix(in srgb, var(--mp-color-text) 18%, var(--operator));
+}
+.abort {
+  color: var(--mp-color-danger);
+  border-color: var(--mp-color-danger);
+}
+/* In a narrow place the progress and the figures get rows of their own. */
+@container (max-width: 760px) {
+  ul {
+    grid-template-columns: 46px minmax(0, 1fr) max-content;
+  }
+  .progress,
+  dl {
+    grid-column: 2 / -1;
+  }
+  .buttons {
+    grid-area: 1 / 3;
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mp-space-4);
+  }
+}
+@container (max-width: 440px) {
+  .buttons {
+    grid-area: auto / 2 / auto / -1;
+    justify-content: flex-start;
+  }
+}

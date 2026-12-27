@@ -35,6 +35,8 @@ export function registerScreens(...screens: readonly ScreenRegistration[]): Laye
 export interface LogEntry {
   /** Mission time. */
   readonly time: number;
+  /** The satellite that it is about. The text does not name it. */
+  readonly satelliteId: string;
   /** Command, answer, telemetry, operator, or a note of the procedure. */
   readonly kind: 'command' | 'answer' | 'operator' | 'step';
   readonly text: string;

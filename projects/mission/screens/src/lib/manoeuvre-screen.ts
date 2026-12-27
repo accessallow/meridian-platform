@@ -146,7 +146,7 @@ export function odds(risk: number): string {
         <mc-panel class="s3" heading="Propulsion">
           <mc-readings [readings]="propulsion()" />
         </mc-panel>
-        <mc-log-panel class="s8" />
+        <mc-log-panel [satellite]="satellite()" class="s8" />
       </div>
     } @else {
       <p>Nothing is known to come close to {{ satellite().name }}.</p>

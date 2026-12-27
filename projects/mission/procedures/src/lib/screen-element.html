@@ -23,13 +23,8 @@
           </button>
           <button type="button" class="abort" (click)="abort()">Abort</button>
         } @else {
-          <button
-            type="button"
-            class="run"
-            [disabled]="busy() || exercise()?.starting"
-            (click)="start()"
-          >
-            Run
+          <button type="button" class="run" [disabled]="!ready()" (click)="start()">
+            {{ runLabel() }}
           </button>
         }
         <button type="button" [attr.aria-pressed]="maximized()" (click)="maximize()">
@@ -51,6 +46,7 @@
         }
       </div>
     }
+    <mc-decision class="decision" [run]="run()" />
     <section class="steps" tabindex="0" aria-label="Steps of the procedure">
       <h3>
         Steps <span>{{ toGo() }}</span>

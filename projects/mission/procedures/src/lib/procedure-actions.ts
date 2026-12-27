@@ -3,21 +3,17 @@ import { defineAction } from '@meridian/actions';
 import { DefaultLookup } from '@meridian/core';
 import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
 import { loaderFolder } from '@meridian/resources';
-import {
-  Command,
-  CommandLink,
-  Exercises,
-  MissionFocus,
-  Satellite,
-  SATELLITE_ACTIONS_FOLDER,
-} from '@mc/model';
+import { Command, CommandLink, Exercises, Satellite, SATELLITE_ACTIONS_FOLDER } from '@mc/model';
 import { MissionLog } from './mission-log';
 import { PROCEDURE_MIME_TYPE } from './procedure';
 import { ProcedureDocument } from './procedure-key';
-import { ExerciseDesk, openAndRun } from './procedure-desk';
+import { ExerciseDesk, RunDesk } from './procedure-desk';
 import { ProcedureRunner } from './procedure-runner';
 
-/** Run Procedure: the steps of the open or selected procedure, on the satellite in focus. */
+/**
+ * Run Procedure: the steps of the open or selected procedure, on the satellite in focus or that of
+ * its exercise. Other satellites can be running theirs meanwhile.
+ */
 export const runProcedureAction = defineAction<ProcedureDocument>({
   id: 'mc.procedure.run',
   category: 'Mission',
@@ -30,17 +26,15 @@ export const runProcedureAction = defineAction<ProcedureDocument>({
     { path: 'Toolbars/Mission', position: 200 },
     { path: loaderFolder(PROCEDURE_MIME_TYPE, 'Actions'), position: 50 },
   ],
-  enabledWhen: () => !inject(ProcedureRunner).running(),
+  enabledWhen: ([file]) => file !== undefined && inject(RunDesk).ready(file),
   perform: async ([file]) => {
-    const runner = inject(ProcedureRunner);
-    const dialogs = inject(DialogDisplayer);
-    const satellite = inject(DefaultLookup).lookup(MissionFocus)?.satellite();
-    if (!file || !satellite) return;
-    await openAndRun(runner, dialogs, file, satellite);
+    const desk = inject(RunDesk);
+    const satellite = file && desk.target(file);
+    if (satellite) await desk.start(file, satellite);
   },
 });
 
-/** Stop Procedure. */
+/** Stop Procedure: the one on the satellite in focus, or the only one that runs. */
 export const stopProcedureAction = defineAction({
   id: 'mc.procedure.stop',
   category: 'Mission',
@@ -50,9 +44,10 @@ export const stopProcedureAction = defineAction({
     { path: 'Menu/Mission', position: 210 },
     { path: 'Toolbars/Mission', position: 210 },
   ],
-  enabledWhen: () => inject(ProcedureRunner).running(),
+  enabledWhen: () => inject(RunDesk).current() !== null,
   perform: () => {
-    inject(ProcedureRunner).stop();
+    const run = inject(RunDesk).current();
+    if (run) inject(ProcedureRunner).stop(run);
   },
 });
 
@@ -63,12 +58,14 @@ export const exercisesAction = defineAction({
   displayName: '&Exercises',
   description: 'Brings a situation about, and opens the procedure for it',
   references: [{ path: 'Menu/Mission', position: 220 }],
-  enabledWhen: () => !inject(ProcedureRunner).running(),
   menuItems: () => {
-    const desk = inject(ExerciseDesk);
-    return (inject(DefaultLookup).lookup(Exercises)?.all ?? []).map((exercise) => ({
+    const [desk, runner] = [inject(ExerciseDesk), inject(ProcedureRunner)];
+    const exercises = inject(DefaultLookup).lookup(Exercises);
+    return (exercises?.all ?? []).map((exercise) => ({
       id: exercise.id,
       label: `${exercise.name}: ${exercise.procedure}`,
+      // It would change the situation under a procedure that is at work on it.
+      disabled: runner.runningOn(exercise.satelliteId) !== null && !exercises?.started(exercise.id),
       run: () => desk.start(exercise),
     }));
   },

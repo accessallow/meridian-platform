@@ -149,7 +149,7 @@ const GAP = 5;
       <mc-panel class="s4" heading="Power and heat">
         <mc-readings [readings]="readings()" />
       </mc-panel>
-      <mc-log-panel class="s8" />
+      <mc-log-panel [satellite]="satellite()" class="s8" />
       <mc-panel class="s4" heading="Watched on board, without contact">
         <mc-data-table label="Automatic reactions" [columns]="rules.columns" [rows]="rules.rows" />
       </mc-panel>

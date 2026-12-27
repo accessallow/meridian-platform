@@ -58,7 +58,7 @@ Two applications are built on it, and neither knows the other:
 - **Quality gate** – strict TypeScript, ESLint with zero warnings, an enforced module boundary
   check, Vitest unit tests with coverage thresholds, Playwright end-to-end and axe accessibility
   checks, all run by `npm run ci` and a GitHub Actions workflow.
-- **Documented decisions** – 40 Architecture Decision Records and a developer guide.
+- **Documented decisions** – 41 Architecture Decision Records and a developer guide.
 
 ## Tech Stack
 

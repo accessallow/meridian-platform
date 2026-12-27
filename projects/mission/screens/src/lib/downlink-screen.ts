@@ -110,7 +110,7 @@ const gigabytes = (megabytes: number) => `${(megabytes / 1000).toFixed(1)} GB`;
         <mc-readings [readings]="chain()" />
       </mc-panel>
       <mc-contacts-panel class="s6" [satellite]="satellite()" />
-      <mc-log-panel class="s6" />
+      <mc-log-panel [satellite]="satellite()" class="s6" />
     </div>
   `,
   styles: `

@@ -145,7 +145,7 @@ function arc(radius: number, from: number, to: number): string {
         <mc-data-table label="Slowing plan" [columns]="planColumns" [rows]="plan()" />
         <mc-readings [readings]="figures()" />
       </mc-panel>
-      <mc-log-panel class="s5" />
+      <mc-log-panel [satellite]="satellite()" class="s5" />
     </div>
   `,
   styles: `

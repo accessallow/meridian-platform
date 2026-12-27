@@ -49,7 +49,7 @@ class Mission {
   readonly heater = signal(1);
   readonly condition = signal<Condition>('nominal');
   readonly alarms = signal<readonly Alarm[]>([]);
-  readonly run = signal<ProcedureProgress | null>(null);
+  readonly runs = signal<readonly ProcedureProgress[]>([]);
   readonly opened = signal<string | null>(null);
   readonly outcome = signal<RunOutcome>('running');
   readonly deciding = signal(false);
@@ -115,7 +115,7 @@ class Mission {
       id: 'test.procedures',
       token: Procedures,
       useValue: {
-        run: this.run,
+        runs: this.runs,
         isOpen: (path) => this.opened() === path,
         open: (path) => {
           this.opened.set(path);
@@ -124,7 +124,7 @@ class Mission {
         start: (_, satellite) => {
           const { outcome, deciding } = this;
           outcome.set('running');
-          this.run.set({ satellite, outcome, deciding });
+          this.runs.set([{ satellite, outcome, deciding }]);
           return Promise.resolve();
         },
       },

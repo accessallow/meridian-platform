@@ -1,4 +1,5 @@
 import {
+  computed,
   DestroyRef,
   effect,
   EnvironmentInjector,
@@ -7,11 +8,13 @@ import {
   signal,
   Signal,
   untracked,
+  WritableSignal,
 } from '@angular/core';
 import { DefaultLookup, lookupSignal } from '@meridian/core';
 import { DialogDisplayer, NotifyDescriptor } from '@meridian/dialogs';
 import { NotificationService } from '@meridian/notifications';
 import { abortError, isAbortError, ProgressService } from '@meridian/progress';
+import { WindowManager } from '@meridian/windows';
 import {
   CommandLink,
   formatMissionTime,
@@ -53,14 +56,27 @@ export interface ProcedureRun extends ProcedureProgress {
   readonly ended: Signal<number | null>;
   /** The operator wants it to wait before the next step. */
   readonly held: Signal<boolean>;
+  /** The decision to make where the run is shown, and not in a dialog. */
+  readonly question: Signal<string | null>;
 }
+
+/** What the operator does to a run. */
+interface Controls {
+  readonly held: WritableSignal<boolean>;
+  readonly question: WritableSignal<string | null>;
+  readonly answer: WritableSignal<'go' | 'no-go' | null>;
+  readonly stop: () => void;
+}
+
+/** The id of the Running Procedures view. */
+export const RUNS_VIEW = 'mc.runsView';
 
 /** A step that did not come out as the procedure wants: it stops the run. */
 class StepFailure extends Error {}
 
 /**
- * Runs procedures, one at a time, by mission time: a pause of the clock pauses the run too. Every
- * step goes to the command log.
+ * Runs procedures by mission time: a pause of the clock pauses the runs too. Several can run at the
+ * same time, one on each satellite. Every step goes to the command log.
  */
 @Injectable()
 export class ProcedureRunner {
@@ -73,34 +89,42 @@ export class ProcedureRunner {
   private readonly progress = inject(ProgressService);
   private readonly dialogs = inject(DialogDisplayer);
   private readonly notifications = inject(NotificationService);
-  private readonly latest = signal<ProcedureRun | null>(null);
-  private readonly holding = signal(false);
-  private stopping: (() => void) | null = null;
+  private readonly windows = inject(WindowManager);
+  private readonly latest = signal<readonly ProcedureRun[]>([]);
+  private readonly controls = new Map<ProcedureRun, Controls>();
 
-  /** The run under way, or the last one. */
-  readonly run: Signal<ProcedureRun | null> = this.latest.asReadonly();
+  /** The last run on each satellite, under way or over. The newest is first. */
+  readonly runs: Signal<readonly ProcedureRun[]> = this.latest.asReadonly();
+  /** The runs under way. */
+  readonly active = computed(() => this.latest().filter((run) => run.outcome() === 'running'));
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.stop();
+      for (const { stop } of [...this.controls.values()]) stop();
     });
   }
 
-  /** Whether a procedure is running. Reactive. */
-  running(): boolean {
-    return this.latest()?.outcome() === 'running';
+  /** The run under way on a satellite. Reactive. */
+  runningOn(satelliteId: string): ProcedureRun | null {
+    return this.active().find((run) => run.satellite.id === satelliteId) ?? null;
   }
 
-  /** Lets the run wait before its next step, or go on. */
-  hold(on: boolean): void {
-    if (!untracked(() => this.running()) || untracked(this.holding) === on) return;
-    this.holding.set(on);
-    this.log.write(on ? 'Hold' : 'Go on', 'plain', undefined, 'operator');
+  /** Lets a run wait before its next step, or go on. */
+  hold(run: ProcedureRun, on: boolean): void {
+    const held = this.controls.get(run)?.held;
+    if (!held || untracked(held) === on) return;
+    held.set(on);
+    this.log.write(run.satellite, on ? 'Hold' : 'Go on', 'plain', undefined, 'operator');
   }
 
-  /** Stops the run under way before its next step. */
-  stop(): void {
-    this.stopping?.();
+  /** Answers the {@link ProcedureRun.question} of a run. */
+  answer(run: ProcedureRun, go: boolean): void {
+    this.controls.get(run)?.answer.set(go ? 'go' : 'no-go');
+  }
+
+  /** Stops a run before its next step. */
+  stop(run: ProcedureRun): void {
+    this.controls.get(run)?.stop();
   }
 
   /** Runs the steps of `file` on `satellite`. Resolves with how it ended, and never rejects. */
@@ -111,7 +135,9 @@ export class ProcedureRunner {
     await file.load();
     const problem = untracked(file.problem);
     if (problem) throw new Error(problem);
-    if (untracked(() => this.running())) throw new Error('A procedure is already running.');
+    if (untracked(() => this.runningOn(satellite.id))) {
+      throw new Error(`A procedure is already running on ${satellite.name}.`);
+    }
     const title = untracked(file.title);
     const { steps } = untracked(file.procedure);
     const states = signal<readonly StepState[]>(steps.map(() => 'todo'));
@@ -122,8 +148,9 @@ export class ProcedureRunner {
     });
     const deciding = signal(false);
     const ended = signal<number | null>(null);
-    this.holding.set(false);
-    this.latest.set({
+    const held = signal(false);
+    const question = signal<string | null>(null);
+    const run: ProcedureRun = {
       file,
       satellite,
       steps,
@@ -134,8 +161,10 @@ export class ProcedureRunner {
       deciding,
       started: this.now(),
       ended,
-      held: this.holding.asReadonly(),
-    });
+      held: held.asReadonly(),
+      question: question.asReadonly(),
+    };
+    this.latest.update((runs) => [run, ...runs.filter((r) => r.satellite.id !== satellite.id)]);
     let began = 0;
     const wait = (text: string, until: number | null) => {
       waiting.set(text);
@@ -145,28 +174,36 @@ export class ProcedureRunner {
       states.update((all) => all.map((s, i) => (i === index ? state : s)));
     };
     const handle = this.progress.createHandle(`${title}: ${satellite.name}`, { cancellable: true });
-    this.stopping = () => handle.cancel();
+    const controls: Controls = {
+      held,
+      question,
+      answer: signal(null),
+      stop: () => {
+        handle.cancel();
+      },
+    };
+    this.controls.set(run, controls);
     handle.start(steps.length);
-    this.log.write(`${title} started for ${satellite.name}`, 'plain', () => void file.open());
+    this.log.write(satellite, `${title} started`, 'plain', () => void file.open());
     let at = 0;
     try {
       for (const [index, step] of steps.entries()) {
         at = index;
         mark(index, 'running');
-        if (untracked(this.holding)) {
+        if (untracked(held)) {
           waiting.set('On hold');
-          await this.until(() => !this.holding(), handle.signal);
+          await this.until(() => !held(), handle.signal);
           waiting.set(null);
         }
         began = this.now();
         handle.signal.throwIfAborted();
         const text = describeStep(step);
         handle.progress(text, index);
-        this.log.write(`${String(index + 1)}. ${text}`);
+        this.log.write(satellite, `${String(index + 1)}. ${text}`);
         if (step.action?.kind === 'confirm') {
           deciding.set(true);
           waiting.set('Waiting for your decision');
-          await this.decide(step.argument, satellite).finally(() => {
+          await this.decide(step.argument, run, controls, handle.signal).finally(() => {
             deciding.set(false);
           });
         } else if (step.action) {
@@ -177,8 +214,12 @@ export class ProcedureRunner {
         mark(index, 'done');
       }
       outcome.set('done');
-      this.log.write(`${title} finished`, 'good');
-      this.tell(`${title} finished`, `All ${String(steps.length)} steps are done.`, 'success');
+      this.log.write(satellite, `${title} finished`, 'good');
+      this.tell(
+        `${satellite.name}: ${title} finished`,
+        `All ${String(steps.length)} steps are done.`,
+        'success',
+      );
     } catch (error) {
       const stopped = isAbortError(error);
       const reason = stopped ? 'Stopped by the operator' : messageOf(error);
@@ -186,11 +227,13 @@ export class ProcedureRunner {
       period.set(null);
       mark(at, 'failed');
       outcome.set(stopped ? 'stopped' : 'failed');
-      this.log.write(`${title} ended at step ${String(at + 1)}: ${reason}`, 'bad');
-      if (!stopped) this.tell(`${title} ended at step ${String(at + 1)}`, reason, 'error');
+      this.log.write(satellite, `${title} ended at step ${String(at + 1)}: ${reason}`, 'bad');
+      if (!stopped) {
+        this.tell(`${satellite.name}: ${title} ended at step ${String(at + 1)}`, reason, 'error');
+      }
     } finally {
-      this.stopping = null;
-      this.holding.set(false);
+      this.controls.delete(run);
+      held.set(false);
       ended.set(this.now());
       handle.finish();
     }
@@ -254,18 +297,53 @@ export class ProcedureRunner {
     }
   }
 
-  private async decide(question: string, satellite: Satellite): Promise<void> {
-    const answer = await this.dialogs.notify(
-      new NotifyDescriptor.Confirmation(`${satellite.name}: ${question}`, {
-        title: 'Go / no-go',
-        options: [
-          { id: 'go', label: '&Go', primary: true, accepts: true },
-          { id: 'no-go', label: '&No-go' },
-        ],
-      }),
-    );
+  /**
+   * Asks for a decision: in a dialog if this is the only run. With others under way a dialog would
+   * keep the operator from them, or take a key meant for something else, so the question waits
+   * where the run is shown.
+   */
+  private async decide(
+    question: string,
+    { satellite }: ProcedureRun,
+    controls: Controls,
+    abort: AbortSignal,
+  ): Promise<void> {
+    const alone = untracked(this.active).length === 1;
+    const answer = alone
+      ? await this.dialogs.notify(
+          new NotifyDescriptor.Confirmation(`${satellite.name}: ${question}`, {
+            title: 'Go / no-go',
+            options: [
+              { id: 'go', label: '&Go', primary: true, accepts: true },
+              { id: 'no-go', label: '&No-go' },
+            ],
+          }),
+        )
+      : await this.ask(question, satellite, controls, abort);
     if (answer !== 'go') throw new StepFailure('No-go');
-    this.log.write('Go', 'good', undefined, 'operator');
+    this.log.write(satellite, 'Go', 'good', undefined, 'operator');
+  }
+
+  private async ask(
+    question: string,
+    satellite: Satellite,
+    { question: asked, answer }: Controls,
+    abort: AbortSignal,
+  ): Promise<string | null> {
+    answer.set(null);
+    asked.set(question);
+    this.notifications.notify({
+      title: `${satellite.name} waits for your decision`,
+      detail: question,
+      category: 'warning',
+      actions: [{ label: 'Show', perform: () => void this.windows.open(RUNS_VIEW) }],
+    });
+    try {
+      await this.until(() => answer() !== null, abort);
+      return untracked(answer);
+    } finally {
+      asked.set(null);
+    }
   }
 
   /** Reactive. */

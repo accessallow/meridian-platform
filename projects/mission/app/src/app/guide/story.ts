@@ -93,10 +93,12 @@ export class Story {
   /** Whether the satellite is back within its limits, so that only the alarms are left. */
   readonly healthy = computed(() => this.alarms()?.condition(SATELLITE) === 'nominal');
 
-  private readonly run = computed(() => {
-    const run = this.procedures()?.run() ?? null;
-    return run?.satellite.id === SATELLITE ? run : null;
-  });
+  private readonly run = computed(
+    () =>
+      this.procedures()
+        ?.runs()
+        .find((run) => run.satellite.id === SATELLITE) ?? null,
+  );
   private readonly running = computed(() => this.run()?.outcome() === 'running');
 
   /** Whether the present step is over. */

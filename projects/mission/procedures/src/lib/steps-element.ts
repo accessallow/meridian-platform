@@ -2,7 +2,8 @@ import { Component, computed, ElementRef, inject, signal, viewChildren } from '@
 import { lookupSignal } from '@meridian/core';
 import { ElementToolbarItem, MultiViewElementContext, TextEdit } from '@meridian/resources';
 import { Icon } from '@meridian/ui';
-import { CommandLink, MissionFocus } from '@mc/model';
+import { CommandLink } from '@mc/model';
+import { Decision } from './decision';
 import {
   describeStep,
   EXAMPLES,
@@ -13,8 +14,9 @@ import {
   withLinesSwapped,
   withoutLine,
 } from './procedure';
+import { RunDesk } from './procedure-desk';
 import { ProcedureFile } from './procedure-file';
-import { ProcedureRunner, StepState } from './procedure-runner';
+import { StepState } from './procedure-runner';
 
 const NAMES: Readonly<Record<StepState, string>> = {
   todo: 'To do',
@@ -36,11 +38,12 @@ const ICONS: Readonly<Record<StepState, string | null>> = {
  */
 @Component({
   selector: 'mc-steps-element',
-  imports: [Icon],
+  imports: [Decision, Icon],
   template: `
     <header>
       <h2>{{ data.title() }}</h2>
       <p>{{ status() }}</p>
+      <mc-decision [run]="run()" />
     </header>
     @for (problem of data.procedure().problems; track problem.line) {
       <p class="problem" role="alert">{{ problem.problem }}</p>
@@ -96,8 +99,7 @@ const ICONS: Readonly<Record<StepState, string | null>> = {
 export class StepsElement {
   private static count = 0;
   private readonly context = inject(MultiViewElementContext);
-  private readonly runner = inject(ProcedureRunner);
-  private readonly focus = lookupSignal(MissionFocus);
+  private readonly desk = inject(RunDesk);
   private readonly link = lookupSignal(CommandLink);
   private readonly kindFields = viewChildren<string, ElementRef<HTMLElement>>('kind', {
     read: ElementRef,
@@ -108,11 +110,8 @@ export class StepsElement {
   /** The row that the toolbar works on. */
   protected readonly selected = signal(0);
 
-  /** The last run of this file, if it was the last of all. */
-  protected readonly run = computed(() => {
-    const run = this.runner.run();
-    return run?.file === this.data ? run : null;
-  });
+  /** The run of this file that is on show. */
+  protected readonly run = computed(() => this.desk.shown(this.data));
   protected readonly runningHere = computed(() => this.run()?.outcome() === 'running');
 
   protected readonly rows = computed(() => {
@@ -137,7 +136,7 @@ export class StepsElement {
     const run = this.run();
     const outcome = run?.outcome();
     if (run && outcome === 'running') return `Running on ${run.satellite.name}`;
-    const satellite = this.focus()?.satellite();
+    const satellite = this.desk.target(this.data);
     const last = run
       ? ` Last run, on ${run.satellite.name}: ${{ done: 'finished', failed: 'failed', stopped: 'stopped', running: '' }[run.outcome()]}.`
       : '';

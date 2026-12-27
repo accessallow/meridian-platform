@@ -60,6 +60,7 @@ vi.setConfig({ testTimeout: 30_000 });
 
 const START = Date.parse('2027-01-15T06:00:00Z');
 const satellite = { id: 'one', name: 'Sat 1' } as unknown as Satellite;
+const other = { id: 'two', name: 'Sat 2' } as unknown as Satellite;
 const station = { id: 'south', name: 'South' } as unknown as GroundStation;
 const points: TelemetryPoint[] = [
   { id: 'power.charge', name: 'Charge', subsystem: 'Power', unit: '%', decimals: 0 },
@@ -136,13 +137,16 @@ class Mission {
 
 async function boot(files: Record<string, string> = SAMPLE_PROCEDURES) {
   const mission = new Mission();
-  const select = vi.fn();
+  const focused = signal(satellite);
+  const select = vi.fn((s: Satellite) => {
+    focused.set(s);
+  });
   const focus = {
-    satellite: signal(satellite),
+    satellite: focused,
     node: signal(null),
     select,
   } as unknown as MissionFocus;
-  const fleet = { satellites: signal([satellite]) } as unknown as Fleet;
+  const fleet = { satellites: signal([satellite, other]) } as unknown as Fleet;
   await createTestPlatform({
     modules: [
       coreModule,
@@ -218,11 +222,22 @@ const settle = () =>
     TestBed.tick();
   });
 
+const newest = (runner: ProcedureRunner) => runner.runs()[0];
+/** Does something to the newest run. */
+const hold = (runner: ProcedureRunner, on: boolean) => {
+  const run = newest(runner);
+  if (run) runner.hold(run, on);
+};
+const stop = (runner: ProcedureRunner) => {
+  const run = newest(runner);
+  if (run) runner.stop(run);
+};
+
 /** Waits until the runner says that it waits for something, and what. */
 const waitsFor = (runner: ProcedureRunner, text: string) =>
   vi.waitFor(() => {
     TestBed.tick();
-    expect(runner.run()?.waiting()).toBe(text);
+    expect(newest(runner)?.waiting()).toBe(text);
   }, PATIENT);
 
 async function press(label: string) {
@@ -262,17 +277,17 @@ describe('ProcedureRunner', () => {
       'verify power.charge > 60 within 2 min',
     );
     await waitsFor(runner, 'Waiting for contact');
-    expect(runner.run()?.states()).toEqual([
+    expect(newest(runner)?.states()).toEqual([
       'done',
       'done',
       'running',
       ...Array<string>(4).fill('todo'),
     ]);
-    expect(runner.running()).toBe(true);
+    expect(runner.active()).toHaveLength(1);
     mission.station.set(station);
     await waitsFor(runner, 'Until 06:01:00');
     mission.pass(59);
-    expect(runner.run()?.waiting()).toBe('Until 06:01:00');
+    expect(newest(runner)?.waiting()).toBe('Until 06:01:00');
     mission.pass(1);
     await waitsFor(runner, 'Waiting for your decision');
     expect(mission.sent).toEqual([]);
@@ -282,45 +297,47 @@ describe('ProcedureRunner', () => {
     mission.charge.set(61);
     TestBed.tick();
     expect(await ended).toBe('done');
-    expect(runner.run()?.states()).toEqual(Array<string>(7).fill('done'));
-    expect(runner.running()).toBe(false);
+    expect(newest(runner)?.states()).toEqual(Array<string>(7).fill('done'));
+    expect(runner.active()).toEqual([]);
     expect(log()).toEqual([
-      '06:00:00  Test started for Sat 1',
-      '06:00:00  1. Look',
-      '06:00:00  2. Check that Charge is below 60 %',
-      '06:00:00  3. Wait for contact with a ground station',
-      '06:00:00  4. Wait for 1 min',
-      '06:01:00  5. Go?',
-      '06:01:00  Go',
-      '06:01:00  6. Send “Reset”',
+      '06:00:00  Sat 1: Test started',
+      '06:00:00  Sat 1: 1. Look',
+      '06:00:00  Sat 1: 2. Check that Charge is below 60 %',
+      '06:00:00  Sat 1: 3. Wait for contact with a ground station',
+      '06:00:00  Sat 1: 4. Wait for 1 min',
+      '06:01:00  Sat 1: 5. Go?',
+      '06:01:00  Sat 1: Go',
+      '06:01:00  Sat 1: 6. Send “Reset”',
       '06:01:00  Sat 1 ← heater.reset',
       '06:01:00  Sat 1 → Fine (South)',
-      '06:01:00  7. Verify that Charge is above 60 % within 2 min',
-      '06:01:00  Test finished',
+      '06:01:00  Sat 1: 7. Verify that Charge is above 60 % within 2 min',
+      '06:01:00  Sat 1: Test finished',
     ]);
-    expect(TestBed.inject(NotificationService).notifications()[0]?.title).toBe('Test finished');
+    expect(TestBed.inject(NotificationService).notifications()[0]?.title).toBe(
+      'Sat 1: Test finished',
+    );
   });
 
   it('says when the next contact is as soon as the plan knows', async () => {
     const { ended, mission, runner } = await run('wait contact');
     await waitsFor(runner, 'Waiting for contact');
-    expect(runner.run()?.period()).toBeNull();
+    expect(newest(runner)?.period()).toBeNull();
     mission.pass(10);
     const start = START + 60_000;
     mission.upcoming.set([{ satellite, station, start } as unknown as Pass]);
     await waitsFor(runner, 'South at 06:01:00');
-    expect(runner.run()?.period()).toEqual({ from: START, until: start });
+    expect(newest(runner)?.period()).toEqual({ from: START, until: start });
     mission.station.set(station);
     await settle();
     expect(await ended).toBe('done');
-    expect(runner.run()?.period()).toBeNull();
+    expect(newest(runner)?.period()).toBeNull();
   });
 
   it('ends at a step that does not come out, and says why', async () => {
     const { ended, log, runner } = await run('check power.charge > 60', 'send system.ping');
     expect(await ended).toBe('failed');
-    expect(runner.run()?.states()).toEqual(['failed', 'todo']);
-    expect(log().at(-1)).toBe('06:00:00  p.procedure ended at step 1: Charge is 50 %');
+    expect(newest(runner)?.states()).toEqual(['failed', 'todo']);
+    expect(log().at(-1)).toBe('06:00:00  Sat 1: p.procedure ended at step 1: Charge is 50 %');
     const [note] = TestBed.inject(NotificationService).notifications();
     expect([note?.category, note?.detail]).toEqual(['error', 'Charge is 50 %']);
     const open = vi.spyOn(TestBed.inject(WindowManager), 'open').mockResolvedValue(null);
@@ -370,43 +387,43 @@ describe('ProcedureRunner', () => {
     const { ended, log, mission, runner } = await run('wait 1 min', 'send system.ping');
     mission.station.set(station);
     await waitsFor(runner, 'Until 06:01:00');
-    runner.hold(true);
-    runner.hold(true);
-    expect(runner.run()?.held()).toBe(true);
+    hold(runner, true);
+    hold(runner, true);
+    expect(newest(runner)?.held()).toBe(true);
     mission.pass(60);
     await waitsFor(runner, 'On hold');
     // The step that waits is the present one.
-    expect(runner.run()?.states()).toEqual(['done', 'running']);
+    expect(newest(runner)?.states()).toEqual(['done', 'running']);
     mission.pass(600);
     expect(mission.sent).toEqual([]);
-    runner.hold(false);
+    hold(runner, false);
     await settle();
     expect(await ended).toBe('done');
     expect(mission.sent).toEqual(['system.ping']);
-    expect(runner.run()?.ended()).toBe(START + 660_000);
+    expect(newest(runner)?.ended()).toBe(START + 660_000);
     expect(log().filter((l) => /Hold|Go on/.test(l))).toEqual([
-      '06:00:00  Hold',
-      '06:11:00  Go on',
+      '06:00:00  Sat 1: Hold',
+      '06:11:00  Sat 1: Go on',
     ]);
     // There is nothing left to hold.
-    runner.hold(true);
-    expect(runner.run()?.held()).toBe(false);
+    hold(runner, true);
+    expect(newest(runner)?.held()).toBe(false);
   });
 
   it('can be stopped while it is on hold', async () => {
     const { ended, runner } = await run('wait 1 min', 'send system.ping');
     await waitsFor(runner, 'Until 06:01:00');
-    runner.hold(true);
-    runner.stop();
+    hold(runner, true);
+    stop(runner);
     expect(await ended).toBe('stopped');
-    expect(runner.run()?.held()).toBe(false);
+    expect(newest(runner)?.held()).toBe(false);
   });
 
-  it('runs one procedure at a time, and only one without mistakes', async () => {
+  it('runs one procedure at a time on a satellite, and only one without mistakes', async () => {
     const { ended, fileAt, file, runner } = await run('wait 10 min');
     await waitsFor(runner, 'Until 06:10:00');
-    await expect(runner.start(file, satellite)).rejects.toThrow('already running');
-    runner.stop();
+    await expect(runner.start(file, satellite)).rejects.toThrow('already running on Sat 1');
+    stop(runner);
     await ended;
     const same = await fileAt('/p.procedure');
     for (const [text, problem] of [
@@ -417,6 +434,216 @@ describe('ProcedureRunner', () => {
       same.setText(text);
       await expect(runner.start(same, satellite)).rejects.toThrow(problem);
     }
+  });
+});
+
+describe('Several procedures at the same time', () => {
+  const FILES = {
+    '/a.procedure': 'title A\nwait 5 min\n',
+    '/b.procedure': 'title B\nwait 9 min\n',
+  };
+
+  it('run on a satellite each, and are held and stopped by themselves', async () => {
+    const { fileAt, log, mission, runner } = await boot(FILES);
+    const first = runner.start(await fileAt('/a.procedure'), satellite);
+    const second = runner.start(await fileAt('/b.procedure'), other);
+    await waitsFor(runner, 'Until 06:09:00');
+    const [b, a] = runner.active();
+    if (!a || !b) throw new Error('not both are running');
+    expect([a, b].map((r) => r.satellite.name)).toEqual(['Sat 1', 'Sat 2']);
+    runner.hold(b, true);
+    expect([a.held(), b.held()]).toEqual([false, true]);
+    mission.pass(300);
+    expect(await first).toBe('done');
+    expect(runner.active()).toEqual([b]);
+    runner.stop(b);
+    expect(await second).toBe('stopped');
+    expect(log().filter((l) => /Hold|finished|ended/.test(l))).toEqual([
+      '06:00:00  Sat 2: Hold',
+      '06:05:00  Sat 1: A finished',
+      '06:05:00  Sat 2: B ended at step 1: Stopped by the operator',
+    ]);
+
+    // A new run takes the place of the last one on its satellite only.
+    void runner.start(b.file, satellite);
+    await waitsFor(runner, 'Until 06:14:00');
+    expect(runner.runs().map((r) => [r.satellite.name, r.file.title()])).toEqual([
+      ['Sat 1', 'B'],
+      ['Sat 2', 'B'],
+    ]);
+  });
+
+  it('ask for their decisions where they are shown, and not in a dialog', async () => {
+    const { fileAt, log, mission, runner } = await boot({
+      ...FILES,
+      '/c.procedure': 'title C\nconfirm Now?\nsend system.ping\n',
+    });
+    mission.station.set(station);
+    const windows = TestBed.inject(WindowManager);
+    await windows.restore();
+    const fixture = TestBed.createComponent(Workspace);
+    const host = fixture.nativeElement as HTMLElement;
+    const until = (check: () => void) =>
+      vi.waitFor(async () => {
+        await fixture.whenStable();
+        check();
+      }, PATIENT);
+    const file = await fileAt('/c.procedure');
+    await file.open();
+    const lasting = runner.start(await fileAt('/a.procedure'), other);
+    const refused = runner.start(file, satellite);
+    const question = () => host.querySelector('mc-decision [role="group"]');
+    const press = (label: string) =>
+      [...(question()?.querySelectorAll('button') ?? [])]
+        .find((b) => b.textContent.trim() === label)
+        ?.click();
+    await until(() => {
+      expect(question()?.getAttribute('aria-label')).toBe('Go / no-go for Sat 1');
+      expect(question()?.querySelector('p')?.textContent.trim()).toBe('Sat 1: Now?');
+    });
+    expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull();
+    const [note] = TestBed.inject(NotificationService).notifications();
+    expect([note?.title, note?.detail]).toEqual(['Sat 1 waits for your decision', 'Now?']);
+    press('No-go');
+    expect(await refused).toBe('failed');
+    expect(mission.sent).toEqual([]);
+
+    const accepted = runner.start(file, satellite);
+    void note?.actions[0]?.perform();
+    const go = () =>
+      host.querySelector<HTMLButtonElement>('mc-runs-view button[aria-label="Go, Sat 1"]');
+    await until(() => {
+      expect(go()).toBeTruthy();
+      expect(host.querySelector('mc-runs-view header')?.textContent.trim()).toBe(
+        '2 running, 1 waiting for your decision',
+      );
+    });
+    go()?.click();
+    expect(await accepted).toBe('done');
+    expect(mission.sent).toEqual(['system.ping']);
+    expect(log()).toContain('06:00:00  Sat 1: Go');
+
+    // A question goes with its run.
+    const stopped = runner.start(file, satellite);
+    await waitsFor(runner, 'Waiting for your decision');
+    stop(runner);
+    expect(await stopped).toBe('stopped');
+    expect(newest(runner)?.question()).toBeNull();
+    stop(runner);
+    runner.active().forEach((run) => {
+      runner.stop(run);
+    });
+    expect(await lasting).toBe('stopped');
+  });
+
+  it('are run and stopped by the actions on the satellite in focus', async () => {
+    const { fileAt, runner, select } = await boot(FILES);
+    const actions = TestBed.inject(ActionService);
+    await TestBed.inject(WindowManager).restore();
+    const fixture = TestBed.createComponent(Workspace);
+    await (await fileAt('/a.procedure')).open();
+    const enabled = (id: string) => {
+      TestBed.tick();
+      const action = actions.find(id)?.action;
+      return action && actions.state(action).enabled();
+    };
+    // Once the editor is there, it is about its file.
+    await vi.waitFor(async () => {
+      await fixture.whenStable();
+      expect(enabled('mc.procedure.run')).toBe(true);
+    }, PATIENT);
+    expect(enabled('mc.procedure.stop')).toBe(false);
+    void actions.perform('mc.procedure.run');
+    await waitsFor(runner, 'Until 06:05:00');
+    expect(enabled('mc.procedure.run')).toBe(false);
+    select(other);
+    expect(enabled('mc.procedure.run')).toBe(true);
+    // Nothing runs on this one, so the only run is meant.
+    expect(enabled('mc.procedure.stop')).toBe(true);
+    void actions.perform('mc.procedure.run');
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(runner.active().map((r) => r.satellite.name)).toEqual(['Sat 2', 'Sat 1']);
+    }, PATIENT);
+    await actions.perform('mc.procedure.stop');
+    await vi.waitFor(() => {
+      expect(runner.active().map((r) => r.satellite.name)).toEqual(['Sat 1']);
+    }, PATIENT);
+    // With two runs, and neither on the satellite in focus, none is meant.
+    void runner.start(await fileAt('/b.procedure'), other);
+    await waitsFor(runner, 'Until 06:09:00');
+    select({ id: 'three', name: 'Sat 3' } as unknown as Satellite);
+    expect(enabled('mc.procedure.stop')).toBe(false);
+  });
+
+  it('are listed with how far they are, and shown, held and aborted there', async () => {
+    const { fileAt, mission, runner, select } = await boot(FILES);
+    const windows = TestBed.inject(WindowManager);
+    await windows.restore();
+    const fixture = TestBed.createComponent(Workspace);
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    await windows.open('mc.runsView');
+    const until = (check: () => void) =>
+      vi.waitFor(async () => {
+        await fixture.whenStable();
+        check();
+      }, PATIENT);
+    const text = (selector: string) =>
+      [...host.querySelectorAll(`mc-runs-view ${selector}`)].map((e) =>
+        e.textContent.replace(/\s+/g, ' ').trim(),
+      );
+    const click = async (label: string) => {
+      host.querySelector<HTMLButtonElement>(`mc-runs-view button[aria-label="${label}"]`)?.click();
+      await fixture.whenStable();
+    };
+    await until(() => {
+      expect(text('header')).toEqual(['No procedure is running']);
+    });
+    expect(text('.none')[0]).toContain('Mission › Exercises');
+
+    mission.upcoming.set([
+      {
+        satellite: other,
+        station,
+        start: START + 120_000,
+        end: START + 600_000,
+      } as unknown as Pass,
+    ]);
+    void runner.start(await fileAt('/a.procedure'), satellite);
+    void runner.start(await fileAt('/b.procedure'), other);
+    await until(() => {
+      expect(text('li')).toHaveLength(2);
+      expect(text('small')).toEqual(['Until 06:05:00, 05:00 left', 'Until 06:09:00, 09:00 left']);
+    });
+    expect(text('header')).toEqual(['2 running']);
+    expect(text('.who strong, .who .title')).toEqual(['Sat 1', 'A', 'Sat 2', 'B']);
+    expect(text('dl')[1]).toBe('Next: Southin 02:00Running for00:00');
+
+    await click('Hold, Sat 2');
+    expect(text('header')).toEqual(['2 running, 1 on hold']);
+    expect(text('.standing')).toEqual(['Running', 'On hold']);
+    await click('Go on, Sat 2');
+    expect(text('.standing')).toEqual(['Running', 'Running']);
+
+    await click('Show, Sat 2');
+    expect(select).toHaveBeenLastCalledWith(other);
+    await until(() => {
+      expect(windows.isOpen('meridian.document:/b.procedure')).toBe(true);
+    });
+    await click('Abort, Sat 1');
+    await until(() => {
+      // Those that are over stand below.
+      expect(text('.who strong, .who .title')).toEqual(['Sat 2', 'B', 'Sat 1', 'A']);
+      expect(text('.standing')).toEqual(['Running', 'Stopped']);
+    });
+    mission.station.set(station);
+    mission.pass(540);
+    await until(() => {
+      expect(text('.standing')).toEqual(['Stopped', 'Finished']);
+      expect(text('header')).toEqual(['No procedure is running']);
+    });
+    expect(text('.progress')[1]).toContain('All steps are done');
   });
 });
 
@@ -556,7 +783,7 @@ describe('the Steps of a procedure', () => {
     expect(steps()?.querySelector('header')?.textContent).toContain(
       'in contact with South. Last run, on Sat 1: finished.',
     );
-    expect(runner.run()?.outcome()).toBe('done');
+    expect(newest(runner)?.outcome()).toBe('done');
   });
 
   it('says what keeps a procedure from running', async () => {
@@ -567,7 +794,7 @@ describe('the Steps of a procedure', () => {
     const done = TestBed.inject(ActionService).perform('mc.procedure.run');
     await press('OK');
     await done;
-    expect(runner.run()).toBeNull();
+    expect(runner.runs()).toEqual([]);
   });
 });
 
@@ -730,7 +957,53 @@ describe('the Screen of a procedure', () => {
     await until(() => {
       expect(shown('[role="status"]')).toBe('Sat 1: Stopped');
     });
-    expect(runner.running()).toBe(false);
+    expect(runner.active()).toEqual([]);
+  });
+
+  it('keeps the satellite of its exercise while the operator looks at another one', async () => {
+    const { fileAt, host, mission, runner, select, shown, until } = await render({
+      [PATH]: 'title Contact check\nscreen power\nwait 5 min\n',
+      '/b.procedure': 'title B\nwait 9 min\n',
+    });
+    const button = () => host.querySelector<HTMLButtonElement>('mc-screen-element button.run');
+    void runner.start(await fileAt('/b.procedure'), other);
+    await exercises()[0]?.run();
+    mission.begun.set(true);
+    select(other);
+    await until(() => {
+      expect(shown('[role="status"]')).toBe('Sat 1: Ready to run');
+      expect(button()?.textContent.trim()).toBe('Run');
+      expect(button()?.disabled).toBe(false);
+    });
+    button()?.click();
+    await until(() => {
+      expect(shown('[role="status"]')).toBe('Sat 1: Running');
+      expect(runner.active()).toHaveLength(2);
+    });
+    // The situation of a satellite does not change under its procedure.
+    expect(exercises()[0]?.disabled).toBe(false);
+    mission.begun.set(false);
+    expect(exercises()[0]?.disabled).toBe(true);
+
+    // When it is over, the next run is on the satellite in focus, which is busy.
+    mission.pass(300);
+    select(other);
+    await until(() => {
+      expect(button()?.textContent.trim()).toBe('Run on Sat 2');
+      expect(button()?.disabled).toBe(true);
+    });
+  });
+
+  it('says what a satellite is busy with', async () => {
+    const { fileAt, runner, shown, until } = await render({
+      [PATH]: 'title Contact check\nscreen power\nwait 5 min\n',
+      '/b.procedure': 'title B\nwait 9 min\n',
+    });
+    void runner.start(await fileAt('/b.procedure'), satellite);
+    await (await fileAt(PATH)).open({ element: 'screen' });
+    await until(() => {
+      expect(shown('[role="status"]')).toBe('Sat 1: Busy with B');
+    });
   });
 
   it('is written again when the workspace no longer has the procedure', async () => {
@@ -788,12 +1061,12 @@ describe('Procedures', () => {
     const ended = procedures().start('/p.procedure', satellite);
     await vi.waitFor(() => {
       TestBed.tick();
-      expect(procedures().run()?.deciding()).toBe(true);
+      expect(procedures().runs()[0]?.deciding()).toBe(true);
     }, PATIENT);
     await press('Go');
     await ended;
-    expect(procedures().run()?.deciding()).toBe(false);
-    expect(procedures().run()?.outcome()).toBe('done');
+    expect(procedures().runs()[0]?.deciding()).toBe(false);
+    expect(procedures().runs()[0]?.outcome()).toBe('done');
     await expect(procedures().open('/q.procedure')).rejects.toThrow('no procedure');
   });
 

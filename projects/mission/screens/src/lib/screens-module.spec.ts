@@ -69,7 +69,14 @@ async function boot() {
   const time = signal(START);
   const clock = { time, now: () => time(), paused: signal(false) } as unknown as MissionClock;
   const entries = signal<readonly LogEntry[]>([
-    { time: START, kind: 'command', text: 'A command of this shift', good: null },
+    {
+      time: START,
+      satelliteId: 'heron-2',
+      kind: 'command',
+      text: 'A command of this shift',
+      good: null,
+    },
+    { time: START, satelliteId: 'heron-1', kind: 'step', text: 'Of another', good: null },
   ]);
   const upcoming = signal<readonly Pass[]>([]);
   const plan = {
@@ -263,6 +270,7 @@ describe('the operating screens', () => {
     expect(panel('Go or no-go')).toContain('Flight dynamics: a burn is loaded ✓ Go');
     expect(panel('Burn sequence')).toContain('Burn B');
     expect(host.querySelector('mc-log-panel')?.textContent).toContain('A command of this shift');
+    expect(host.querySelector('mc-log-panel')?.textContent).not.toContain('Of another');
     expect(host.textContent).not.toContain('NaN');
   });
 

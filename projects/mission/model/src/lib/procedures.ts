@@ -15,8 +15,8 @@ export interface ProcedureProgress {
 
 /** Procedures for modules that do not know their files. */
 export interface Procedures {
-  /** The run under way, or the last one. */
-  readonly run: Signal<ProcedureProgress | null>;
+  /** The last run on each satellite, under way or over. The newest is first. */
+  readonly runs: Signal<readonly ProcedureProgress[]>;
   /** Whether the procedure at `path` is open in an editor. Reactive. */
   isOpen(path: string): boolean;
   /** Opens the procedure at `path`. Rejects if there is none. */

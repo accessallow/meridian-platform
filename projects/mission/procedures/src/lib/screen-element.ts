@@ -16,15 +16,16 @@ import {
   formatMissionTime,
   formatValue,
   MissionClock,
-  MissionFocus,
   PassPlan,
   SCREENS_FOLDER,
   TelemetrySource,
 } from '@mc/model';
+import { Decision } from './decision';
 import { Reveal } from './flow-element';
 import { SATELLITE_ICON, STEP_ICONS } from './flow-icons';
 import { describeStep, Step } from './procedure';
-import { ExerciseDesk } from './procedure-desk';
+import { lasting, waitingFor } from './lasting';
+import { ExerciseDesk, RunDesk } from './procedure-desk';
 import { ProcedureFile } from './procedure-file';
 import { ProcedureRunner } from './procedure-runner';
 
@@ -40,17 +41,17 @@ interface Figure {
  */
 @Component({
   selector: 'mc-screen-element',
-  imports: [ContributionOutlet, Reveal],
+  imports: [ContributionOutlet, Decision, Reveal],
   templateUrl: './screen-element.html',
   styleUrl: './screen-element.css',
 })
 export class ScreenElement {
   private readonly runner = inject(ProcedureRunner);
-  private readonly desk = inject(ExerciseDesk);
+  private readonly exerciseDesk = inject(ExerciseDesk);
+  private readonly desk = inject(RunDesk);
   private readonly windows = inject(WindowManager);
   private readonly i18n = inject(I18nService);
   private readonly screens = inject(ContributionRegistry).folder(SCREENS_FOLDER);
-  private readonly focus = lookupSignal(MissionFocus);
   private readonly clock = lookupSignal(MissionClock);
   private readonly telemetry = lookupSignal(TelemetrySource);
   private readonly link = lookupSignal(CommandLink);
@@ -60,17 +61,18 @@ export class ScreenElement {
   protected readonly data = inject(MultiViewElementContext).dataObject as ProcedureFile;
   protected readonly satelliteIcon = SATELLITE_ICON;
 
-  /** The last run of this file. */
-  protected readonly run = computed(() => {
-    const run = this.runner.run();
-    return run?.file === this.data ? run : null;
-  });
+  /** The run of this file that is on show. */
+  protected readonly run = computed(() => this.desk.shown(this.data));
   protected readonly running = computed(() => this.run()?.outcome() === 'running');
-  /** Another procedure is running. */
-  protected readonly busy = computed(() => this.runner.running() && !this.running());
-  protected readonly satellite = computed(
-    () => this.run()?.satellite ?? this.focus()?.satellite() ?? null,
-  );
+  protected readonly ready = computed(() => this.desk.ready(this.data));
+  /** The satellite of the next run. */
+  private readonly target = computed(() => this.desk.target(this.data));
+  protected readonly satellite = computed(() => this.run()?.satellite ?? this.target());
+  /** Names the satellite if it is another one than the screen shows. */
+  protected readonly runLabel = computed(() => {
+    const target = this.target();
+    return target && target !== this.satellite() ? `Run on ${target.name}` : 'Run';
+  });
   protected readonly screen = computed(() => {
     const id = this.data.procedure().screen;
     return this.screens.entries().find((entry) => entry.id === id) ?? null;
@@ -92,7 +94,7 @@ export class ScreenElement {
     const exercise = exercises?.all.find((e) => e.procedure === title);
     if (!exercise) return null;
     const started = exercises?.started(exercise.id) ?? false;
-    return { ...exercise, started, starting: !started && this.desk.latest() === exercise.id };
+    return { ...exercise, started, starting: this.exerciseDesk.starting(exercise) };
   });
 
   private readonly time = computed(() => Math.floor((this.clock()?.time() ?? 0) / 1000) * 1000);
@@ -116,12 +118,7 @@ export class ScreenElement {
   });
   protected readonly waiting = computed(() => {
     const run = this.run();
-    const text = run?.waiting() ?? null;
-    const period = run?.period() ?? null;
-    if (text === null) return null;
-    return period && period.until > this.time()
-      ? `${text}, ${lasting(period.until - this.time())} left`
-      : text;
+    return run && waitingFor(run, this.time());
   });
   protected readonly toGo = computed(() => {
     const left = this.rows().filter((row) => row.state !== 'done').length;
@@ -179,7 +176,11 @@ export class ScreenElement {
 
   protected readonly status = computed(() => {
     const run = this.run();
-    if (!run) return 'Ready to run';
+    if (!run) {
+      const satellite = this.satellite();
+      const other = satellite && this.runner.runningOn(satellite.id);
+      return other ? `Busy with ${other.file.title()}` : 'Ready to run';
+    }
     if (run.held()) return 'On hold';
     return { running: 'Running', done: 'Finished', failed: 'Failed', stopped: 'Stopped' }[
       run.outcome()
@@ -187,21 +188,23 @@ export class ScreenElement {
   });
 
   protected start(): void {
-    const satellite = this.focus()?.satellite();
-    if (satellite) void this.runner.start(this.data, satellite);
+    const satellite = this.target();
+    if (satellite) void this.desk.start(this.data, satellite);
   }
 
   protected startExercise(): void {
     const exercise = this.exercise();
-    if (exercise) void this.desk.start(exercise);
+    if (exercise) void this.exerciseDesk.start(exercise);
   }
 
   protected hold(): void {
-    this.runner.hold(!this.run()?.held());
+    const run = this.run();
+    if (run) this.runner.hold(run, !run.held());
   }
 
   protected abort(): void {
-    this.runner.stop();
+    const run = this.run();
+    if (run) this.runner.stop(run);
   }
 
   protected maximize(): void {
@@ -216,12 +219,4 @@ export class ScreenElement {
     const value = satellite ? this.telemetry()?.value(satellite.id, point.id) : undefined;
     return `Now ${formatValue(point, value ?? NaN)}`;
   }
-}
-
-/** A period as `04:05`, or `1:04:05` from an hour on. */
-function lasting(milliseconds: number): string {
-  const seconds = Math.max(0, Math.round(milliseconds / 1000));
-  const two = (n: number) => String(n).padStart(2, '0');
-  const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
-  return h ? `${String(h)}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
 }

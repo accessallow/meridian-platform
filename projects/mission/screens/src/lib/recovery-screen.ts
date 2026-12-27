@@ -122,7 +122,7 @@ const LEGEND = [
       <mc-panel class="s3" heading="Before the next unit" [note]="gateNote()">
         <mc-readings [readings]="gates()" />
       </mc-panel>
-      <mc-log-panel class="s4" />
+      <mc-log-panel [satellite]="satellite()" class="s4" />
     </div>
   `,
   styles: `

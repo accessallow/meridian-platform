@@ -3,6 +3,7 @@
     <header>
       <h2>{{ data.title() }}</h2>
       <p class="status" role="status">{{ status() }}</p>
+      <mc-decision [run]="run()" />
     </header>
     <ol aria-label="Steps">
       @for (row of rows(); track $index) {

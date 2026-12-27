@@ -120,6 +120,9 @@ button:disabled {
 .abort:hover:not(:disabled) {
   background: color-mix(in srgb, var(--mp-color-text) 18%, var(--mp-color-danger));
 }
+.decision {
+  grid-area: 2 / 1 / auto / -1;
+}
 .exercise {
   grid-column: 1 / -1;
   display: flex;

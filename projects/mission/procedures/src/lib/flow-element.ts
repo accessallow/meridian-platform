@@ -12,20 +12,15 @@ import {
 } from '@angular/core';
 import { lookupSignal } from '@meridian/core';
 import { MultiViewElementContext } from '@meridian/resources';
-import {
-  CommandLink,
-  formatValue,
-  MissionClock,
-  MissionFocus,
-  RunOutcome,
-  TelemetrySource,
-} from '@mc/model';
+import { CommandLink, formatValue, MissionClock, RunOutcome, TelemetrySource } from '@mc/model';
+import { Decision } from './decision';
 import { STEP_ICONS } from './flow-icons';
 import { trafficOf } from './plant';
 import { PlantMimic } from './plant-mimic';
 import { describeStep, Step, StepKind } from './procedure';
+import { RunDesk } from './procedure-desk';
 import { ProcedureFile } from './procedure-file';
-import { ProcedureRun, ProcedureRunner, StepState } from './procedure-runner';
+import { ProcedureRun, StepState } from './procedure-runner';
 
 /** How long control stays at a step at least, in milliseconds, so that the eye can follow it. */
 const DWELL: Readonly<Record<StepKind, number>> = {
@@ -72,22 +67,21 @@ function positionOf(run: ProcedureRun): number {
  */
 @Component({
   selector: 'mc-flow-element',
-  imports: [PlantMimic, Reveal],
+  imports: [Decision, PlantMimic, Reveal],
   templateUrl: './flow-element.html',
   styleUrl: './flow-element.css',
 })
 export class FlowElement {
-  private readonly runner = inject(ProcedureRunner);
-  private readonly focus = lookupSignal(MissionFocus);
+  private readonly desk = inject(RunDesk);
   private readonly clock = lookupSignal(MissionClock);
   private readonly telemetry = lookupSignal(TelemetrySource);
   private readonly link = lookupSignal(CommandLink);
   protected readonly data = inject(MultiViewElementContext).dataObject as ProcedureFile;
 
-  /** The last run of this file, unless its steps have changed since. */
+  /** The run of this file that is on show, unless its steps have changed since. */
   protected readonly run = computed(() => {
-    const run = this.runner.run();
-    if (run?.file !== this.data) return null;
+    const run = this.desk.shown(this.data);
+    if (!run) return null;
     const now = this.data.procedure().steps;
     const same =
       now.length === run.steps.length &&
@@ -95,7 +89,7 @@ export class FlowElement {
     return same || run.outcome() === 'running' ? run : null;
   });
   protected readonly satellite = computed(
-    () => this.run()?.satellite ?? this.focus()?.satellite() ?? null,
+    () => this.run()?.satellite ?? this.desk.target(this.data),
   );
   protected readonly paused = computed(() => this.clock()?.paused() ?? false);
 

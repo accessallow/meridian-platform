@@ -32,8 +32,9 @@ export class MissionLog implements CommandLog {
   private readonly kept = signal<readonly LogEntry[]>([]);
   readonly entries = this.kept.asReadonly();
 
-  /** Writes a line. */
+  /** Writes a line about a satellite. */
   write(
+    satellite: Satellite,
     text: string,
     tone: 'plain' | 'good' | 'bad' = 'plain',
     link?: LinkHandler,
@@ -41,11 +42,16 @@ export class MissionLog implements CommandLog {
   ): void {
     const now = this.clock()?.now() ?? 0;
     const good = tone === 'plain' ? null : tone === 'good';
-    this.kept.update((entries) => [...entries, { time: now, kind, text, good }].slice(-KEPT));
+    this.kept.update((entries) =>
+      [...entries, { time: now, satelliteId: satellite.id, kind, text, good }].slice(-KEPT),
+    );
     const time = formatMissionTime(now).slice(11);
     const { out } = this.output.getIO(COMMAND_LOG);
     out.print(`${time}  `);
-    out.println(tone === 'plain' ? text : `${tone === 'good' ? GREEN : RED}${text}${RESET}`, link);
+    // Several procedures can run at the same time, so each line says which satellite it is about.
+    const sent = kind === 'command' || kind === 'answer';
+    const line = `${satellite.name}${sent ? '' : ':'} ${text}`;
+    out.println(tone === 'plain' ? line : `${tone === 'good' ? GREEN : RED}${line}${RESET}`, link);
   }
 
   /** Brings the log to the front. */
@@ -58,20 +64,18 @@ export class MissionLog implements CommandLog {
     const link = this.link();
     try {
       if (!link) throw new Error('No command link is available.');
-      this.write(`${satellite.name} ← ${command.id}`, 'plain', undefined, 'command');
+      this.write(satellite, `← ${command.id}`, 'plain', undefined, 'command');
       const reply = await link.send(satellite.id, command.id);
       this.write(
-        `${satellite.name} → ${reply.accepted ? '' : 'refused: '}${reply.detail} (${reply.station.name})`,
+        satellite,
+        `→ ${reply.accepted ? '' : 'refused: '}${reply.detail} (${reply.station.name})`,
         reply.accepted ? 'good' : 'bad',
         undefined,
         'answer',
       );
       return reply;
     } catch (error) {
-      this.write(
-        `${satellite.name}: ${error instanceof Error ? error.message : String(error)}`,
-        'bad',
-      );
+      this.write(satellite, error instanceof Error ? error.message : String(error), 'bad');
       throw error;
     }
   }

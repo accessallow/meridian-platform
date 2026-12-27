@@ -19,8 +19,14 @@ import {
   sendCommandAction,
   stopProcedureAction,
 } from './procedure-actions';
-import { ExerciseDesk, FLOW_ELEMENT, ProcedureDesk, SCREEN_ELEMENT } from './procedure-desk';
-import { ProcedureRunner } from './procedure-runner';
+import {
+  ExerciseDesk,
+  FLOW_ELEMENT,
+  ProcedureDesk,
+  RunDesk,
+  SCREEN_ELEMENT,
+} from './procedure-desk';
+import { ProcedureRunner, RUNS_VIEW } from './procedure-runner';
 import { SampleDelivery } from './sample-delivery';
 import { PROCEDURES_FOLDER } from './samples';
 
@@ -46,7 +52,7 @@ export const proceduresModule = defineModule({
     'meridian.windows': '^0.1.0',
     'mc.model': '^0.1.0',
   },
-  providers: [ExerciseDesk, MissionLog, ProcedureRunner],
+  providers: [ExerciseDesk, MissionLog, ProcedureRunner, RunDesk],
   services: [
     service({ id: 'mc.procedures.desk', token: Procedures, useClass: ProcedureDesk }),
     service({ id: 'mc.procedures.samples', token: StartupTask, useClass: SampleDelivery }),
@@ -140,6 +146,15 @@ export const proceduresModule = defineModule({
       icon: 'mc-procedure',
       openAtStartup: true,
       menuPosition: 105,
+    }),
+    registerViews({
+      id: RUNS_VIEW,
+      component: () => import('./runs-view').then((m) => m.RunsView),
+      mode: 'output',
+      displayName: 'Running Procedures',
+      icon: 'mc-run',
+      openAtStartup: true,
+      menuPosition: 106,
     }),
     registerActions(runProcedureAction, stopProcedureAction, exercisesAction, sendCommandAction),
   ),

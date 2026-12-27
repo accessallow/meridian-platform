@@ -1,0 +1,100 @@
+<header>
+  <p role="status">{{ summary() }}</p>
+</header>
+@if (rows().length) {
+  <ul aria-label="Procedures by satellite">
+    @for (row of rows(); track row.run) {
+      <li [class]="row.standing">
+        <span class="disc">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path [attr.d]="satelliteIcon" /></svg>
+        </span>
+        <div class="who">
+          <strong>{{ row.satellite }}</strong>
+          <span class="standing">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="row.icon" /></svg>
+            {{ row.name }}
+          </span>
+          <span class="title">{{ row.title }}</span>
+        </div>
+        <div class="progress">
+          <div class="line">
+            <div
+              class="track"
+              role="progressbar"
+              aria-valuemin="0"
+              [attr.aria-label]="row.satellite + ', steps done'"
+              [attr.aria-valuenow]="row.done"
+              [attr.aria-valuemax]="row.states.length"
+            >
+              @for (state of row.states; track $index) {
+                <i [class]="state"></i>
+              }
+            </div>
+            <b>{{ row.count }}</b>
+          </div>
+          <p [title]="row.step">{{ row.step }}</p>
+          @if (row.waiting) {
+            <small>{{ row.waiting }}</small>
+          }
+        </div>
+        <dl>
+          <div>
+            <dt>{{ row.contact.name }}</dt>
+            <dd [class.now]="row.contact.now">{{ row.contact.value }}</dd>
+          </div>
+          <div>
+            <dt>{{ row.active ? 'Running for' : 'Took' }}</dt>
+            <dd>{{ row.lasting }}</dd>
+          </div>
+        </dl>
+        <div class="buttons">
+          @if (row.asks) {
+            <button
+              type="button"
+              class="go"
+              [attr.aria-label]="'Go, ' + row.satellite"
+              (click)="answer(row.run, true)"
+            >
+              Go
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="'No-go, ' + row.satellite"
+              (click)="answer(row.run, false)"
+            >
+              No-go
+            </button>
+          } @else if (row.active) {
+            <button
+              type="button"
+              [attr.aria-label]="(row.held ? 'Go on' : 'Hold') + ', ' + row.satellite"
+              (click)="hold(row.run)"
+            >
+              {{ row.held ? 'Go on' : 'Hold' }}
+            </button>
+            <button
+              type="button"
+              class="abort"
+              [attr.aria-label]="'Abort, ' + row.satellite"
+              (click)="abort(row.run)"
+            >
+              Abort
+            </button>
+          }
+          <button
+            type="button"
+            [attr.aria-label]="'Show, ' + row.satellite"
+            (click)="show(row.run)"
+          >
+            Show
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="none">
+    Each satellite can run a procedure of its own at the same time. Open one and run it, or start
+    with Mission › Exercises.
+  </p>
+}

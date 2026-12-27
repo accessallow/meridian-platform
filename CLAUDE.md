@@ -417,7 +417,7 @@ layer: mergeLayers(
 - Read the repository with `lookupSignal(CustomerRepository)`, never by injecting a class, so
   views follow when another module supersedes it.
 
-## Mission Control (ADR 030–040)
+## Mission Control (ADR 030–041)
 
 - Its modules depend only on platform libraries, `@mc/model` and `@mc/orbit`, and meet through
   capabilities, Lookup and registry folders such as `Mission/Satellite/Actions`.
@@ -440,6 +440,9 @@ layer: mergeLayers(
   the kit in `@mc/screens`, and read telemetry and `SatelliteSystems`, never the simulation (ADR 040).
 - A new command or detail of the satellites belongs in one of the systems behind `CraftSystems`. A new
   situation to practise is an entry in `EXERCISES`: the shift stays quiet until the operator starts it.
+- Several procedures run at the same time, one on each satellite. Ask `RunDesk` which run an editor shows
+  and which satellite is next, and `Procedures.runs` for all of them. Nothing may block the window for
+  the sake of one satellite (ADR 041).
 - On the globe, what is in space belongs in `GlobeScene` (WebGL), and marks and names in `GlobeMarks`
   (a flat canvas above it). Colours are `color-map-*` and `color-flow-*` tokens in `@mc/branding` (ADR 039).
   The part of the Ground Track on show is a `MapWindow`.

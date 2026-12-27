@@ -1,6 +1,6 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { lookupSignal } from '@meridian/core';
-import { CommandLog, LogEntry } from '@mc/model';
+import { CommandLog, LogEntry, Satellite } from '@mc/model';
 import { DataTable, Row } from './data-table';
 import { clockTime } from './mission-data';
 import { Panel } from './panel';
@@ -14,7 +14,7 @@ const KINDS: Readonly<Record<LogEntry['kind'], { readonly name: string; readonly
   step: { name: 'PRC', tone: 'data' },
 };
 
-/** The newest lines of the command log. */
+/** The newest lines of the command log that are about a satellite. */
 @Component({
   selector: 'mc-log-panel',
   imports: [DataTable, Panel],
@@ -35,18 +35,22 @@ const KINDS: Readonly<Record<LogEntry['kind'], { readonly name: string; readonly
   `,
 })
 export class LogPanel {
+  readonly satellite = input.required<Satellite>();
   private readonly log = lookupSignal(CommandLog);
   protected readonly columns = [{ name: 'Time' }, { name: 'Kind' }, { name: 'What' }];
   protected readonly rows = computed<readonly Row[]>(() =>
-    (this.log()?.entries() ?? []).slice(-SHOWN).map((entry, i) => ({
-      id: `${String(entry.time)} ${String(i)}`,
-      cells: [
-        clockTime(entry.time),
-        { text: KINDS[entry.kind].name, tone: KINDS[entry.kind].tone },
-        entry.good === null
-          ? entry.text
-          : { text: entry.text, tone: entry.good ? ('good' as const) : ('bad' as const) },
-      ],
-    })),
+    (this.log()?.entries() ?? [])
+      .filter((entry) => entry.satelliteId === this.satellite().id)
+      .slice(-SHOWN)
+      .map((entry, i) => ({
+        id: `${String(entry.time)} ${String(i)}`,
+        cells: [
+          clockTime(entry.time),
+          { text: KINDS[entry.kind].name, tone: KINDS[entry.kind].tone },
+          entry.good === null
+            ? entry.text
+            : { text: entry.text, tone: entry.good ? ('good' as const) : ('bad' as const) },
+        ],
+      })),
   );
 }

@@ -144,6 +144,8 @@ committed.
 - [x] Mission › Exercises brings a situation about; until then the shift stays quiet
 - [x] Hold, Go on and Abort beside the steps
 - [x] A workspace from before a sample procedure gets it at startup, once
+- [x] Procedures side by side, one on each satellite, with the Running Procedures view (ADR 041)
+- [x] e2e: five procedures at the same time
 - [x] e2e: an exercise worked through on its screen; axe in both themes for all five
 
 **Known limitations**
